@@ -1,0 +1,71 @@
+type: persona-map
+candidates:
+  - id: beliefs-per-visitor
+    kind: rubric
+    text: When the map names more than one visitor, each belief is tagged to the
+      visitor it serves, and every named visitor has at least one belief the
+      page can prove for them.
+    why: Primary (broken pane, urgent) and secondary (foggy, salesperson pitch)
+      visitors share a single 'today, not a new window' belief; speed serves one
+      and no-upsell the other.
+    seen: 3
+    sources:
+      - window-repair-landing/persona
+  - id: proof-matches-how-they-verify
+    kind: rubric
+    text: Each proof point is stated in the form the customer uses to verify it (per
+      the knowledge file), or the map flags as a GAP that the page can only
+      assert it.
+    why: Belief 2 proof is a bare "licensed and insured"; knowledge says customers
+      confirm license with state or county and ask for proof of insurance. Map
+      does not flag this as a GAP.
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: offer-limits-mapped-to-visitor
+    kind: rubric
+    text: If the offer has conditions (time cutoffs, hours, service area), the map
+      says which visitors fall outside them and what those visitors need to
+      believe to act anyway.
+    why: Offer needs a call before noon and answers 'during business hours'; map
+      never says what a visitor arriving after noon or after hours needs to
+      believe to tap anyway.
+    seen: 4
+    sources:
+      - window-repair-landing/persona
+  - id: fear-answer-map
+    kind: rubric
+    text: Each listed fear names the allowed fact that answers it, or is marked
+      'unanswerable with current facts' so later nodes neither invent an answer
+      nor build a beat around it.
+    why: Fear 5 (frame damage) is never mapped to a belief and the map's own
+      must-not-do section rules out its only answer; fear 2 (upsell) is said to
+      be answered by the photo quote though glass-only replacement is a known
+      gap.
+    seen: 3
+    sources:
+      - window-repair-landing/persona
+  - id: first-fear-matches-trigger
+    kind: rubric
+    text: The first fear listed for each visitor type is the one their trigger
+      moment creates right now, before later-stage worries like queues, price or
+      upsell.
+    why: Fear 1 is "How long am I stuck with plywood over this?", but the map's own
+      primary visitor has "a hole or plywood" and the knowledge file says "The
+      immediate need is to secure the opening"; weather and security tonight are
+      not listed as a fear.
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: thin-evidence-stays-labelled
+    kind: rubric
+    text: Any claim the knowledge file marks thin, inferred or paraphrased keeps
+      that label in the output, and quotes are presented as paraphrase, not as
+      customers' own words.
+    why: 'Header "What they fear, in their words" presents writer-made quotes, while
+      the knowledge file says its phrasings are "paraphrased... not from opened
+      forum threads (thin)". "Searching: ..." drops the "Likely queries (thin)"
+      tag, and "Usually a pet" overstates a thin source.'
+    seen: 2
+    sources:
+      - window-repair-landing/persona

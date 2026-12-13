@@ -80,7 +80,7 @@ test('checks: positive and negative controls for each kind', () => {
 test('no-gap-notes fires on the real run that inspired it, and not on gap-free text', () => {
   // Positive control: round 3 of the first sample run, where GAP lines pushed the persona map over its limit.
   const { spec } = exampleCopy();
-  const real = readFileSync(join(EXAMPLE, 'runs-sample', 'persona', 'round-3', 'output.md'), 'utf8');
+  const real = readFileSync(join(EXAMPLE, 'runs-sample', 'run-1', 'persona', 'round-3', 'output.md'), 'utf8');
   for (const type of ['persona-map', 'narrative', 'copy', 'cta']) {
     const check = loadCriteria(spec, type).criteria.find((c) => c.id === 'no-gap-notes')?.check;
     assert.ok(check, `${type} has no-gap-notes`);

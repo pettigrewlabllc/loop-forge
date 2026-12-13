@@ -1,0 +1,42 @@
+{
+  "findings": [
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Belief 1 asks the visitor to believe the business is 'local', which none of the allowed facts can prove, and 'not a salesperson' isn't proven by the owner doing quotes.",
+      "evidence": "\"This is a real, accountable local business, not a salesperson.\" Proof listed: licensed and insured; two vans; owner does every quote. No city, service area or address is an allowed fact (gaps.md lists service area as missing), so 'local' rests on nothing. An owner who quotes can still upsell, so 'owner does every quote' shows accountability, not that nobody is selling. Downstream copy will either drop the word or make up local detail."
+    },
+    {
+      "criterion": "fears-are-specific",
+      "severity": "note",
+      "issue": "Fear 5 can't be answered on the page with the allowed facts, and the map's own 'must not do' section rules out the only answer.",
+      "evidence": "Fear 5: \"Will a sloppy board-up wreck my frame?\" Later: \"Promise frame protection ... None of those are facts we have.\" The criterion wants each fear specific enough to answer on the page. Listing a fear the page has to stay quiet on hands the narrative and copy nodes a promise they can't keep, or a fear they can't touch. Fear 1 has the same problem in part: 'stuck with plywood' during a storm backlog is only answered for calls before noon."
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Inferred or thin material is stated as fact about the visitor without the knowledge file's hedge.",
+      "evidence": "\"Searching: 'broken window repair near me', 'emergency window repair'.\" The knowledge file marks these 'Likely queries (thin)... inferred, not verified'. \"They plan to get several bids\" turns FTC advice to consumers into a claim about what visitors actually do. \"They know storm work queues up\" claims visitors already know something the source says about the industry. The torn-screen line keeps its '(thin evidence)' tag, so the map is inconsistent about which claims it hedges."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never says when the urgent visitor arrives, but both proof points for Belief 2 only hold at certain times: same-day needs a call before noon, and the within-the-hour reply only counts during business hours.",
+      "evidence": "Belief 2's proof is \"usually answered within the hour during business hours; same-day pane replacement when they call before noon\". A break-in or storm visitor often lands in the evening or at night, which is exactly when neither promise applies. The map treats Belief 2 as fully answering fear 1 (\"Belief 2 answers fear 1 directly\") without noting that this only works for a morning, weekday visitor. Downstream nodes will write 'same-day' copy that fails for a large share of the urgent visitors.",
+      "proposed_criterion": {
+        "id": "offer-conditions-vs-arrival",
+        "text": "For each primary visitor, state when they are likely to land (time of day, day of week, mid-crisis or after) and check every conditional offer (cutoff times, business hours, service area) against it; say what that visitor should believe when the condition is not met."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Fears are not tagged by which ones the allowed facts can answer, so downstream nodes can't tell which fears to answer on the page and which to leave alone.",
+      "evidence": "Five fears are listed. Only the last paragraph of 'What they must believe' maps beliefs to fears 1 to 4, and fear 5 is never mapped and turns out to be unanswerable. Fear 2 (upsell) is said to be answered by the photo quote, but whether Northpane replaces only the glass is listed as unknown in gaps.md. Seeing a number first doesn't show the number isn't for a whole new window.",
+      "proposed_criterion": {
+        "id": "fear-answer-map",
+        "text": "Each listed fear names the allowed fact that answers it, or is marked 'unanswerable with current facts' so later nodes neither invent an answer nor build a beat around it."
+      }
+    }
+  ]
+}

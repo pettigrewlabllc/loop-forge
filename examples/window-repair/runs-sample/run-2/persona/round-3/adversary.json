@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "The map says Belief 2 answers the plywood fear, but Belief 2 is about how fast the quote comes back, not how fast the glass goes in. It also mixes up texting a photo with calling before noon.",
+      "evidence": "Belief 2 reads \"I can text a photo and get a free quote, usually answered within the hour\". Its proof adds \"same-day pane replacement when the call comes in before noon\", and then the map says \"Belief 2 answers fear 1\". Fear 1 is \"How long am I stuck with plywood over this?\" A quick quote doesn't end the plywood. The task offer ties same-day work to a *call*, and Belief 2 is about a *text*. Downstream nodes will likely blur 'same-day quote' and 'same-day repair', and the button is already worded \"Get a same-day quote\" while the quote is actually 'within the hour'."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map names two visitor types but gives beliefs only to the broken-pane visitor. The foggy-pane visitor's main fear, the upsell, has no belief and no answer.",
+      "evidence": "Fear 2 (\"Are they going to tell me everything has to go?\") is the fear the map itself says the foggy visitor arrives with (\"they arrive suspicious\"). Neither belief answers it; the linking lines cover only fears 3 and 1. The copy node gets a secondary audience and nothing to tell them.",
+      "proposed_criterion": {
+        "id": "every-segment-has-a-belief",
+        "text": "Every visitor type the map names either has its own belief to act on, or the map explicitly says the page will not court it and why."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Three of the five fears can't be answered with the allowed facts, and the map doesn't mark them. Downstream nodes will either ignore them or be tempted to invent an answer.",
+      "evidence": "Fear 2 (upsell), fear 4 (overcharged) and fear 5 (frame damage) have no matching belief. 'What the page must not do' forbids the obvious answers (\"Promise frame protection\", no prices). Only gaps.md reveals they are unanswerable, and gaps.md is not passed to the narrative or copy nodes as an instruction.",
+      "proposed_criterion": {
+        "id": "fears-marked-answerable",
+        "text": "Each listed fear is marked as either answered by a named belief or not answerable with the allowed facts, so downstream nodes never try to resolve an unanswerable fear with invented claims."
+      }
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Fears are presented as the visitor's own words, but the knowledge file says no customer phrasing was actually read. One phrase, 'storm-chaser', appears nowhere in the sources.",
+      "evidence": "The heading says \"What they fear, in their words\". The knowledge file says phrasings \"are paraphrased from the article framing and are not from opened forum threads (thin)\". \"Is this a real company or a storm-chaser?\" introduces a term that doesn't appear in the knowledge file. The map drops the (thin) flag on everything except the torn screen, so downstream copy may treat invented phrasing as voice-of-customer."
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "The map turns FTC advice to consumers into a claim about what visitors actually do. It also ranks visitor types Primary and Secondary with no evidence about how many of each there are.",
+      "evidence": "\"They plan to get several bids and ask why one is far higher\" restates the FTC's *recommendation* as visitor behaviour. \"Primary: the broken pane\" / \"Secondary: the foggy pane\" asserts a traffic ranking. The knowledge file only ranks urgency."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Nothing tells downstream nodes what the page should say to the broken-pane visitor who arrives after noon or after hours. That is likely a large share of urgent storm and break-in traffic, and the main offer doesn't apply to them.",
+      "evidence": "\"Belief 2 answers fear 1 for visitors who call before noon.\" gaps.md lists the after-noon case as a gap, which is correct. But the map never instructs the page to avoid implying same-day for everyone, so the hero can over-promise.",
+      "proposed_criterion": {
+        "id": "offer-conditions-carried",
+        "text": "When a belief rests on a conditional offer (time cutoff, business hours), the map states the condition as a constraint downstream copy must keep visible, not only as a caveat on the belief."
+      }
+    }
+  ]
+}

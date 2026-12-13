@@ -1,0 +1,46 @@
+{
+  "criteria": [
+    { "id": "trigger-moment", "pass": true, "evidence": "\"A storm, a break-in or an impact just cracked or shattered a window. There's a hole or plywood where glass should be. Their day is now about closing that opening.\" Names the event and its effect on their day." },
+    { "id": "fears-are-specific", "pass": true, "evidence": "Five numbered fears, e.g. \"Are they going to tell me everything has to go?\" and \"Is this a real company or a storm-chaser?\", each concrete (plywood wait, upsell, scam signals, overcharge, frame damage). At least three are answerable on the page." },
+    { "id": "belief-to-act", "pass": false, "evidence": "Belief 1 is \"This company is licensed, insured, and the owner stands behind the quote.\" The allowed fact is only \"the owner does every quote\"; \"stands behind\" implies a guarantee, which the page cannot prove and which edges toward the forbidden warranty claim. Downstream copy would lift it as written." }
+  ,
+    { "id": "grounded", "pass": true, "evidence": "Triggers, fears and checks trace to the knowledge file (e.g. \"Screwed-in plywood can damage the frame and force a full replacement\"; queries from the file's \"Likely queries\" list). Facts are limited to the task's allowed list. Quote framing and overstated detail are noted as a candidate, not a fabrication of facts." }
+  ],
+  "rejected_findings": [
+    { "issue": "Trigger never says when the visitor lands (trigger-moment)", "why": "The criterion asks for the event, what broke, and the effect on their day; all are present. The time-of-day concern is real but belongs to a candidate offer rule, so it is confirmed there, not as a trigger-moment failure." },
+    { "issue": "Two of five fears cannot be answered with allowed facts and the map does not say so (fears-are-specific)", "why": "The criterion requires at least three specific fears answerable on the page, which the map meets. The unmarked-unanswerable problem is the same rule as the fear-answer-map finding and is confirmed there." },
+    { "issue": "Customer voice and search behaviour presented as fact (grounded)", "why": "Every claim traces to the knowledge file; the file itself lists these phrasings and queries. Only the missing thin label is a defect, confirmed as a candidate, so grounded stays a pass." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Photo quote is said to answer the upsell fear, but glass-only replacement is a known gap",
+      "block": false,
+      "evidence": "\"A photo quote from the owner... is the page's best answer to fears 2 and 4\" while gaps.md lists \"Whether Northpane replaces only the glass\" as unknown. Fear 5 (frame damage) is also never mapped to a belief and is ruled out by the map's own must-not list.",
+      "proposed_criterion": { "id": "fear-answer-map", "text": "Each listed fear names the allowed fact that on its own answers it, or is marked 'unanswerable with current facts' so later nodes neither invent an answer nor build a beat around it." }
+    },
+    {
+      "title": "Foggy-pane visitor has no belief of their own",
+      "block": false,
+      "evidence": "Both beliefs are written for the emergency; belief 2's proof leads with \"same-day pane replacement when they call before noon\", meaningless to a visitor the map calls \"a 'fix soon' problem, not an emergency\". No note says the page cannot prove what they need.",
+      "proposed_criterion": { "id": "beliefs-per-visitor", "text": "When the map names more than one visitor, each belief is tagged to the visitor it serves, and every named visitor has at least one belief the page can prove for them, or an explicit note that the allowed facts cannot win them." }
+    },
+    {
+      "title": "Offer cutoffs not mapped to visitors who fall outside them",
+      "block": false,
+      "evidence": "The offer needs a call before noon and replies come \"during business hours\", yet a storm or break-in visitor arriving in the evening is described only as someone whose window \"just cracked\"; the map never says what an after-noon or after-hours visitor must believe to tap.",
+      "proposed_criterion": { "id": "offer-limits-mapped-to-visitor", "text": "If the offer has conditions (time cutoffs, hours, service area), the map says which visitors fall outside them and what those visitors need to believe to act anyway." }
+    },
+    {
+      "title": "First fear does not match the trigger moment",
+      "block": false,
+      "evidence": "Fear 1 is \"How long am I stuck with plywood over this?\", but the map's own primary visitor has \"a hole or plywood\" and the knowledge file says \"The immediate need is to secure the opening\"; weather and security tonight are not listed as a fear.",
+      "proposed_criterion": { "id": "first-fear-matches-trigger", "text": "The first fear listed for each visitor type is the one their trigger moment creates right now, before later-stage worries like queues, price or upsell." }
+    },
+    {
+      "title": "Thin or paraphrased evidence loses its label",
+      "block": false,
+      "evidence": "Header \"What they fear, in their words\" presents writer-made quotes, while the knowledge file says its phrasings are \"paraphrased... not from opened forum threads (thin)\". \"Searching: ...\" drops the \"Likely queries (thin)\" tag, and \"Usually a pet\" overstates a thin source.",
+      "proposed_criterion": { "id": "thin-evidence-stays-labelled", "text": "Any claim the knowledge file marks thin, inferred or paraphrased keeps that label in the output, and quotes are presented as paraphrase, not as customers' own words." }
+    }
+  ]
+}
