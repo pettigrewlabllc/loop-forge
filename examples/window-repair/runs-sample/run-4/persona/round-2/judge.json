@@ -1,0 +1,45 @@
+{
+  "criteria": [
+    { "id": "trigger-moment", "pass": true, "evidence": "\"A storm, break-in or impact just broke the glass. The opening needs securing today\" names the event and its effect." },
+    { "id": "fears-are-specific", "pass": true, "evidence": "Six fears, e.g. \"Will they want cash up front?\", \"Do I need all new windows, or just the glass?\"; each is answerable on a page." },
+    { "id": "belief-to-act", "pass": false, "evidence": "B's belief \"Asking costs nothing and commits me to nothing.\" The allowed facts only say the photo quote is free; nothing proves 'commits me to nothing', and payment/contract terms are listed as unknown in gaps.md. Downstream copy would turn this into an unbacked no-obligation claim." },
+    { "id": "grounded", "pass": true, "evidence": "Claims trace to the knowledge file: plywood screwed into the frame, insurance, salesperson pitch, pets or kids tearing screens, FTC-style cash-up-front scam fear." },
+    { "id": "offer-limits-mapped-to-visitor", "pass": true, "evidence": "\"A after noon: same-day is off. They must believe a photo sent now gets the owner's answer...\" and \"Anyone after business hours: the hour-long answer does not apply.\"" },
+    { "id": "beliefs-per-visitor", "pass": true, "evidence": "Each belief is tagged (A, A/B, B, C) and A, B and C each have at least one provable belief." },
+    { "id": "fear-answer-map", "pass": true, "evidence": "Each fear carries an answer or \"Unanswerable with current facts\" (fears 3, 5, 6; fear 4 \"Partial answer\"). Fear 1 names same-day before noon as its answer; the storm-surge caveat goes beyond the criterion." },
+    { "id": "thin-evidence-stays-labelled", "pass": false, "evidence": "B is described as \"A 'fix soon' problem.\" The knowledge file marks that framing \"(inferred from This Old House's framing)\" and the output states it flatly with no label. The fears header and C do keep their thin labels." }
+  ],
+  "rejected_findings": [
+    { "issue": "Two vans reads as limited capacity, not proof of speed", "why": "Evidence is in the output, but it is a judgment call on the proof's strength, not a violation of any written criterion; belief-to-act already fails on a firmer ground. Folded into no new rule." },
+    { "issue": "Fear 1 answer should be marked partial under storm surge", "why": "fear-answer-map only requires an allowed fact named or 'unanswerable' marked; the output does that. The surge caveat is speculation about demand, not in the knowledge file." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Offer scope per visitor not stated",
+      "block": false,
+      "evidence": "Offer is \"Same-day pane replacement\"; the map says only \"B and C rarely depend on the noon cutoff\" and never says whether a sealed-unit swap or screen repair can be same-day, nor logs it in gaps.md. The fixed button says \"same-day quote\".",
+      "proposed_criterion": {
+        "id": "offer-scope-per-visitor",
+        "text": "For each named visitor, the map states whether the headline offer (and any offer words in the required button label) actually applies to their job, and records it as a gap when the facts don't say, so later nodes don't extend the promise to visitors it doesn't cover."
+      }
+    },
+    {
+      "title": "Trust proof not in the form customers verify",
+      "block": false,
+      "evidence": "\"Proof: licensed and insured; the owner does every quote.\" The knowledge file says customers confirm the license with state or county and ask for proof of insurance; no license number gap is recorded in gaps.md.",
+      "proposed_criterion": {
+        "id": "proof-matches-how-they-verify",
+        "text": "Each proof point is stated in the form the customer uses to verify it (per the knowledge file), or the map flags as a GAP that the page can only assert it."
+      }
+    },
+    {
+      "title": "Competing alternative not named per visitor",
+      "block": false,
+      "evidence": "The knowledge file lists alternatives (plywood for months, a salesperson's replacement pitch, several bids), but the map never says what each visitor does instead of tapping.",
+      "proposed_criterion": {
+        "id": "alternative-named-per-visitor",
+        "text": "For each named visitor, the map states the most likely alternative to tapping (another contractor, a temporary fix, waiting, a replacement pitch), drawn from the knowledge file, so the page knows what it is competing with."
+      }
+    }
+  ]
+}

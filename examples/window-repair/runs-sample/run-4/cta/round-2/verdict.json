@@ -1,0 +1,73 @@
+{
+  "task": "window-repair-landing",
+  "node": "cta",
+  "type": "cta",
+  "rubric_version": 2,
+  "round": 2,
+  "pass": true,
+  "results": [
+    {
+      "id": "label",
+      "kind": "check",
+      "pass": true,
+      "evidence": "all present"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "placed-on-relief",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Hero instance sits \"once the page has already said glass can go in today\" (headline promise plus \"Licensed and insured\" line); instances 2 and 3 come at the end of the trust and \"Asking costs nothing\" sections; output states \"Not beside beat 1\" and \"Not inside the 'New glass today' section\". No button sits in the middle of a worry."
+    },
+    {
+      "id": "one-action",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "All three instances use the identical \"Get a same-day quote\" button; output says \"No phone-number button, form or second offer competes with it.\" The 'call' wording lives only in upstream hero copy, not in this node's instances."
+    },
+    {
+      "id": "reassurance-is-true",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"Text a photo of the window. The quote is free.\", \"Your photo goes to the owner, not a call center.\" (owner does every quote), \"The photo quote is free. During business hours we usually answer within the hour.\" All use allowed facts, invent nothing, and each names a persona-map fear (2 or 4) it removes."
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Upstream 'call before noon' wording conflicts with a text-only button, and the CTA never reconciles it",
+      "block": false,
+      "evidence": "Upstream headline \"Call before noon and get new glass today\" versus CTA \"No phone-number button ... opens a text\"; writer's own gaps.md admits it is unknown whether a texted photo counts toward the noon cutoff. The wording is upstream (hero-copy), so this node does not fail one-action for it.",
+      "proposed_criterion": {
+        "id": "action-verb-matches-button",
+        "text": "The action the page's copy tells the visitor to take (call, text, tap) matches the one action the CTA offers, or the CTA spec states how the two reconcile."
+      }
+    },
+    {
+      "title": "Tap outcome is overstated and device behaviour is not specified",
+      "block": false,
+      "evidence": "\"the button Get a same-day quote, which opens a text with the visitor's photo.\" An sms: link cannot attach a photo; no desktop behaviour or visible number fallback is given.",
+      "proposed_criterion": {
+        "id": "tap-outcome-specified",
+        "text": "The CTA spec states exactly what happens when the button is tapped on a phone and on a desktop, and promises nothing the link type cannot do."
+      }
+    },
+    {
+      "title": "Reassurance repeats the same fear and adds no new answer",
+      "block": false,
+      "evidence": "Instance 1 \"The quote is free.\" and instance 3 \"The photo quote is free.\" both answer fear 4, and instance 3's line restates the section it closes; the within-the-hour answer, which speaks to visitor A's fear of waiting, appears only at the bottom.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button answers a doubt the visitor could still have at that point, and does not repeat the sentence they read just above it."
+      }
+    }
+  ],
+  "candidates_added": [
+    "action-verb-matches-button"
+  ]
+}

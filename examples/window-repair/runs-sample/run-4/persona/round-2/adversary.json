@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Visitor B's belief claims the quote 'commits me to nothing', which no allowed fact proves.",
+      "evidence": "Line 21: '\"Asking costs nothing and commits me to nothing.\" Proof: free photo quote by text...'. The facts say the quote is free; they say nothing about obligation or terms. Payment and contract terms are listed as unknown in gaps.md. Downstream copy will turn this into 'no obligation', a terms claim the company never made, and B, who is already wary of a pushy salesperson, is exactly who would hold the company to it."
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "'Two vans' is listed as proof of same-day speed, but to a storm-damage visitor it reads as limited capacity.",
+      "evidence": "Line 19: 'Proof: same-day before noon; two vans.' Fear 1 (line 11) is getting stuck behind everyone's storm work, and the knowledge file says repairs queue behind storm work. A two-van company is the case most likely to fill up after a storm, so offering 'two vans' as proof of speed works against the belief it is meant to support. Small size helps the 'accountable people' belief, not the speed one."
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Fear 1 (storm backlog) is answered with the before-noon same-day offer and doesn't say the answer fails when demand spikes.",
+      "evidence": "Line 11: 'Will I get stuck behind everyone's storm work?' (A) Answer: same-day pane replacement when the call comes in before noon.' The fear only arises after a storm, when many calls come in at once. Nothing allowed says same-day holds under that load, so the answer should be marked partial (holds on a normal day, unproven in a storm surge). Otherwise later nodes may write a storm-day promise the company can't keep."
+    },
+    {
+      "criterion": "thin-evidence-stays-labelled",
+      "severity": "note",
+      "issue": "Visitor B's description drops the knowledge file's 'inferred' label and widens a single case into a type.",
+      "evidence": "Line 6: 'maybe a salesperson saying every window has to go. A \"fix soon\" problem.' The knowledge file marks the low-urgency framing as '(inferred from This Old House's framing)', and the salesperson pitch comes from 'one homeowner case'. Neither label survives. 'Maybe' softens the second point but never says it comes from one case."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never asks whether the 'same-day' offer and the 'Get a same-day quote' button apply to foggy-seal and screen visitors, and gaps.md doesn't list it either.",
+      "evidence": "The offer is 'Same-day pane replacement'. Line 27 says only that 'B and C rarely depend on the noon cutoff'. It never says whether a sealed-unit swap or a screen repair can happen same-day at all, and gaps.md doesn't record that as unknown. A foggy-seal visitor who taps 'same-day quote' and then hears 'a week' will feel baited. The same goes for an after-noon broken-pane visitor, whom line 25 says can't be told when the glass goes in.",
+      "proposed_criterion": {
+        "id": "offer-scope-per-visitor",
+        "text": "For each named visitor, the map states whether the headline offer (and any offer words in the required button label) actually applies to their job, and records it as a gap when the facts don't say, so later nodes don't extend the promise to visitors it doesn't cover."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Trust proofs rest on claims the knowledge file says customers check for themselves, and the map doesn't note that the page has nothing they can check.",
+      "evidence": "Line 20: 'Proof: licensed and insured; the owner does every quote.' The knowledge file (FTC) says customers confirm the license with the state or county and search the contractor's name with 'scam'. A bare 'licensed and insured' with no license number or verifiable detail is what a scam page would also say. The map neither flags the missing license number as a gap nor marks this proof as weaker for the scam-wary visitor in fear 2.",
+      "proposed_criterion": {
+        "id": "verifiable-proof-flagged",
+        "text": "When a belief rests on a claim the knowledge file says customers verify independently (license, insurance, reviews), the map says what checkable detail the page would need and lists it as a gap if the allowed facts don't supply it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never names the alternative each visitor is weighing against tapping, so later nodes don't know what the page has to beat.",
+      "evidence": "The knowledge file gives the alternatives directly: living with plywood for months (Glass Doctor), the salesperson's 18-window replacement (Builders Ontario), and getting several bids (FTC). The map mentions the salesperson only in passing (line 6) and never says what A does instead of tapping (call a board-up service, wait, call a big chain) or that FTC tells visitors to collect several bids.",
+      "proposed_criterion": {
+        "id": "alternative-named-per-visitor",
+        "text": "For each named visitor, the map states the most likely alternative to tapping (another contractor, a temporary fix, waiting, a replacement pitch), drawn from the knowledge file, so the page knows what it is competing with."
+      }
+    }
+  ]
+}

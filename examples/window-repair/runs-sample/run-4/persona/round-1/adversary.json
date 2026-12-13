@@ -1,0 +1,55 @@
+{
+  "findings": [
+    {
+      "criterion": "grounded",
+      "severity": "block",
+      "issue": "Fear 3's 'partial answer' asserts Northpane does not do new windows, which is the exact fact gaps.md lists as missing.",
+      "evidence": "Output: \"Partial answer: the offer is pane replacement and foggy double-pane fixes, not new windows.\" The task context lists services but never says Northpane does not sell or recommend full replacement; gaps.md line 1: \"Whether Northpane replaces only the glass and says so when a full window is not needed.\" Writing 'not new windows' hands the narrative and copy nodes a no-upsell claim to build visitor B's main reassurance on. If Northpane does quote replacements, the page lies to the visitor whose biggest fear is the upsell.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "The after-hours row promises a reply 'once hours resume', which is the gap on after-hours handling, stated as fact.",
+      "evidence": "Output: \"They must believe texting the photo now is free and gets answered once hours resume.\" gaps.md: \"How after-noon and after-hours requests are handled (next-day slot, first answer when hours open)\" is listed as unknown. The allowed fact is only 'usually answered within the hour during business hours'. Downstream copy will turn this into 'we'll get back to you first thing', which nobody has confirmed.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "'Two vans' is offered as proof of same-day speed, but to a storm victim it reads as limited capacity and feeds fear 1 instead of answering it.",
+      "evidence": "Output: belief A \"They can have glass in today.\" Proof: \"same-day before noon; two vans.\" Fear 1 is \"Will I get stuck behind everyone's storm work?\" A storm breaks many windows at once, and the knowledge file says repairs 'often get queued behind other storm work'. Two vans says the business is small; it does not say there is room for this job today. Nothing in the allowed facts says same-day holds after a storm, and the map does not flag that.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never checks the fixed CTA label 'Get a same-day quote' against the visitors it names, and for some of them the label is false.",
+      "evidence": "Task goal fixes the button as \"Get a same-day quote\". The map's own limits section says for after-hours visitors \"the hour-long answer does not apply\" and \"No time can be promised\". A Friday-evening break-in visitor taps 'same-day quote' and may hear nothing until Monday. The label also blurs a same-day quote with same-day glass, which the map treats as two different promises (A before noon vs. everyone else). The map is where this conflict should be caught, before narrative and CTA nodes repeat the label.",
+      "proposed_criterion": {
+        "id": "cta-promise-checked-per-visitor",
+        "text": "If the task fixes CTA wording, the map states, for each named visitor and each offer limit, whether that wording is true for them, and flags any visitor for whom it over-promises."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The 'accountable people' proof can't be checked by the visitor, while the knowledge file says checking it is what they do before calling.",
+      "evidence": "Output: \"These are accountable people.\" Proof: \"licensed and insured; the owner does every quote.\" The knowledge file (FTC source): visitors confirm the 'License ... with state or county, and proof of insurance' and search the name with 'scam'. A storm-scam-wary visitor reads 'licensed and insured' as the same claim every storm chaser makes. The map neither marks a license number as missing in gaps.md nor tells later nodes that this belief is only half-proven without one.",
+      "proposed_criterion": {
+        "id": "proof-matches-how-visitor-verifies",
+        "text": "For each trust belief, the map names how the knowledge file says visitors verify that claim, and either gives the fact that lets them verify it on the page or lists it in gaps.md as missing."
+      }
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Visitor B's belief does not address B's dominant fear, the upsell, so B's main reason to hesitate has no proved belief against it.",
+      "evidence": "Fears tag fear 3 (\"Do I need all new windows, or just the glass?\") to B, but B's only belief is \"Asking costs nothing and commits me to nothing\". That answers cost and commitment, not 'will they try to sell me 18 windows'. The map relies on the ungrounded 'not new windows' line to cover this. Once that line is removed, B's main fear has nothing against it, and the map should say so outright so the narrative node doesn't build a 'just the glass' beat.",
+      "proposed_criterion": {
+        "id": "dominant-fear-per-visitor",
+        "text": "Each named visitor's most likely reason not to tap is named, and the map either ties it to a provable belief or states that the page cannot answer it with current facts."
+      }
+    }
+  ]
+}

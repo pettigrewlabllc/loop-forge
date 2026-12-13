@@ -1,0 +1,75 @@
+{
+  "task": "window-repair-landing",
+  "node": "narrative",
+  "type": "narrative",
+  "rubric_version": 2,
+  "round": 1,
+  "pass": true,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "126 words (max 220)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "beat-count",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Five numbered beats, each one item with an explicit 'Feel:' (e.g. '4. **Asking costs nothing.** ... Feel: relief, the turn from worry.'). 5 is within 4 to 6."
+    },
+    {
+      "id": "starts-in-the-moment",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Beat 1: '**The glass just broke.** Meet them at the broken pane (or the fogged one, or the torn screen) and name it plainly.' This is the persona map's trigger moment, not company story."
+    },
+    {
+      "id": "peak-before-ask",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Beat 4 carries 'Feel: relief, the turn from worry.' and comes before beat 5 '**The tap.** \"Get a same-day quote.\"'."
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Beat 2 promises 'Glass in today' without the condition in its headline idea",
+      "block": false,
+      "evidence": "'**Glass in today.** Same-day pane replacement when the call comes in before noon ... Feel: hope that this ends today.' The after-noon visitor is given hope that beat 4 then walks back; hero-copy could write an unconditional headline from this.",
+      "proposed_criterion": {
+        "id": "conditions-ride-with-promises",
+        "text": "Any beat built on a conditional offer states the condition in the beat's headline idea, not only its detail, and the visitor the condition excludes is given their own feeling in that same beat, never hope that a later beat has to walk back."
+      }
+    },
+    {
+      "title": "Foggy-seal and torn-screen visitors appear only in a parenthesis",
+      "block": false,
+      "evidence": "Beat 1: '(or the fogged one, or the torn screen)'. Beats 2 to 5 give B and C no entry point, though the persona map says the free quote is their reason to act.",
+      "proposed_criterion": {
+        "id": "every-persona-has-an-entry",
+        "text": "For each visitor type in the persona map, the narrative names the beat where that visitor's reason to act lands. A secondary visitor may share beats with the primary one but cannot appear only in a parenthesis."
+      }
+    },
+    {
+      "title": "After-hours visitor listed in the persona map has no line in the narrative",
+      "block": false,
+      "evidence": "Beat 4 covers only 'usually answered within the hour during business hours; after noon, that photo still gets the owner looking at the job.' The persona map's 'Anyone after business hours' visitor gets no feeling.",
+      "proposed_criterion": {
+        "id": "covers-mapped-edge-visitors",
+        "text": "Every out-of-limits visitor listed in the persona map (time cutoffs, hours, service limits) has a line in the narrative saying what they should feel, built only from facts that hold for them."
+      }
+    }
+  ],
+  "candidates_added": [
+    "conditions-ride-with-promises",
+    "every-persona-has-an-entry",
+    "covers-mapped-edge-visitors"
+  ]
+}

@@ -1,0 +1,43 @@
+type: copy
+candidates:
+  - id: one-action-matches-promise
+    kind: rubric
+    text: The headline's verb, the sections' instructions and the button name the
+      same action, and the copy makes clear that this action is what qualifies
+      for any time-limited promise.
+    why: Headline "Call before noon"; section 4 "text it to us"; button "Get a
+      same-day quote". A visitor at 11:40 cannot tell which action counts for
+      same-day glass.
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: no-unbacked-verbs
+    kind: rubric
+    text: Copy never tells the visitor they can check, verify, see or compare
+      something unless the page gives them the means to do it; otherwise state
+      the fact plainly.
+    why: '"Real people you can check" is followed only by "Northpane Glass is
+      licensed and insured." No license number or other handle to verify.'
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: limits-answered-near-promise
+    kind: rubric
+    text: When the headline promise has a condition (time cutoff, area, job type),
+      the visitor who fails it is told what they still get within the hero or
+      the first section, not only at the end of the page.
+    why: Headline excludes anyone past noon; the reply "Past noon? Send the photo
+      anyway" is the last line of the last section.
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: no-repeated-facts
+    kind: rubric
+    text: Each fact appears once on the page between the hero and its sections,
+      unless the repeat adds new meaning for a different visitor.
+    why: Supporting line "Licensed and insured, and the owner does every quote."
+      repeats in section 3 "Northpane Glass is licensed and insured. The owner
+      does every quote".
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy

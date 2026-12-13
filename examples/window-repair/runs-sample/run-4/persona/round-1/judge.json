@@ -1,0 +1,44 @@
+{
+  "criteria": [
+    { "id": "trigger-moment", "pass": true, "evidence": "\"A storm, break-in or impact just broke the glass. The opening needs securing today\" names the event and its effect." },
+    { "id": "fears-are-specific", "pass": true, "evidence": "Six fears, e.g. \"Do I need all new windows, or just the glass?\" and \"Will they want cash up front?\"; each is answerable on a page." },
+    { "id": "belief-to-act", "pass": true, "evidence": "\"A: 'They can have glass in today.' Proof: same-day before noon; two vans.\" Each belief cites an allowed fact as proof." },
+    { "id": "grounded", "pass": false, "evidence": "Fear 3: \"the offer is pane replacement and foggy double-pane fixes, not new windows.\" The task context never says Northpane does not do or recommend full replacement; gaps.md lists exactly that as unknown. Also \"answered once hours resume\" asserts after-hours handling that gaps.md lists as unknown." },
+    { "id": "offer-limits-mapped-to-visitor", "pass": true, "evidence": "\"Visitors outside the offer's limits\" covers A after noon, anyone after business hours, and B and C, each with a belief to act anyway." },
+    { "id": "beliefs-per-visitor", "pass": true, "evidence": "Beliefs are tagged \"A:\", \"A, B:\", \"B:\", \"C:\"; every named visitor has at least one with proof." },
+    { "id": "fear-answer-map", "pass": false, "evidence": "Fear 3 names \"not new windows\" as its answer, which is not an allowed fact, so the map hands later nodes an invented answer to B's upsell fear. Other fears are mapped or marked \"unanswerable with current facts\"." },
+    { "id": "thin-evidence-stays-labelled", "pass": true, "evidence": "Header \"Fears (paraphrased from article framing, not customers' own words; thin)\"; \"C. Torn screen (thin evidence)\"; must-not-do bars presenting them as real quotes." }
+  ],
+  "rejected_findings": [
+    { "issue": "'Two vans' as proof reads as limited capacity and feeds fear 1", "why": "Two vans is an allowed fact and the map cites it as proof, not as a guarantee. The objection is a judgment about persuasion, not a violation of any written criterion." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "The fixed CTA label is not checked against each visitor",
+      "block": false,
+      "evidence": "Task fixes the button as \"Get a same-day quote\". The map says for after-hours visitors \"the hour-long answer does not apply\" and \"No time can be promised\", but never flags that the button's \"same-day\" wording over-promises for them.",
+      "proposed_criterion": {
+        "id": "cta-label-checked-per-visitor",
+        "text": "The map reads the page's fixed CTA label as each named visitor would and flags any visitor for whom the label's wording promises something the offer makes conditional."
+      }
+    },
+    {
+      "title": "Trust proof is not stated in the form visitors verify",
+      "block": false,
+      "evidence": "Belief \"These are accountable people.\" Proof: \"licensed and insured\". The knowledge file says visitors confirm the license with the state or county and ask for proof of insurance; the map does not flag that the page can only assert it.",
+      "proposed_criterion": {
+        "id": "proof-matches-how-they-verify",
+        "text": "Each proof point is stated in the form the customer uses to verify it (per the knowledge file), or the map flags as a GAP that the page can only assert it."
+      }
+    },
+    {
+      "title": "B's belief does not address B's top fear and the map does not say so",
+      "block": false,
+      "evidence": "Fear 3 (upsell) is tagged to B, but B's only belief is \"Asking costs nothing and commits me to nothing.\" The map does not state that B converts on a weaker reason than the upsell fear.",
+      "proposed_criterion": {
+        "id": "belief-meets-top-fear",
+        "text": "Each visitor's belief-to-tap addresses that visitor's highest-stakes fear, or the map states plainly that the allowed facts cannot move that visitor past it, so later nodes know the visitor is converting on a weaker reason."
+      }
+    }
+  ]
+}

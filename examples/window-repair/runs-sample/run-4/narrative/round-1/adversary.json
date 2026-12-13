@@ -1,0 +1,54 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Beat 2's heading promises glass today without a condition, and the arc gives the after-noon visitor hope it then takes back.",
+      "evidence": "\"**Glass in today.** Same-day pane replacement when the call comes in before noon\" with \"Feel: hope that this ends today.\" The persona map says of the after-noon visitor: \"same-day is off... The page cannot say when the glass goes in.\" For that visitor beat 2 raises hope and the fine print lets them down. That reads as bait-and-switch, which feeds the storm-chaser fear beat 3 is trying to settle. Beat 4's after-noon line only arrives after the letdown.",
+      "proposed_criterion": {
+        "id": "conditions-ride-with-promises",
+        "text": "Any beat built on a conditional offer states the condition in the beat's headline idea, not only its detail, and the visitor the condition excludes is given their own feeling in that same beat, never hope that a later beat has to walk back."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The arc never says what happens when the visitor taps, and the button label does not match the action beat 4 describes.",
+      "evidence": "Beat 4: \"Text a photo for a free quote\". Beat 5: \"The tap. 'Get a same-day quote.' Feel: in control, one small step already taken.\" Does tapping open a text message, a form or a call? A worried homeowner who doesn't know what the tap starts is less likely to tap. \"One small step already taken\" is a feeling meant for after the tap, but the beat sits before it.",
+      "proposed_criterion": {
+        "id": "ask-names-its-next-step",
+        "text": "The ask beat says what the visitor does and what happens right after the tap (for example, a text thread opens and they attach a photo), in the same terms the earlier beats used for that action."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The arc only follows the broken-pane visitor. The foggy-seal and torn-screen visitors are named once in a parenthesis and then dropped.",
+      "evidence": "Beat 1 heading: \"The glass just broke.\" with \"(or the fogged one, or the torn screen)\" in parentheses. Beat 2's \"hope that this ends today\" doesn't apply to persona B or C (the map says they \"rarely depend on the noon cutoff; the free quote is their reason to act now\"). Nothing in beats 2 to 5 tells hero-copy where B and C join the arc. This is separate from the replace-only gap, which gaps.md correctly records.",
+      "proposed_criterion": {
+        "id": "every-persona-has-an-entry",
+        "text": "For each visitor type in the persona map, the narrative names the beat where that visitor's reason to act lands. A secondary visitor may share beats with the primary one but cannot appear only in a parenthesis."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Beat 4 handles the after-noon visitor but leaves out the after-hours one, though the persona map lists both.",
+      "evidence": "\"usually answered within the hour during business hours; after noon, that photo still gets the owner looking at the job.\" The persona map says of anyone after business hours: \"the hour-long answer does not apply. They must believe texting the photo now is free. No time can be promised.\" A visitor at 9pm, which is a likely time for a break-in or storm, gets no feeling written for them. The arc's \"relief\" depends on a response time they won't get.",
+      "proposed_criterion": {
+        "id": "covers-mapped-edge-visitors",
+        "text": "Every out-of-limits visitor listed in the persona map (time cutoffs, hours, service limits) has a line in the narrative saying what they should feel, built only from facts that hold for them."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Beat 2 uses \"a two-van crew\" to prove speed, but to a visitor afraid of getting stuck behind storm work, a small crew suggests the opposite.",
+      "evidence": "\"Same-day pane replacement when the call comes in before noon, from a two-van crew. Feel: hope that this ends today.\" The persona map's first fear is \"Will I get stuck behind everyone's storm work?\" After a storm, two vans sounds like limited capacity, not fast service. The fact fits better under accountability (beat 3: small, owner-run) than under speed.",
+      "proposed_criterion": {
+        "id": "proof-fits-the-fear",
+        "text": "Each fact used as proof in a beat is checked against the fear that beat answers. A fact that could reasonably increase that fear is moved to a beat where it reassures, or left out."
+      }
+    }
+  ]
+}

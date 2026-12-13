@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page asks for three different actions and never says which one meets the before-noon cutoff that the headline promise depends on.",
+      "evidence": "Headline: \"Call before noon and get new glass today.\" Section 4: \"Snap a photo of the window and text it to us.\" Button: \"Get a same-day quote\". A broken-pane visitor at 11:40 can't tell whether texting a photo (or tapping the button) counts as \"the call\" for same-day glass, or whether they must phone. No number is given to call either. The hesitation lands at the moment of action.",
+      "proposed_criterion": {
+        "id": "one-action-matches-promise",
+        "text": "The headline's verb, the sections' instructions and the button name the same action, and the copy makes clear that this action is what qualifies for any time-limited promise."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A section heading promises the visitor can verify the company, but the copy gives them nothing to check with.",
+      "evidence": "\"Real people you can check\" followed only by \"Northpane Glass is licensed and insured.\" The persona's knowledge says these visitors confirm a license with the state or county; with no license number, name of owner or other handle, the visitor who tries to check comes up empty, which feeds the scam fear the section exists to answer.",
+      "proposed_criterion": {
+        "id": "no-unbacked-verbs",
+        "text": "Copy never tells the visitor they can check, verify, see or compare something unless the page gives them the means to do it; otherwise state the fact plainly."
+      }
+    },
+    {
+      "criterion": "follows-narrative",
+      "severity": "note",
+      "issue": "Beat 1 asks to meet the foggy and torn-screen visitors at their problem, but the hero names only the broken pane and relegates the others to an afterthought.",
+      "evidence": "Headline: \"Broken window?\"; the foggy and screen visitors get \"We also fix foggy double-pane glass and torn screens.\" Narrative beat 1: \"Meet them at the broken pane (or the fogged one, or the torn screen) and name it plainly. Feel: seen.\" The goal names \"a broken or foggy window\" as the target; a foggy visitor reads \"Broken window?\" and \"New glass today\" (all about broken panes) and may decide this page is for someone else. None of the three sections speaks to them at all."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The after-noon visitor, for whom the headline offer is already dead, only finds out what to do in the last line of the last section.",
+      "evidence": "Headline \"Call before noon and get new glass today\" excludes every afternoon and evening visitor; the reply to them is \"Past noon? Send the photo anyway...\" at the very end. The persona map singles out 'A after noon' as a visitor outside the offer's limits; most of them will have left by then.",
+      "proposed_criterion": {
+        "id": "limits-answered-near-promise",
+        "text": "When the headline promise has a condition (time cutoff, area, job type), the visitor who fails it is told what they still get within the hero or the first section, not only at the end of the page."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The same two trust facts are spent twice, in the supporting line and in section 3, while the word budget leaves other beats thin.",
+      "evidence": "Supporting line: \"Licensed and insured, and the owner does every quote.\" Section 3: \"Northpane Glass is licensed and insured. The owner does every quote...\" With only three permitted facts plus the offer, the repetition reads as padding and makes the page feel like it has little to say.",
+      "proposed_criterion": {
+        "id": "no-repeated-facts",
+        "text": "Each fact appears once on the page between the hero and its sections, unless the repeat adds new meaning for a different visitor."
+      }
+    },
+    {
+      "criterion": "no-invented-facts",
+      "severity": "note",
+      "issue": "Two lines stretch the given facts into claims the context does not support.",
+      "evidence": "\"same-day glass is what we do\" presents the company as a same-day specialist when the context lists same-day replacement as one offer alongside foggy fixes and screens. \"You deal with a real company, not a stranger at the door\" implies Northpane never door-knocks or is distinct from door-to-door crews, which no given fact states. Both are small, but this page's audience is primed by scam fear to test exactly such claims."
+    }
+  ]
+}
