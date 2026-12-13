@@ -391,3 +391,24 @@ test('a node that passed against older task facts is reported stale', () => {
   assert.deepEqual(staleNodes(changed, { persona: v, narrative: null, cta: v }), ['persona', 'cta']);
   assert.deepEqual(staleNodes(spec, { persona: { round: 1 } }), ['persona'], 'a verdict with no fingerprint counts as stale');
 });
+
+test('questions merge GAP lines across steps and rank by how many steps they block', async () => {
+  const { questions, parseGaps, questionsMarkdown } = await import('../src/questions.mjs');
+  assert.deepEqual(parseGaps('GAP: Business hours. With it, X can plan.\nnot a gap\nGAP: Prices'), [
+    { ask: 'Business hours', unlocks: 'X can plan.' }, { ask: 'Prices', unlocks: '' }]);
+  const { dir, spec } = exampleCopy();
+  const put = (id, r, text) => { mkdirSync(join(dir, 'run', id, `round-${r}`), { recursive: true }); writeFileSync(join(dir, 'run', id, `round-${r}`, 'gaps.md'), text); };
+  put('persona', 1, 'GAP: Stale question. With it, nothing.');
+  put('persona', 2, 'GAP: Business hours. With it, A.\nGAP: Service area. With it, B.');
+  put('cta', 1, 'GAP: Business hours. With it, C.');
+  const qs = questions(spec, join(dir, 'run'));
+  assert.deepEqual(qs.map((q) => [q.ask, q.steps]), [['Business hours', ['persona', 'cta']], ['Service area', ['persona']]], 'only the latest round counts');
+  assert.match(questionsMarkdown(qs), /1\. \*\*Business hours\*\* \(blocks persona, cta\)/);
+});
+
+test('loopforge questions --out writes the file', () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'lfq-')), 'q.md');
+  const r = spawnSync(process.execPath, [join(ROOT, 'bin/loopforge.mjs'), 'questions', join(ROOT, 'examples/window-repair/task.yaml'), join(ROOT, 'examples/window-repair/runs-sample/run-4'), '--out', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(out, 'utf8'), /^# Questions for the owner/);
+});
