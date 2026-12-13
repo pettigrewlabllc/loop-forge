@@ -1,0 +1,18 @@
+type: persona-map
+version: 1
+criteria:
+  - id: trigger-moment
+    kind: rubric
+    text: Names the specific event that sent the visitor here (what broke, when, what it is doing to their day) rather than a demographic.
+  - id: fears-are-specific
+    kind: rubric
+    text: Lists at least three fears in the visitor's own words, each specific enough to answer on the page (not "wants quality").
+  - id: belief-to-act
+    kind: rubric
+    text: States the one or two things the visitor must believe before they tap, and each is something the page can prove with the facts allowed.
+  - id: grounded
+    kind: rubric
+    text: Every claim about the customer traces to the knowledge file or the task context; nothing is invented.
+  - id: length
+    kind: check
+    check: { max_words: 400 }

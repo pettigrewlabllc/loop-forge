@@ -1,0 +1,69 @@
+---
+name: loop-forge
+description: Use when a creative or multi-part task (a landing page, a store listing, a pitch, a set of copy) should be broken into steps that each get generated, attacked by an adversary, and judged against written exit criteria that get stricter every run. Triggers - "run it through loop forge", "forge this", "loop this task", a task.yaml in a loop-forge spec folder, or "why does this keep passing when it isn't good" (the criteria need tightening).
+---
+
+# Loop Forge — run a task as nested loops
+
+You are the controller. You never write a node's output yourself and you never judge it. You plan, dispatch three subagents per round, run the deterministic gate, and keep the ledger. The point of the split: the writer, the attacker and the judge cannot share a blind spot, and the only thing that decides "done" is a gate that gives the same answer every time.
+
+`LF` below means the CLI: `node "${CLAUDE_PLUGIN_ROOT}/bin/loopforge.mjs"` when installed as a plugin, otherwise `node <repo>/bin/loopforge.mjs`. It needs no npm install. Run `LF help` for every command.
+
+## 0. Spec
+
+A task is a folder with `task.yaml` (goal, context, nodes, dependencies) and `criteria/<node-type>.yaml` (versioned exit criteria). See `examples/window-repair/` in the repo. If the user gives you a task with no spec, write one: 3–6 nodes, each with a `brief`, a `type` and `needs`. Keep the context's "facts you may use" and "facts you may not invent" explicit — the judge enforces them.
+
+## 1. Readiness — before anything is generated
+
+```
+LF validate <task.yaml>
+LF plan <task.yaml>
+```
+
+`plan` exits 2 and lists **acquire tasks** when a node lacks something. Do each one; never generate around a gap.
+
+- **knowledge** — research it (web search, the user's files) and write the file with a source for every claim. Thin sources: say so in the file.
+- **skill** — find an installed skill that covers it; otherwise write one and **certify** it: run it once on a small sample and check the result before any node relies on it.
+- **criteria** — draft `criteria/<type>.yaml`, `version: 1`. Prefer `check` criteria (word limits, banned phrases, reading grade, required phrase, any `command`) wherever a script can decide; `rubric` only for what needs judgement. Tell the user these are provisional.
+
+Re-run `plan` until it exits 0.
+
+## 2. Run
+
+```
+RUN=$(LF new-run <task.yaml>)
+```
+
+For each node in `plan` order, rounds 1..`max_rounds` (default 3). Paths: `$RUN/<node>/round-<r>/`.
+
+1. **Generate.** Dispatch `lf-generator` with: goal + context from the spec, the node brief, the paths of every upstream `final.md`, `LF criteria <task.yaml> <node>`, the output path `$RUN/<node>/round-<r>/output.md`, and on r>1 the previous output, `verdict.json` and `adversary.json`.
+2. **Cheap gate first.** `LF check <task.yaml> <node> <output> > checks.json`. If it exits 1, skip the adversary and judge this round and go to the next round with `checks.json`. Tell the generator the script's count is the one that counts: generators misjudge their own word counts.
+3. **Attack.** Dispatch `lf-adversary` with the same context, the criteria and the output; it writes `adversary.json`. Do not show it the generator's reply.
+4. **Judge.** Dispatch `lf-judge` with the criteria, the output, the upstream outputs, the context and `adversary.json`; it writes `judge.json`. Do not show it the generator's reply or your opinion.
+5. **Gate.** `LF gate <task.yaml> <node> <output> --judge judge.json --round <r> --out verdict.json`. Exit 0 = pass. Confirmed adversary findings are added to `criteria/<type>.candidates.yaml` automatically.
+6. **Pass:** copy the output to `$RUN/<node>/final.md`, then `LF record <task.yaml> verdict.json --run <run-id>`. Next node.
+   **Fail:** next round. **Out of rounds:** record the last verdict anyway (if the last round failed the script checks, make it with `LF gate ... --checks-only` so unjudged rubric rules are not logged as fails) (failures are what the band rule learns from), stop — downstream nodes depend on this one — and report which criteria never passed.
+
+Dispatch subagents in the foreground, one at a time: each round depends on the last.
+
+## 3. After the run
+
+```
+LF band <task.yaml>
+```
+
+Write `$RUN/report.md`: per node, rounds taken and final verdict; the candidate criteria added this run (from `criteria/*.candidates.yaml`), each with the finding that produced it; and the band table.
+
+Then put two lists to the user, because both change what every future run is judged on and that is their call:
+
+- **Candidates to promote** — `LF promote <task.yaml> <type> <id>` adds one to the real criteria and bumps the version.
+- **Band proposals** — `tighten` (passes ~always: it no longer separates good from great; propose a harder version), `loosen-or-split` (fails ~always: too vague or two rules in one). Apply by editing the criteria file and bumping `version`, with a `changelog` line.
+
+Never promote or edit criteria inside the same run that is being judged by them.
+
+## Rules that keep it honest
+
+- Done is the gate's exit code, never anyone's opinion, including yours.
+- Same task, same criteria version, same pinned judge model: rulings must be comparable. Changing the rubric means a new `version`.
+- An empty or all-pass result from a new criterion is unverified until it has failed something real once. When you add a `check`, run `LF check` on an output it should fail before you trust it.
+- Keep generation and judgement in separate subagents. If you catch yourself fixing the output between rounds, stop: feed it back through the generator.

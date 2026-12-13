@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "criterion": "belief-to-act",
+      "severity": "block",
+      "issue": "Belief 1 promises 'not sell me a new window', and no allowed fact proves the company won't upsell to full replacement.",
+      "evidence": "\"They'll fix the glass today, not sell me a new window.\" Proof: same-day pane replacement when the call comes in before noon; the owner does every quote.\" The owner doing the quote says who quotes, not what gets quoted. Same-day replacement proves speed, not restraint. The allowed facts have nothing like 'glass only' or 'we don't sell full windows', so downstream copy will either make an unbacked promise or quietly drop the half of the belief that answers fear #1, the upsell fear the knowledge file sources best (buildersontario: ~$1,800 vs ~$20,000)."
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Belief 1 says 'today' without conditions, but the offer only holds when the call comes in before noon.",
+      "evidence": "\"They'll fix the glass today\" vs the offer \"Same-day pane replacement when the call comes in before noon\" and \"usually answered within the hour during business hours.\" A break-in or storm visitor arriving in the evening or the afternoon is told to believe something the page can't deliver to them, and copy built on that belief will overpromise."
+    },
+    {
+      "criterion": "fears-are-specific",
+      "severity": "note",
+      "issue": "Two of the four fears are labelled 'in their words' but are phrasings the knowledge file doesn't contain.",
+      "evidence": "\"Is this guy even licensed?\" and \"How long am I stuck like this?\" do not appear in the knowledge file's 'How people say it' list (fears 1 and 2 do). The section header says 'Paraphrased from the sources', but these two were written by the author, so downstream copy may reuse them as if they were voice-of-customer."
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Two small claims go further than the knowledge file says.",
+      "evidence": "\"Waiting weeks behind other storm jobs\": the knowledge file says repairs 'get queued behind other storm work' and 'some people live with boarded windows for months'. It never says weeks. \"an insurance claim is probably in play\": the source says 'often in play', which is weaker. Neither changes the map, but the grounded rubric says nothing invented."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Belief 1 merges the two visitors: same-day speed answers the broken-pane visitor, and no-upsell answers the foggy-pane visitor, so neither visitor gets a belief built for them.",
+      "evidence": "The map names a primary visitor (broken pane, urgent) and a secondary one (foggy, 'fix soon', 'a salesperson saying everything has to go'), then writes a single 'today, not a new window' belief for both. Same-day means little to the foggy visitor, and the broken-pane trigger in the knowledge file never mentions an upsell. Downstream beats and copy can't tell which visitor a section is addressing.",
+      "proposed_criterion": {
+        "id": "beliefs-per-visitor",
+        "text": "When the map names more than one visitor, each belief-to-act is tagged to the visitor it serves, and every named visitor has at least one belief the page can prove for them."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The 'real business' proof is a bare assertion of 'licensed and insured', but the knowledge file says this customer checks the license with the state or county and asks for proof of insurance.",
+      "evidence": "Belief 2 proof: \"licensed and insured\". Knowledge: \"License confirmed with state or county, and proof of insurance\" (FTC). A scam-wary visitor, the one fear 3 describes, discounts an unverifiable claim. The map should flag that the claim only lands if the page gives something checkable (a license number, the name the license is under), and list that as a GAP if it isn't allowed.",
+      "proposed_criterion": {
+        "id": "proof-matches-how-they-verify",
+        "text": "Each proof point is stated in the form the customer actually uses to verify it (per the knowledge file), or the map flags as a GAP that the page can only assert it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never says when the visitor arrives, even though the offer only works within a window (before noon, business hours) and the primary trigger (storm, break-in) often happens outside it.",
+      "evidence": "Trigger: \"A pane just broke: storm, break-in, or impact... their day is about securing it.\" Nowhere does it say what an after-noon or after-hours visitor needs to believe, for example that a photo now gets a quote first thing tomorrow, or how to get through the night safely. The page's one job is the tap, and the visitor least likely to tap is the one the offer just missed.",
+      "proposed_criterion": {
+        "id": "offer-limits-mapped-to-visitor",
+        "text": "If the offer has conditions (time cutoffs, hours, service area), the map says which visitors fall outside them and what those visitors need to believe to act anyway."
+      }
+    }
+  ]
+}

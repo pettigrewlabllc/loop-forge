@@ -1,0 +1,15 @@
+type: narrative
+version: 1
+criteria:
+  - id: beat-count
+    kind: rubric
+    text: Has 4 to 6 beats, each one line, each naming what the visitor should feel at that point.
+  - id: starts-in-the-moment
+    kind: rubric
+    text: The first beat meets the visitor in the trigger moment from the persona map, not with the company's story.
+  - id: peak-before-ask
+    kind: rubric
+    text: The emotional turn (worry to relief) happens before or at the ask, never after it.
+  - id: length
+    kind: check
+    check: { max_words: 220 }

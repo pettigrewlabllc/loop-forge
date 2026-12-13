@@ -1,0 +1,30 @@
+type: copy
+version: 1
+criteria:
+  - id: answers-top-fear
+    kind: rubric
+    text: The headline or the supporting line answers the persona's top fear directly.
+  - id: no-invented-facts
+    kind: rubric
+    text: Uses only facts from the task context; no ratings, years, prices, guarantees or review counts that were not given.
+  - id: follows-narrative
+    kind: rubric
+    text: The sections below the hero follow the narrative beats in order.
+  - id: no-filler-claims
+    kind: check
+    check:
+      must_not_match:
+        - "\\bquality you can trust\\b"
+        - "\\bbest in (town|the business)\\b"
+        - "\\bsecond to none\\b"
+        - "\\bone[- ]stop shop\\b"
+        - "\\bunparalleled\\b"
+  - id: plain-reading
+    kind: check
+    check: { max_reading_grade: 8 }
+  - id: short-sentences
+    kind: check
+    check: { max_sentence_words: 22 }
+  - id: length
+    kind: check
+    check: { max_words: 260 }

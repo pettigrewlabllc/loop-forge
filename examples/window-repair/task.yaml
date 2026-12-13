@@ -1,0 +1,42 @@
+# A landing page for a fictional window repair company, split into four nodes.
+# Each node runs its own generate -> attack -> revise loop until its criteria pass.
+task: window-repair-landing
+goal: >
+  The words for a one-page site for Northpane Glass, a fictional two-van window
+  repair company in a mid-sized US city. Same-day pane replacement, foggy
+  double-pane fixes, screen repair. The page has one job: get a homeowner with
+  a broken or foggy window to tap "Get a same-day quote".
+context:
+  company: Northpane Glass (fictional)
+  offer: Same-day pane replacement when the call comes in before noon; free photo quote by text.
+  facts_you_may_use:
+    - Licensed and insured
+    - Two vans, owner does every quote
+    - Quote by photo, usually answered within the hour during business hours
+  facts_you_may_not_invent: ratings, review counts, years in business, prices, warranties
+
+nodes:
+  persona:
+    type: persona-map
+    brief: Who is landing on this page, what just happened to them, what they fear, and what they need to believe before they tap.
+    requires:
+      knowledge: [knowledge/window-repair-customer.md]
+    max_rounds: 3
+
+  narrative:
+    type: narrative
+    needs: [persona]
+    brief: The emotional arc of the page as 4 to 6 beats, from the moment of the broken pane to the tap. One line per beat, with what the visitor should feel.
+    max_rounds: 3
+
+  hero-copy:
+    type: copy
+    needs: [persona, narrative]
+    brief: The hero section — headline, one supporting line, and the button label. Then the three short sections under it, following the narrative beats.
+    max_rounds: 4
+
+  cta:
+    type: cta
+    needs: [persona, narrative, hero-copy]
+    brief: Where the call to action appears on the page (which beats), what each instance says, and the one line of reassurance beside it.
+    max_rounds: 3

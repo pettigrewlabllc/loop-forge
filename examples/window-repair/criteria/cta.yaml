@@ -1,0 +1,15 @@
+type: cta
+version: 1
+criteria:
+  - id: placed-on-relief
+    kind: rubric
+    text: Every call to action sits at a narrative beat where the visitor has just been reassured, never in the middle of a worry.
+  - id: one-action
+    kind: rubric
+    text: All instances ask for the same single action; no competing asks.
+  - id: reassurance-is-true
+    kind: rubric
+    text: The reassurance line beside each instance uses only allowed facts and removes a specific fear from the persona map.
+  - id: label
+    kind: check
+    check: { must_include: ["same-day quote"] }

@@ -1,0 +1,75 @@
+{
+  "task": "window-repair-landing",
+  "node": "persona",
+  "type": "persona-map",
+  "rubric_version": 1,
+  "round": 2,
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "366 words (max 400)"
+    },
+    {
+      "id": "trigger-moment",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"A pane just broke: storm, break-in, or impact. There is a hole in the house right now, and their day is about securing it.\" Names the event, timing and effect on the day."
+    },
+    {
+      "id": "fears-are-specific",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Four fears in first-person voice, each answerable on the page: \"Do I really need all new windows, or just the glass?\", \"Is this guy even licensed?\", \"How long am I stuck like this?\", plus the plywood/frame fear. Two phrasings are authored rather than in the knowledge file, but the header says 'Paraphrased' and each fear is specific."
+    },
+    {
+      "id": "belief-to-act",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Belief 1: \"They'll fix the glass today, not sell me a new window.\" Proof offered: same-day replacement before noon; owner does every quote. No allowed fact shows the company won't upsell to full replacement, so half of the belief is not provable with the allowed facts; 'today' is also unconditional while the offer needs a before-noon call."
+    },
+    {
+      "id": "grounded",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"Waiting weeks behind other storm jobs\": the knowledge file says repairs queue behind storm work and some live behind plywood 'for months', never 'weeks'. \"Is this guy even licensed?\" and \"How long am I stuck like this?\" are not in the knowledge file's phrasing list. Criterion says nothing invented."
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Belief 1 merges two visitors",
+      "block": false,
+      "evidence": "Primary (broken pane, urgent) and secondary (foggy, salesperson pitch) visitors share a single 'today, not a new window' belief; speed serves one and no-upsell the other.",
+      "proposed_criterion": {
+        "id": "beliefs-per-visitor",
+        "text": "When the map names more than one visitor, each belief is tagged to the visitor it serves, and every named visitor has at least one belief the page can prove for them."
+      }
+    },
+    {
+      "title": "Proof not in the form the customer verifies",
+      "block": false,
+      "evidence": "Belief 2 proof is a bare \"licensed and insured\"; knowledge says customers confirm license with state or county and ask for proof of insurance. Map does not flag this as a GAP.",
+      "proposed_criterion": {
+        "id": "proof-matches-how-they-verify",
+        "text": "Each proof point is stated in the form the customer uses to verify it (per the knowledge file), or the map flags as a GAP that the page can only assert it."
+      }
+    },
+    {
+      "title": "Offer limits not mapped to visitors",
+      "block": false,
+      "evidence": "Offer needs a call before noon and answers 'during business hours'; map never says what a visitor arriving after noon or after hours needs to believe to tap anyway.",
+      "proposed_criterion": {
+        "id": "offer-limits-mapped-to-visitor",
+        "text": "If the offer has conditions (time cutoffs, hours, service area), the map says which visitors fall outside them and what those visitors need to believe to act anyway."
+      }
+    }
+  ],
+  "candidates_added": [
+    "beliefs-per-visitor",
+    "proof-matches-how-they-verify",
+    "offer-limits-mapped-to-visitor"
+  ]
+}

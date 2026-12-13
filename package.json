@@ -1,0 +1,32 @@
+{
+  "name": "loop-forge",
+  "version": "0.1.0",
+  "description": "Nested agent loops for Claude Code: per-step adversarial loops with exit criteria that get stricter every run.",
+  "type": "module",
+  "bin": {
+    "loopforge": "bin/loopforge.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "vendor": "esbuild node_modules/yaml/browser/dist/index.js --bundle --format=esm --platform=node --minify --outfile=vendor/yaml.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "yaml": "^2.9.1",
+    "esbuild": "0.24.2"
+  },
+  "files": [
+    "bin",
+    "src",
+    "vendor",
+    "skills",
+    "agents",
+    ".claude-plugin",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ]
+}

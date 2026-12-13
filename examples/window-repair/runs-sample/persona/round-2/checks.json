@@ -1,0 +1,8 @@
+[
+  {
+    "id": "length",
+    "kind": "check",
+    "pass": true,
+    "evidence": "366 words (max 400)"
+  }
+]

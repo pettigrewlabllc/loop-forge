@@ -1,0 +1,94 @@
+// The exit gate: merges executable checks with the judge's rubric rulings.
+// A rubric criterion the judge did not rule on is a failure, never a silent pass.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import * as YAML from '../vendor/yaml.mjs';
+import { loadCriteria, candidatesPath } from './spec.mjs';
+import { runChecks } from './checks.mjs';
+
+// judge === null means a checks-only verdict (the round never reached the judge).
+export function gate(spec, nodeId, { outputFile, judge, round = 1 }) {
+  const node = spec.nodes[nodeId];
+  if (!node) throw new Error(`unknown node ${nodeId}`);
+  const criteria = loadCriteria(spec, node.type);
+  const text = readFileSync(outputFile, 'utf8');
+  const checks = runChecks(criteria, text, { file: outputFile });
+
+  const rulings = new Map((judge?.criteria ?? []).map((r) => [r.id, r]));
+  const rubric = criteria.criteria
+    .filter((c) => c.kind === 'rubric')
+    .map((c) => {
+      if (judge === null) {
+        // Script checks failed first, so nobody judged this round. Not a fail of the rule.
+        return { id: c.id, kind: 'rubric', pass: false, skipped: true, evidence: 'not judged: script checks failed first' };
+      }
+      const r = rulings.get(c.id);
+      if (!r || typeof r.pass !== 'boolean') {
+        return { id: c.id, kind: 'rubric', pass: false, evidence: 'judge gave no ruling on this criterion' };
+      }
+      return { id: c.id, kind: 'rubric', pass: r.pass, evidence: r.evidence ?? '' };
+    });
+
+  const unknown = [...rulings.keys()].filter((id) => !criteria.criteria.some((c) => c.id === id));
+  // A confirmed finding the judge marked blocking fails this round even though no
+  // written criterion covers it yet: the adversary can stop a node, not just comment.
+  const blocking = (judge?.confirmed_findings ?? [])
+    .filter((f) => f.block === true)
+    .map((f) => ({ id: `finding:${f.proposed_criterion?.id ?? 'unnamed'}`, kind: 'adversary', pass: false, evidence: f.evidence ?? f.title ?? '' }));
+  const results = [...checks, ...rubric, ...blocking];
+  return {
+    task: spec.task,
+    node: nodeId,
+    type: node.type,
+    rubric_version: criteria.version,
+    round,
+    pass: results.every((r) => r.pass),
+    results,
+    ignored_rulings: unknown,
+    confirmed_findings: judge?.confirmed_findings ?? [],
+  };
+}
+
+// Adversary findings the judge confirmed become candidate criteria for the node type.
+// They are not enforced until a human promotes them.
+export function addCandidates(spec, type, findings, { source }) {
+  const p = candidatesPath(spec, type);
+  const doc = existsSync(p) ? YAML.parse(readFileSync(p, 'utf8')) ?? {} : {};
+  doc.type = type;
+  doc.candidates = doc.candidates ?? [];
+  const added = [];
+  for (const f of findings) {
+    const c = f.proposed_criterion;
+    if (!c?.id || !c?.text) continue;
+    const existing = doc.candidates.find((x) => x.id === c.id);
+    if (existing) {
+      existing.seen = (existing.seen ?? 1) + 1;
+      existing.sources = [...new Set([...(existing.sources ?? []), source])];
+      continue;
+    }
+    doc.candidates.push({ id: c.id, kind: 'rubric', text: c.text, why: f.evidence ?? f.title ?? '', seen: 1, sources: [source] });
+    added.push(c.id);
+  }
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, YAML.stringify(doc));
+  return added;
+}
+
+export function promote(spec, type, candidateId, { today = new Date().toISOString().slice(0, 10) } = {}) {
+  const cp = candidatesPath(spec, type);
+  if (!existsSync(cp)) throw new Error(`no candidates for ${type}`);
+  const cdoc = YAML.parse(readFileSync(cp, 'utf8'));
+  const idx = (cdoc.candidates ?? []).findIndex((c) => c.id === candidateId);
+  if (idx < 0) throw new Error(`no candidate ${candidateId} for ${type}`);
+  const [cand] = cdoc.candidates.splice(idx, 1);
+
+  const crit = loadCriteria(spec, type);
+  if (crit.criteria.some((c) => c.id === cand.id)) throw new Error(`criterion ${cand.id} already exists`);
+  crit.version += 1;
+  crit.criteria.push({ id: cand.id, kind: 'rubric', text: cand.text, added: today, origin: 'adversary', why: cand.why });
+  crit.changelog = [...(crit.changelog ?? []), `v${crit.version} ${today}: added ${cand.id} (adversary, seen ${cand.seen ?? 1}x)`];
+
+  writeFileSync(`${spec.criteria_dir}/${type}.yaml`, YAML.stringify(crit));
+  writeFileSync(cp, YAML.stringify(cdoc));
+  return crit.version;
+}

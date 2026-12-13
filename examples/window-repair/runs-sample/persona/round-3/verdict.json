@@ -1,0 +1,46 @@
+{
+  "task": "window-repair-landing",
+  "node": "persona",
+  "type": "persona-map",
+  "rubric_version": 1,
+  "round": 3,
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": false,
+      "evidence": "414 words (max 400)"
+    },
+    {
+      "id": "trigger-moment",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "fears-are-specific",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "belief-to-act",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "grounded",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": []
+}
