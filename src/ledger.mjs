@@ -9,6 +9,11 @@ export function record(spec, verdict, { runId, ts = new Date().toISOString() }) 
   const lines = verdict.results.filter((r) => r.kind !== 'adversary' && !r.skipped).map((r) =>
     JSON.stringify({ ts, task: verdict.task, run: runId, node: verdict.node, version: verdict.rubric_version, rounds: verdict.round, criterion: r.id, pass: r.pass }),
   );
+  // Judge flips get their own rows: they don't count toward a rule's pass rate,
+  // but a rule the judge keeps ruling both ways on is too vague to trust.
+  for (const fl of verdict.flips ?? []) {
+    lines.push(JSON.stringify({ ts, task: verdict.task, run: runId, node: verdict.node, version: verdict.rubric_version, round: fl.round, criterion: fl.criterion, flip: true }));
+  }
   appendFileSync(file, lines.join('\n') + '\n');
   return { file, count: lines.length };
 }
@@ -27,10 +32,10 @@ export function readLedger(ledgerDir) {
 
 // POET's minimal criterion, applied to exit criteria: a criterion is useful while it
 // discriminates. Always passing -> tighten it. Almost never passing -> loosen or split it.
-export const BAND_DEFAULTS = { window: 10, min: 5, high: 0.95, low: 0.1 };
+export const BAND_DEFAULTS = { window: 10, min: 5, high: 0.95, low: 0.1, flips: 2 };
 
 export function band(rows, opts = {}) {
-  const { window, min, high, low } = { ...BAND_DEFAULTS, ...opts };
+  const { window, min, high, low, flips: flipLimit } = { ...BAND_DEFAULTS, ...opts };
   const groups = new Map();
   for (const r of rows) {
     const key = `${r.type}\u0000${r.criterion}`;
@@ -40,7 +45,8 @@ export function band(rows, opts = {}) {
   const out = [];
   for (const [key, all] of groups) {
     const [type, criterion] = key.split('\u0000');
-    const recent = all.slice(-window);
+    const flipCount = all.filter((r) => r.flip).length;
+    const recent = all.filter((r) => !r.flip).slice(-window);
     const passes = recent.filter((r) => r.pass).length;
     const rate = recent.length ? passes / recent.length : 0;
     let action = 'keep';
@@ -55,13 +61,21 @@ export function band(rows, opts = {}) {
       action = 'loosen-or-split';
       reason = `passes ${passes}/${recent.length}: blocks almost everything`;
     }
-    out.push({ type, criterion, runs: recent.length, rate: +rate.toFixed(2), action, reason });
+    // A rule the judge rules both ways on can't be tightened or trusted until it's
+    // reworded, so this outranks every other proposal, including wait.
+    if (flipCount >= flipLimit) {
+      action = 'reword';
+      reason = `judge ruled both ways on unchanged text ${flipCount} times: too vague to rule on consistently`;
+    } else if (flipCount > 0) {
+      reason += `; judge flipped on it once`;
+    }
+    out.push({ type, criterion, runs: recent.length, rate: +rate.toFixed(2), flips: flipCount, action, reason });
   }
   return out.sort((a, b) => a.type.localeCompare(b.type) || a.criterion.localeCompare(b.criterion));
 }
 
 export function bandMarkdown(rows) {
-  const lines = ['| type | criterion | runs | pass rate | action | why |', '|---|---|---|---|---|---|'];
-  for (const r of rows) lines.push(`| ${r.type} | ${r.criterion} | ${r.runs} | ${r.rate} | **${r.action}** | ${r.reason} |`);
+  const lines = ['| type | criterion | runs | pass rate | flips | action | why |', '|---|---|---|---|---|---|---|'];
+  for (const r of rows) lines.push(`| ${r.type} | ${r.criterion} | ${r.runs} | ${r.rate} | ${r.flips} | **${r.action}** | ${r.reason} |`);
   return lines.join('\n');
 }

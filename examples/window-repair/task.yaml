@@ -40,3 +40,10 @@ nodes:
     needs: [persona, narrative, hero-copy]
     brief: Where the call to action appears on the page (which beats), what each instance says, and the one line of reassurance beside it.
     max_rounds: 3
+
+# After every node passes, one more loop reads all the final outputs together.
+# Its failures name the node that owns the bad text; that node and everything
+# built on it run again.
+integration:
+  type: integration
+  max_rounds: 2

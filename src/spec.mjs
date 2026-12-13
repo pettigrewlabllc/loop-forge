@@ -5,6 +5,10 @@ import * as YAML from '../vendor/yaml.mjs';
 
 export class SpecError extends Error {}
 
+// The integration step judges every node's final output together. It isn't a node:
+// nothing depends on it, and its failures send work back to the nodes that own the text.
+export const INTEGRATION = 'integration';
+
 export function loadSpec(specPath) {
   const abs = resolve(specPath);
   const raw = YAML.parse(readFileSync(abs, 'utf8'));
@@ -35,8 +39,17 @@ export function validateSpec(spec) {
         errors.push(`nodes.${id}.max_rounds: positive integer`);
       }
     }
+    if (spec.nodes[INTEGRATION]) errors.push(`nodes.${INTEGRATION}: reserved name, use the top-level integration block`);
     if (errors.length === 0) {
       try { topoOrder(spec); } catch (e) { errors.push(e.message); }
+    }
+  }
+  if (spec.integration !== undefined) {
+    const it = spec.integration;
+    if (!it || typeof it !== 'object') errors.push('integration: must be a map');
+    else {
+      if (!it.type) errors.push('integration.type: required (names the criteria file)');
+      if (it.max_rounds !== undefined && !(Number.isInteger(it.max_rounds) && it.max_rounds > 0)) errors.push('integration.max_rounds: positive integer');
     }
   }
   if (errors.length) throw new SpecError(`Invalid spec ${spec.path ?? ''}:\n  - ${errors.join('\n  - ')}`);

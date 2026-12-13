@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import * as YAML from '../vendor/yaml.mjs';
 import { loadSpec, validateSpec, topoOrder, loadCriteria, SpecError } from '../src/spec.mjs';
 import { runCheck, readingGrade } from '../src/checks.mjs';
-import { gate, addCandidates, promote } from '../src/gate.mjs';
+import { gate, addCandidates, promote, quotes, routeIntegration, descendants } from '../src/gate.mjs';
 import { record, readLedger, band } from '../src/ledger.mjs';
 import { plan } from '../src/readiness.mjs';
 
@@ -243,4 +243,139 @@ test('CLI exit codes: plan 2 when not ready, gate 1 on fail, 65 on a bad spec', 
   const bad = run('validate', join(dir, 'bad.yaml'));
   assert.equal(bad.status, 65);
   assert.match(bad.stderr, /unknown node "zz"/);
+});
+
+// ---- judge flips ---------------------------------------------------------------
+
+// Run 4's persona step, as it happened: round 2's judge failed two rules on lines
+// that were word for word the same in round 1, where it passed them.
+const RUN4 = join(EXAMPLE, 'runs-sample', 'run-4', 'persona');
+const run4 = (r, f) => readFileSync(join(RUN4, `round-${r}`, f), 'utf8');
+
+test('quotes pulls verbatim spans out of a judge evidence line', () => {
+  assert.deepEqual(quotes('B is described as "A \'fix soon\' problem." and “short”'), ["A 'fix soon' problem."]);
+  assert.deepEqual(quotes('no quotes here'), []);
+});
+
+test('run 4 round 2: a fail on text unchanged since a passing round is kept as a pass and logged', () => {
+  const { dir, spec } = exampleCopy();
+  const out = join(dir, 'r2.md');
+  writeFileSync(out, run4(2, 'output.md'));
+  const v = gate(spec, 'persona', {
+    outputFile: out, judge: JSON.parse(run4(2, 'judge.json')), round: 2,
+    prev: { verdict: JSON.parse(run4(1, 'verdict.json')), text: run4(1, 'output.md') },
+  });
+  assert.deepEqual(v.flips.map((f) => f.criterion).sort(), ['belief-to-act', 'thin-evidence-stays-labelled']);
+  for (const id of ['belief-to-act', 'thin-evidence-stays-labelled']) {
+    const r = v.results.find((x) => x.id === id);
+    assert.equal(r.pass, true);
+    assert.equal(r.kept_from_round, 1);
+  }
+  assert.match(v.flips[0].judge_said, /\S/, 'the judge\'s reason is kept with the flip');
+  assert.equal(v.pass, true);
+});
+
+test('a fail on text that did change is not a flip: the fail stands', () => {
+  const { dir, spec } = exampleCopy();
+  const out = join(dir, 'r2.md');
+  const before = run4(1, 'output.md').replace('Asking costs nothing and commits me to nothing.', 'Asking is free.');
+  writeFileSync(out, run4(2, 'output.md'));
+  const v = gate(spec, 'persona', {
+    outputFile: out, judge: JSON.parse(run4(2, 'judge.json')), round: 2,
+    prev: { verdict: JSON.parse(run4(1, 'verdict.json')), text: before },
+  });
+  assert.equal(v.results.find((x) => x.id === 'belief-to-act').pass, false);
+  assert.deepEqual(v.flips.map((f) => f.criterion), ['thin-evidence-stays-labelled']);
+});
+
+test('a fail with no quote from the output is never treated as a flip', () => {
+  const { dir, spec } = exampleCopy();
+  const out = join(dir, 'r2.md');
+  writeFileSync(out, run4(2, 'output.md'));
+  const judge = JSON.parse(run4(2, 'judge.json'));
+  for (const c of judge.criteria) if (!c.pass) c.evidence = 'B overreaches on what the facts support.';
+  const v = gate(spec, 'persona', { outputFile: out, judge, round: 2, prev: { verdict: JSON.parse(run4(1, 'verdict.json')), text: run4(1, 'output.md') } });
+  assert.equal(v.flips.length, 0);
+  assert.equal(v.pass, false);
+});
+
+test('flips are logged apart from pass rates, and two flips on a rule propose reword', () => {
+  const { spec } = exampleCopy();
+  const base = { task: 't', node: 'persona', type: 'persona-map', rubric_version: 4, round: 2, results: [{ id: 'grounded', kind: 'rubric', pass: true }] };
+  record(spec, { ...base, flips: [{ criterion: 'grounded', round: 2 }] }, { runId: 'a' });
+  let row = band(readLedger(spec.ledger_dir)).find((r) => r.criterion === 'grounded');
+  assert.equal(row.runs, 1, 'a flip row is not a run');
+  assert.equal(row.flips, 1);
+  assert.equal(row.action, 'wait');
+  record(spec, { ...base, flips: [{ criterion: 'grounded', round: 3 }] }, { runId: 'b' });
+  row = band(readLedger(spec.ledger_dir)).find((r) => r.criterion === 'grounded');
+  assert.equal(row.action, 'reword');
+});
+
+// ---- integration ---------------------------------------------------------------
+
+test('the example plans an integration step after every node', () => {
+  const { spec } = exampleCopy();
+  const p = plan(spec);
+  const last = p.steps.at(-1);
+  assert.equal(last.id, 'integration');
+  assert.ok(last.ready, 'its criteria file ships with the example');
+  assert.deepEqual(last.needs, ['persona', 'narrative', 'hero-copy', 'cta']);
+});
+
+test('integration is a reserved node name and its block needs a type', () => {
+  assert.throws(() => validateSpec(tiny({ integration: { type: 'x', brief: '.' } })), /reserved/);
+  assert.throws(() => validateSpec({ ...tiny({ a: { type: 'x', brief: '.' } }), integration: { max_rounds: 2 } }), /integration.type/);
+});
+
+test('an integration failure reopens its owner and reruns everything built on it', () => {
+  const { spec } = exampleCopy();
+  assert.deepEqual([...descendants(spec, ['hero-copy'])].sort(), ['cta', 'hero-copy']);
+  const r = routeIntegration(spec, [
+    { id: 'asks-match-actions', kind: 'rubric', pass: false, owner: 'hero-copy' },
+    { id: 'facts-agree', kind: 'rubric', pass: true },
+  ]);
+  assert.deepEqual(r.reopen, ['hero-copy']);
+  assert.deepEqual(r.rerun, ['hero-copy', 'cta']);
+  assert.deepEqual(r.unrouted, []);
+});
+
+test('an integration failure with no valid owner is reported, never guessed', () => {
+  const { spec } = exampleCopy();
+  const r = routeIntegration(spec, [
+    { id: 'facts-agree', kind: 'rubric', pass: false, owner: 'footer' },
+    { id: 'no-gap-notes', kind: 'check', pass: false },
+  ]);
+  assert.deepEqual(r.reopen, []);
+  assert.deepEqual(r.unrouted.sort(), ['facts-agree', 'no-gap-notes']);
+});
+
+test('assemble joins finals in plan order and gate routes an integration verdict', () => {
+  const { dir, spec } = exampleCopy();
+  const runDir = join(dir, 'run');
+  for (const id of ['persona', 'narrative', 'hero-copy', 'cta']) {
+    mkdirSync(join(runDir, id), { recursive: true });
+    writeFileSync(join(runDir, id, 'final.md'), `# ${id}\n\nText for ${id}.`);
+  }
+  const page = execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8' });
+  assert.ok(page.indexOf('<!-- node: persona -->') < page.indexOf('<!-- node: cta -->'));
+  const pageFile = join(dir, 'page.md');
+  writeFileSync(pageFile, page);
+  const judge = { criteria: [
+    { id: 'asks-match-actions', pass: false, evidence: '"Call before noon" beside a text button', owner: 'hero-copy' },
+    { id: 'conditions-travel-with-promises', pass: true, evidence: 'ok' },
+    { id: 'unknowns-stay-unknown', pass: true, evidence: 'ok' },
+    { id: 'facts-agree', pass: true, evidence: 'ok' },
+  ] };
+  const v = gate(spec, 'integration', { outputFile: pageFile, judge, round: 1 });
+  assert.equal(v.pass, false);
+  assert.deepEqual(v.rerun, ['hero-copy', 'cta']);
+  assert.equal(v.output_name, 'page.md');
+});
+
+test('assemble refuses until every node has a final', () => {
+  const { dir } = exampleCopy();
+  const r = spawnSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), join(dir, 'nowhere')], { encoding: 'utf8' });
+  assert.equal(r.status, 65);
+  assert.match(r.stderr, /no final\.md yet for: persona, narrative, hero-copy, cta/);
 });

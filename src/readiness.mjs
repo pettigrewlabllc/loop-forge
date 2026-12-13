@@ -33,5 +33,10 @@ export function plan(spec, { env } = {}) {
     }
     return { id, type: node.type, needs: node.needs ?? [], ready: acquire.length === 0, acquire };
   });
+  if (spec.integration) {
+    const t = spec.integration.type;
+    const acquire = existsSync(criteriaPath(spec, t)) ? [] : [{ kind: 'criteria', what: t, path: criteriaPath(spec, t), task: `Write criteria for "${t}": what must hold across every step's output together?` }];
+    steps.push({ id: 'integration', type: t, needs: order, ready: acquire.length === 0, acquire });
+  }
   return { task: spec.task, ready: steps.every((s) => s.ready), steps };
 }

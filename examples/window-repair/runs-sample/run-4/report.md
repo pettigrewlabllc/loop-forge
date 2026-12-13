@@ -21,9 +21,24 @@ Persona used 419, 392 and 388 words, nowhere near 500. Once the fixes had room, 
 
 **The attacker argues both sides when nothing pins it down.** In round 1 it blocked the persona map for answering an unknown ("not new windows"). In round 3, after that fear was marked unanswerable, it said marking it unanswerable was the mistake. The judge rejected that second finding, which is the judge doing its job.
 
-**The biggest problem in the page belongs to no single step.** The hero headline says "Call before noon and get new glass today." The only button sends a text, and the page has no phone number. The task's own offer says "when the call comes in before noon", so the hero step faithfully copied it, and its judge passed it. The call-to-action step caught the conflict, but it couldn't change the headline. So the page passed with that mismatch still in it. This is the job the integration layer in the design (L1) is for: checking the steps against each other. That layer isn't built yet, and this run shows it's needed. Whether a texted photo counts toward the noon cutoff is now listed as a gap.
+**The biggest problem in the page belongs to no single step.** The hero headline says "Call before noon and get new glass today." The only button sends a text, and the page has no phone number. The task's own offer says "when the call comes in before noon", so the hero step faithfully copied it, and its judge passed it. The call-to-action step caught the conflict, but it couldn't change the headline. So the page passed with that mismatch still in it. This is the job the integration layer in the design (L1) is for: checking the steps against each other. That layer wasn't built when this ran, and this run showed it was needed (see below). Whether a texted photo counts toward the noon cutoff is now listed as a gap.
 
 **Rules people keep tripping over.** `proof-matches-how-they-verify` has now been confirmed 6 times across runs: "licensed and insured" with no license number, when the research says people check the license themselves. `belief-meets-top-fear` and `cta-label-checked-per-visitor` have 3 each. These are the next candidates worth a look.
+
+## Integration, run afterwards
+
+After this report we built the integration check and ran it on this run's four finished outputs (`integration/round-1/`). The attacker found the call-versus-text problem without being told about it, and traced where it started: persona turned the offer's "when the call comes in before noon" into plain "before noon". The judge failed all four integration rules. The gate sent the work back to the steps that own it:
+
+| rule | owner |
+|---|---|
+| asks-match-actions | hero copy |
+| conditions-travel-with-promises | hero copy |
+| facts-agree | hero copy |
+| unknowns-stay-unknown | call to action |
+
+So `reopen` is hero copy and call to action, and `rerun` is the same two, since nothing else is built on them. We didn't rerun them. The real fix needs a fact nobody has: whether a texted photo counts toward the noon cutoff. Rerunning without it would only make the copy hedge. That question goes to the business owner first.
+
+The same check also tested the flip handling. Run 4's persona round 2, gated again with `--prev`, keeps both rules the judge flipped on (`belief-to-act`, `thin-evidence-stays-labelled`) and logs them as flips. That's now a test.
 
 ## Changes made during the run
 

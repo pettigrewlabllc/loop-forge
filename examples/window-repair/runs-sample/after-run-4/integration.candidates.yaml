@@ -1,0 +1,26 @@
+type: integration
+candidates:
+  - id: action-works-on-every-device
+    kind: rubric
+    text: The page's only action must work for a visitor on a phone and on a
+      desktop, and the page must show the contact detail (number or address) the
+      action uses, so a visitor whose device can't follow the link can still
+      act.
+    why: "\"the button Get a same-day quote, which opens a text with the visitor's
+      photo. No phone-number button, form or second offer competes with it.\" A
+      visitor on a laptop cannot attach a photo through a link and sees no
+      number to text by hand."
+    seen: 1
+    sources:
+      - window-repair-landing/integration
+  - id: headline-and-button-connect
+    kind: rubric
+    text: When the headline promises an outcome and the button starts a different,
+      earlier step, the page must say in one line how that step leads to the
+      outcome and under what condition.
+    why: Headline "get new glass today"; button "Get a same-day quote". No step says
+      in one line how the photo and quote lead to glass today, or under what
+      condition.
+    seen: 1
+    sources:
+      - window-repair-landing/integration

@@ -1,0 +1,82 @@
+{
+  "task": "window-repair-landing",
+  "node": "integration",
+  "type": "integration",
+  "rubric_version": 1,
+  "round": 1,
+  "output_name": "page.md",
+  "pass": false,
+  "results": [
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "asks-match-actions",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Headline \"Broken window? Call before noon and get new glass today.\" and \"Call before noon and we replace the broken pane the same day.\" ask for a call, but the cta step says \"One action everywhere: the button Get a same-day quote, which opens a text with the visitor's photo. No phone-number button, form or second offer competes with it.\" The page asks for a call and gives no way to make one.",
+      "owner": "hero-copy"
+    },
+    {
+      "id": "conditions-travel-with-promises",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "The offer's before-noon cutoff is dropped in \"Northpane is a two-van crew, and same-day glass is what we do.\" The label \"Get a same-day quote\" also repeats, and reassurance lines \"Text a photo of the window. The quote is free.\" and \"Your photo goes to the owner, not a call center.\" omit the condition that only \"During business hours we usually answer within the hour.\" (persona also narrows the call-before-noon cutoff to \"same-day before noon\").",
+      "owner": "hero-copy"
+    },
+    {
+      "id": "unknowns-stay-unknown",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "cta/round-2/gaps.md lists \"Whether a photo texted before noon counts toward the same-day cutoff, or only a phone call does.\" Yet cta places the text-only button \"once the page has already said glass can go in today\" under the headline, and hero-copy says \"Past noon? Send the photo anyway\", which treats the photo path as the same-day path before noon.",
+      "owner": "cta"
+    },
+    {
+      "id": "facts-agree",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Narrative beat 2 keeps the condition (\"when the call comes in before noon\"), but hero-copy strengthens it to \"same-day glass is what we do\", and the headline says \"Call\" while cta says the action is a text (\"opens a text with the visitor's photo\").",
+      "owner": "hero-copy"
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Single text-button action depends on device and shows no contact detail",
+      "block": false,
+      "owner": "cta",
+      "evidence": "\"the button Get a same-day quote, which opens a text with the visitor's photo. No phone-number button, form or second offer competes with it.\" A visitor on a laptop cannot attach a photo through a link and sees no number to text by hand.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's only action must work for a visitor on a phone and on a desktop, and the page must show the contact detail (number or address) the action uses, so a visitor whose device can't follow the link can still act."
+      }
+    },
+    {
+      "title": "Headline promises glass today, button promises a quote, nothing connects them",
+      "block": false,
+      "owner": "hero-copy",
+      "evidence": "Headline \"get new glass today\"; button \"Get a same-day quote\". No step says in one line how the photo and quote lead to glass today, or under what condition.",
+      "proposed_criterion": {
+        "id": "headline-and-button-connect",
+        "text": "When the headline promises an outcome and the button starts a different, earlier step, the page must say in one line how that step leads to the outcome and under what condition."
+      }
+    }
+  ],
+  "reopen": [
+    "hero-copy",
+    "cta"
+  ],
+  "rerun": [
+    "hero-copy",
+    "cta"
+  ],
+  "unrouted": [],
+  "candidates_added": [
+    "action-works-on-every-device",
+    "headline-and-button-connect"
+  ]
+}
