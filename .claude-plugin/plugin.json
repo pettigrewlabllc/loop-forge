@@ -3,5 +3,16 @@
   "version": "0.1.0",
   "description": "Nested agent loops: each step is generated, attacked by an adversary and judged against written exit criteria that get stricter every run.",
   "license": "MIT",
-  "keywords": ["agents", "loops", "evals", "adversarial-review", "skills"]
+  "keywords": [
+    "agents",
+    "loops",
+    "evals",
+    "adversarial-review",
+    "skills"
+  ],
+  "author": {
+    "name": "Pettigrew Lab",
+    "url": "https://pettigrewlab.com"
+  },
+  "repository": "https://github.com/pettigrewlabllc/loop-forge"
 }
