@@ -141,12 +141,27 @@ test('gate: a blocking confirmed finding fails the round; a non-blocking one doe
 test('checks-only verdict: unjudged rubric rules are not recorded as fails', () => {
   const { dir, spec } = exampleCopy();
   const out = join(dir, 'p.md');
-  writeFileSync(out, 'word '.repeat(450));
+  writeFileSync(out, 'word '.repeat(600));
   const v = gate(spec, 'persona', { outputFile: out, judge: null, round: 3 });
   assert.equal(v.pass, false);
   record(spec, v, { runId: 'r' });
   const rows = readLedger(spec.ledger_dir);
   assert.deepEqual(rows.map((r) => [r.criterion, r.pass]), [['length', false], ['no-gap-notes', true]]);
+});
+
+test('checks-only with --carry keeps the last judged rulings for the ledger', () => {
+  const { dir, spec } = exampleCopy();
+  const out = join(dir, 'p.md');
+  writeFileSync(out, 'word '.repeat(600));
+  const prev = { round: 2, results: [{ id: 'grounded', kind: 'rubric', pass: false, evidence: 'merged facts' }, { id: 'trigger-moment', kind: 'rubric', pass: true }] };
+  const v = gate(spec, 'persona', { outputFile: out, judge: null, round: 3, carry: prev });
+  assert.equal(v.results.find((r) => r.id === 'grounded').carried_from_round, 2);
+  record(spec, v, { runId: 'r' });
+  const got = Object.fromEntries(readLedger(spec.ledger_dir).map((r) => [r.criterion, r.pass]));
+  assert.equal(got.grounded, false);
+  assert.equal(got['trigger-moment'], true);
+  assert.equal(got.length, false);
+  assert.ok(!('fear-answer-map' in got), 'a rule judged in no round is still skipped');
 });
 
 test('candidates dedupe, and promote bumps the version and logs why', () => {
