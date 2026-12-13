@@ -52,7 +52,7 @@ Dispatch subagents in the foreground, one at a time: each round depends on the l
 LF band <task.yaml>
 ```
 
-Write `$RUN/report.md`: per node, rounds taken and final verdict; the candidate criteria added this run (from `criteria/*.candidates.yaml`), each with the finding that produced it; and the band table.
+Write `$RUN/report.md`: per node, rounds taken and final verdict; the gaps from each node's final round (`gaps.md`), merged and deduplicated, as questions for whoever owns the facts; the candidate criteria added this run (from `criteria/*.candidates.yaml`), each with the finding that produced it; and the band table.
 
 Then put two lists to the user, because both change what every future run is judged on and that is their call:
 

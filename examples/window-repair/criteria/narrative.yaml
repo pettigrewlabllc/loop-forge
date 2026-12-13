@@ -1,5 +1,7 @@
 type: narrative
-version: 1
+version: 2
+changelog:
+  - "v2 2026-12-13: added no-gap-notes. Missing facts go in gaps.md beside the output, not in it (first run: gap notes pushed the persona map over its word limit)."
 criteria:
   - id: beat-count
     kind: rubric
@@ -13,3 +15,7 @@ criteria:
   - id: length
     kind: check
     check: { max_words: 220 }
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

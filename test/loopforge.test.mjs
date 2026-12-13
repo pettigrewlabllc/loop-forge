@@ -77,6 +77,18 @@ test('checks: positive and negative controls for each kind', () => {
   assert.equal(runCheck({ max_sentence_words: 4 }, 'Short one. Also short.').pass, true);
 });
 
+test('no-gap-notes fires on the real run that inspired it, and not on gap-free text', () => {
+  // Positive control: round 3 of the first sample run, where GAP lines pushed the persona map over its limit.
+  const { spec } = exampleCopy();
+  const real = readFileSync(join(EXAMPLE, 'runs-sample', 'persona', 'round-3', 'output.md'), 'utf8');
+  for (const type of ['persona-map', 'narrative', 'copy', 'cta']) {
+    const check = loadCriteria(spec, type).criteria.find((c) => c.id === 'no-gap-notes')?.check;
+    assert.ok(check, `${type} has no-gap-notes`);
+    assert.equal(runCheck(check, real).pass, false, `${type} catches the real GAP lines`);
+    assert.equal(runCheck(check, 'The gap between the panes fogs up. Same-day if you call before noon.').pass, true);
+  }
+});
+
 test('reading grade separates plain from dense text', () => {
   assert.ok(readingGrade('The glass broke. We fix it today. Send a photo.') < 4);
   assert.ok(readingGrade('Comprehensive fenestration rehabilitation methodologies necessitate considerable institutional deliberation.') > 12);
@@ -134,7 +146,7 @@ test('checks-only verdict: unjudged rubric rules are not recorded as fails', () 
   assert.equal(v.pass, false);
   record(spec, v, { runId: 'r' });
   const rows = readLedger(spec.ledger_dir);
-  assert.deepEqual(rows.map((r) => [r.criterion, r.pass]), [['length', false]]);
+  assert.deepEqual(rows.map((r) => [r.criterion, r.pass]), [['length', false], ['no-gap-notes', true]]);
 });
 
 test('candidates dedupe, and promote bumps the version and logs why', () => {
