@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Beat 1 invites the foggy-window visitor in, and beat 4 then gives everyone a same-day replacement promise. Nothing in the inputs says foggy sealed units are replaced same day.",
+      "evidence": "Beat 1: \"or the glass has gone foggy between the panes\". Beat 4: \"Text a photo before noon and the pane gets replaced today ... Feel: relief, 'this gets handled today.'\" The goal lists \"Same-day pane replacement\" and \"foggy double-pane fixes\" as separate services, and the knowledge file treats a foggy fix as a sealed-unit (IGU) replacement. The foggy visitor is told to expect today, and a later copy node will build on that, which hurts the visitor who sees a promise break.",
+      "proposed_criterion": {
+        "id": "turn-promise-holds-for-every-invited-visitor",
+        "text": "Any promise in the turn beat must be true for every visitor the opening beat invites in; if it only covers some of them, the beat names which."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The emotional arc fits the primary broken-pane visitor badly. Their urgent need (secure the opening today) waits behind two trust beats about upsells.",
+      "evidence": "Beat 2 for everyone is \"braced for an upsell\", and same-day only arrives at beat 4. The persona map makes Visitor A urgent (\"weather and security can't wait\") and assigns the upsell fear mainly to B. Someone with a board-up reads two beats that don't speak to their urgency before they reach the one that does.",
+      "proposed_criterion": {
+        "id": "primary-visitor-urgency-answered-early",
+        "text": "When the persona map marks the primary visitor as urgent, the beat answering that urgency comes no later than the second beat after the trigger; trust beats come after or alongside it, not ahead of it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Visitor C (torn screen) has been dropped without anyone saying so, even though screen repair is one of the company's three services.",
+      "evidence": "No beat mentions screens. Beat 1 covers only \"cracked or broke\" and \"foggy\". The persona map gives C a belief to reach (\"A photo gets me a free quote without a visit\"), and the goal lists \"screen repair\". A screen visitor can't find themselves in the opening moment.",
+      "proposed_criterion": {
+        "id": "every-mapped-visitor-has-a-path",
+        "text": "Every visitor in the persona map either sees their trigger in the opening beat or is dropped explicitly, with the reason recorded outside the output."
+      }
+    },
+    {
+      "criterion": "peak-before-ask",
+      "severity": "note",
+      "issue": "For the after-noon broken-pane visitor, beat 4's relief ('handled today') is taken back at the ask, so their actual emotional turn is a consolation inside beat 5.",
+      "evidence": "Beat 4: \"this gets handled today.\" Beat 5: \"Later in the day, the photo quote is still free. Feel: easy, in control, nothing to lose.\" This technically lands 'at the ask', but the after-noon visitor's last emotional move is a letdown from beat 4's peak. \"Later in the day\" is also vaguer than the real noon cutoff, which gives the copy node room to blur it."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The after-hours visitor the persona map called out gets no belief to reach, and the button label could mislead them.",
+      "evidence": "The persona map says after-hours visitors \"need to believe a photo sent now costs nothing and will be answered.\" Beat 5 gives them only \"still free\", and beat 4's \"within the hour during business hours\" leaves them guessing. The fixed button \"Get a same-day quote\" isn't true for someone texting at 9pm. (Business hours are a listed gap, so not stating them is correct. The problem is that the beat doesn't hold the belief the map required, and it doesn't flag the label tension for the copy and CTA nodes.)",
+      "proposed_criterion": {
+        "id": "out-of-offer-visitors-get-a-beat",
+        "text": "Each 'falls outside the offer' group in the persona map gets a belief in the ask beat that is true for them, and any fixed button label that is false for them is flagged for downstream nodes."
+      }
+    },
+    {
+      "criterion": "starts-in-the-moment",
+      "severity": "note",
+      "issue": "Beat 1 puts two different triggers into one feeling: the urgent shock fits a broken pane, not a slow-fog visitor who is comparing quotes.",
+      "evidence": "\"A pane just cracked or broke, or the glass has gone foggy ... Feel: jolted, a little stuck, 'who do I even call?'\" The persona map's Visitor B is \"Not urgent ... they compare rather than rush\", and their trigger often includes a salesperson's replacement pitch, not a jolt. B gets met at the right moment but with the wrong feeling."
+    }
+  ]
+}

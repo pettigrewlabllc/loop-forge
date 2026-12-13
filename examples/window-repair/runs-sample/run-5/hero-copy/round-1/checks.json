@@ -1,0 +1,32 @@
+[
+  {
+    "id": "no-filler-claims",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  },
+  {
+    "id": "plain-reading",
+    "kind": "check",
+    "pass": true,
+    "evidence": "grade 3.3 (max 8)"
+  },
+  {
+    "id": "short-sentences",
+    "kind": "check",
+    "pass": true,
+    "evidence": "longest sentence 22 words (max 22)"
+  },
+  {
+    "id": "length",
+    "kind": "check",
+    "pass": true,
+    "evidence": "169 words (max 260)"
+  },
+  {
+    "id": "no-gap-notes",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  }
+]

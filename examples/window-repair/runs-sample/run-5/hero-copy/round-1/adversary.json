@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The headline and Section 2 tell the visitor to text a photo, but the page has no number to text, so the instruction can't be followed as written.",
+      "evidence": "Headline: \"Text a photo before noon and get new glass today.\" Section 2: \"Text us a photo of the broken pane before noon\". The persona map says \"the page has no phone number, so a texted photo is the page's only route\". The route is the button, and only Section 3 says so (\"Tap the button and send us a photo\"). A rattled broken-pane visitor who reads \"text\" goes looking for a number, finds none and hesitates.",
+      "proposed_criterion": {
+        "id": "action-verbs-match-the-page-mechanism",
+        "text": "Every instruction to act (text, call, tap, upload) must be something the visitor can do from the page as built. Don't say \"text us\" or \"call us\" unless the number is on the page. Otherwise name the button."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The same-day promise in the hero and the Section 2 heading covers more than the offer does. The offer is same-day pane replacement, but the copy reads as same-day for any broken window and for anything \"fixed\".",
+      "evidence": "Headline: \"Broken window? ... get new glass today.\" Section 2 heading: \"Text before noon, fixed today\". The offer covers pane replacement only, and the persona map warns: \"If the frame is damaged, glass-only replacement isn't promised.\" The knowledge file says board-ups often damage frames. A storm visitor whose frame was screwed into reads a promise the company may not keep. A foggy-window visitor could read \"fixed today\" as covering them too.",
+      "proposed_criterion": {
+        "id": "promise-scope-matches-offer",
+        "text": "A headline or section heading that makes a time or result promise must be no broader than the offer it comes from: same object (pane, not window or \"it\"), same conditions. A shorter line may not drop a condition the offer depends on."
+      }
+    },
+    {
+      "criterion": "follows-narrative",
+      "severity": "note",
+      "issue": "Beat 1 (\"the moment\") names both the broken pane and the foggy window. The hero opens on \"Broken window?\" only, so the foggy visitor has no moment of recognition until Section 1.",
+      "evidence": "Narrative beat 1: \"A pane just cracked or broke, or the glass has gone foggy between the panes.\" Hero headline: \"Broken window? Text a photo before noon...\". Visitor B (fog, cold room, salesperson pitching new windows) reads a headline that isn't about them. That visitor's whole fear is the upsell, which is answered one line lower, but they may leave before they get there."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Section 1 repeats the supporting line nearly word for word, and the free photo quote is said three times. That spends a tight word budget on repetition when it could reach a visitor or fear that hasn't been answered yet.",
+      "evidence": "Supporting line: \"If the frame is fine, we replace just the glass, not the whole window\". Section 1: \"If the frame is fine, we replace only the glass.\" \"The photo quote is free\" appears in the supporting line, Section 2 and Section 3. Meanwhile the torn-screen visitor gets only \"Send that too\", and nothing says that screens are something Northpane repairs.",
+      "proposed_criterion": {
+        "id": "no-verbatim-restatement",
+        "text": "A section under the hero may not repeat a hero line's claim in near-identical wording. Each section must add a fact, a reason or a visitor the hero didn't cover. Repeat a claim only at the call to action, and only once."
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "task": "window-repair-landing",
+  "node": "hero-copy",
+  "type": "copy",
+  "rubric_version": 2,
+  "round": 1,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": true,
+  "results": [
+    {
+      "id": "no-filler-claims",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "plain-reading",
+      "kind": "check",
+      "pass": true,
+      "evidence": "grade 3.3 (max 8)"
+    },
+    {
+      "id": "short-sentences",
+      "kind": "check",
+      "pass": true,
+      "evidence": "longest sentence 22 words (max 22)"
+    },
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "169 words (max 260)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "answers-top-fear",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Supporting line: \"If the frame is fine, we replace just the glass, not the whole window, and the photo quote is free.\" Answers the top fear (\"They'll say the whole window has to go\") directly."
+    },
+    {
+      "id": "no-invented-facts",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Every claim maps to a given fact: \"We're licensed and insured, and the owner does every quote.\", \"During business hours, we usually answer within the hour.\", \"we replace only the glass\". No ratings, years, prices or warranties appear."
+    },
+    {
+      "id": "follows-narrative",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Section 1 \"Worried you'll hear that the whole window has to go? If the frame is fine, we replace only the glass.\" covers beats 2-3; Section 2 \"Text us a photo of the broken pane before noon, and we replace it today.\" is beat 4; Section 3 \"Tap the button and send us a photo.\" is beat 5. Order preserved. Beat 1 sits in the hero, which this criterion does not cover."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Copy tells the visitor to text, but the page shows no number; the button is named only in the last section",
+      "block": false,
+      "evidence": "Headline: \"Text a photo before noon and get new glass today.\" Section 2: \"Text us a photo of the broken pane before noon\". Only Section 3 says \"Tap the button and send us a photo.\"",
+      "proposed_criterion": {
+        "id": "action-is-doable-on-page",
+        "text": "Every instruction to act (text, call, send, book) names a way to do it that is actually on the page, normally the button; never tell the visitor to use a channel whose number or address the page does not show."
+      }
+    },
+    {
+      "title": "Time/result promise in the headline and Section 2 heading is broader than the offer",
+      "block": false,
+      "evidence": "Section 2 heading: \"Text before noon, fixed today\" drops the offer's pane-only scope and the frame-is-fine condition; foggy and screen visitors can read it as covering them.",
+      "proposed_criterion": {
+        "id": "promise-scope-matches-offer",
+        "text": "A headline or section heading that makes a time or result promise must be no broader than the offer it comes from: same object (pane, not window or \"it\"), same conditions. A shorter line may not drop a condition the offer depends on."
+      }
+    },
+    {
+      "title": "Hero opens on the broken pane only; foggy and screen visitors get cues later",
+      "block": false,
+      "evidence": "Headline: \"Broken window? Text a photo before noon...\". Foggy glass appears first in Section 1 (\"That goes for foggy double-pane windows too.\") and the screen only as \"Foggy glass or a torn screen? Send that too.\"",
+      "proposed_criterion": {
+        "id": "hero-signals-every-mapped-visitor",
+        "text": "Every visitor type in the persona map finds a cue in the hero or first section that the page is for them; a secondary visitor can get a short clause but is not held back until the last section."
+      }
+    },
+    {
+      "title": "Section 1 restates the supporting line and the free photo quote repeats three times",
+      "block": false,
+      "evidence": "Supporting line: \"If the frame is fine, we replace just the glass, not the whole window\" vs Section 1: \"If the frame is fine, we replace only the glass.\" Also \"The photo quote is free\" in Sections 2 and 3.",
+      "proposed_criterion": {
+        "id": "no-repeated-facts",
+        "text": "Each fact appears once on the page between the hero and its sections, unless the repeat adds new meaning for a different visitor."
+      }
+    }
+  ],
+  "candidates_added": [
+    "promise-scope-matches-offer"
+  ]
+}

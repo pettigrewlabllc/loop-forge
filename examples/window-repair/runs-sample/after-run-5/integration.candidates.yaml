@@ -1,0 +1,58 @@
+type: integration
+candidates:
+  - id: action-works-on-every-device
+    kind: rubric
+    text: The page's only action must work for a visitor on a phone and on a
+      desktop, and the page must show the contact detail (number or address) the
+      action uses, so a visitor whose device can't follow the link can still
+      act.
+    why: "\"the button Get a same-day quote, which opens a text with the visitor's
+      photo. No phone-number button, form or second offer competes with it.\" A
+      visitor on a laptop cannot attach a photo through a link and sees no
+      number to text by hand."
+    seen: 3
+    sources:
+      - window-repair-landing/integration
+  - id: headline-and-button-connect
+    kind: rubric
+    text: When the headline promises an outcome and the button starts a different,
+      earlier step, the page must say in one line how that step leads to the
+      outcome and under what condition.
+    why: Headline "get new glass today"; button "Get a same-day quote". No step says
+      in one line how the photo and quote lead to glass today, or under what
+      condition.
+    seen: 1
+    sources:
+      - window-repair-landing/integration
+  - id: reassurance-adds-new-proof
+    kind: rubric
+    text: A reassurance line beside a call to action must answer a fear the text
+      right above it hasn't already answered; it never restates the line it sits
+      under.
+    why: 'Supporting line: "the photo quote is free." Reassurance beside the hero
+      button: "The photo quote is free, so you see it before anyone comes out."
+      The licensed-and-insured proof does not appear until the second button.'
+    seen: 1
+    sources:
+      - window-repair-landing/integration
+  - id: local-scope-stated-or-gapped
+    kind: rubric
+    text: A page for a local service either states where the service works or its
+      persona step lists the service area as a gap; a same-day or on-site
+      promise never appears without one or the other.
+    why: 'Task: "a two-van window repair company in a mid-sized US city"; the page
+      promises "get new glass today" and no gaps.md lists where Northpane
+      works.'
+    seen: 1
+    sources:
+      - window-repair-landing/integration
+  - id: next-step-after-tap-named
+    kind: rubric
+    text: Beside the primary action, the page says in known facts what happens right
+      after the visitor takes it (who responds, through what channel, and within
+      what stated window).
+    why: 'Section 3: "Tap the button and send us a photo." No text says who replies
+      or by what channel, which matters to a visitor wary of pressure.'
+    seen: 1
+    sources:
+      - window-repair-landing/integration

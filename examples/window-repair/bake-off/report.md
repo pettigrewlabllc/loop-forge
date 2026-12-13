@@ -60,3 +60,7 @@ Run 4's page before the integration check, and the plain pages, all pass the ste
 ## Next
 
 Answer question 1 as the owner, rerun only the steps it blocks, and put the new page back in front of Marcus.
+
+## Rematch
+
+We answered the glass-only question and reran the loop. The rematch is in [rematch/report.md](rematch/report.md).

@@ -1,0 +1,67 @@
+{
+  "criteria": [
+    {
+      "id": "beat-count",
+      "pass": true,
+      "evidence": "Five numbered beats, one list item each, each ending in a feeling, e.g. \"*Feel: relief, \"this gets handled today.\"*\""
+    },
+    {
+      "id": "starts-in-the-moment",
+      "pass": true,
+      "evidence": "Beat 1 opens on the trigger: \"A pane just cracked or broke, or the glass has gone foggy between the panes.\" No company story."
+    },
+    {
+      "id": "peak-before-ask",
+      "pass": true,
+      "evidence": "Relief lands in beat 4 (\"Feel: relief\") and the ask is beat 5 (\"Tap \"Get a same-day quote\" and send the photo.\"), so the turn precedes the ask."
+    }
+  ],
+  "rejected_findings": [
+    {
+      "issue": "Beat 2 puts upsell trust beats ahead of the primary visitor's urgency.",
+      "why": "The persona map assigns the whole-window fear to \"(A, B)\", so beat 2 speaks to A too. Beat order is a design choice, and no criterion or reader harm follows."
+    },
+    {
+      "issue": "Beat 1's single feeling (jolted) misfits the foggy-window visitor.",
+      "why": "Beat 1 does name the foggy trigger and the starts-in-the-moment criterion is met. The feeling is shared with the primary visitor and would not stop anyone from acting."
+    }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Same-day promise in the turn beat is offered to the foggy-window visitor the opening beat invited",
+      "block": false,
+      "evidence": "Beat 1: \"or the glass has gone foggy between the panes\". Beat 4: \"Text a photo before noon and the pane gets replaced today.\" No input says foggy sealed-unit fixes are same day; the goal lists them as a separate service.",
+      "proposed_criterion": {
+        "id": "turn-promise-holds-for-every-invited-visitor",
+        "text": "Any promise in the turn beat must be true for every visitor the opening beat invites in; if it only covers some of them, the beat names which."
+      }
+    },
+    {
+      "title": "Visitor C (torn screen) has no entry in the narrative",
+      "block": false,
+      "evidence": "No beat mentions screens; beat 1 covers only \"cracked or broke\" and \"foggy\". The persona map gives C a belief to reach (\"A photo gets me a free quote without a visit\").",
+      "proposed_criterion": {
+        "id": "every-persona-has-an-entry",
+        "text": "For each visitor type in the persona map, the narrative names the beat where that visitor's reason to act lands. A secondary visitor may share beats with the primary one but cannot appear only in a parenthesis."
+      }
+    },
+    {
+      "title": "After-noon visitor gets relief in beat 4 and their own feeling only in beat 5",
+      "block": false,
+      "evidence": "Beat 4: \"this gets handled today.\" Beat 5: \"Later in the day, the photo quote is still free.\" The noon condition is in beat 4, but the visitor it excludes is handed the same relief there and only corrected a beat later.",
+      "proposed_criterion": {
+        "id": "conditions-ride-with-promises",
+        "text": "Any beat built on a conditional offer states the condition in the beat's headline idea, not only its detail, and the visitor the condition excludes is given their own feeling in that same beat, never hope that a later beat has to walk back."
+      }
+    },
+    {
+      "title": "After-hours visitor (and would-be caller) have no feeling or belief in the narrative",
+      "block": false,
+      "evidence": "Beat 4: \"usually answered within the hour during business hours\"; beat 5: \"Later in the day, the photo quote is still free.\" The persona map's \"Anyone after business hours\" must believe \"a photo sent now costs nothing and will be answered\"; the narrative gives them neither that nor a flag that \"Get a same-day quote\" may not suit them.",
+      "proposed_criterion": {
+        "id": "covers-mapped-edge-visitors",
+        "text": "Every out-of-limits visitor listed in the persona map (time cutoffs, hours, service limits) has a line in the narrative saying what they should feel, built only from facts that hold for them."
+      }
+    }
+  ]
+}

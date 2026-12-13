@@ -1,0 +1,10 @@
+{"ts":"2026-12-13T22:31:07.343Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"integration","version":1,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T22:31:07.343Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"integration","version":1,"rounds":2,"criterion":"asks-match-actions","pass":false}
+{"ts":"2026-12-13T22:31:07.343Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"integration","version":1,"rounds":2,"criterion":"conditions-travel-with-promises","pass":true}
+{"ts":"2026-12-13T22:31:07.343Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"integration","version":1,"rounds":2,"criterion":"unknowns-stay-unknown","pass":false}
+{"ts":"2026-12-13T22:31:07.343Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"integration","version":1,"rounds":2,"criterion":"facts-agree","pass":false}
+{"ts":"2026-12-13T23:16:30.177Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"integration","version":1,"rounds":1,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T23:16:30.177Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"integration","version":1,"rounds":1,"criterion":"asks-match-actions","pass":true}
+{"ts":"2026-12-13T23:16:30.177Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"integration","version":1,"rounds":1,"criterion":"conditions-travel-with-promises","pass":true}
+{"ts":"2026-12-13T23:16:30.177Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"integration","version":1,"rounds":1,"criterion":"unknowns-stay-unknown","pass":true}
+{"ts":"2026-12-13T23:16:30.177Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"integration","version":1,"rounds":1,"criterion":"facts-agree","pass":true}

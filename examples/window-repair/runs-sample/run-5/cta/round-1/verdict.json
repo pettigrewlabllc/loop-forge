@@ -1,0 +1,65 @@
+{
+  "task": "window-repair-landing",
+  "node": "cta",
+  "type": "cta",
+  "rubric_version": 2,
+  "round": 1,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": true,
+  "results": [
+    {
+      "id": "label",
+      "kind": "check",
+      "pass": true,
+      "evidence": "all present"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "placed-on-relief",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Instance 1 sits \"under the supporting line\" that \"has already said glass only and a free quote\"; instance 2 is \"after 'During business hours, we usually answer within the hour.'\"; instance 3 follows \"Past noon? The photo quote is still free, and you see it before anyone comes out.\" which is a reassurance, and the output states the button \"never appears in Section 1's opening\" or beat 2."
+    },
+    {
+      "id": "one-action",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"One action everywhere: tap **Get a same-day quote** and send a photo.\" and \"Same label, same action, every time.\" No second ask appears."
+    },
+    {
+      "id": "reassurance-is-true",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Lines use allowed facts only: \"The photo quote is free\", \"Licensed and insured, and the owner does every quote.\", \"If the frame is fine, we replace just the glass, not the whole window.\" Each names a persona-map fear: \"(fear 3)\", \"(fear 2)\", \"(fear 1)\". No prices, ratings or warranties."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Reassurance lines repeat the sentence just above them",
+      "block": false,
+      "evidence": "Hero: reassurance \"The photo quote is free, so you see it before anyone comes out.\" sits under a supporting line ending \"and the photo quote is free\". Instance 2: \"Licensed and insured, and the owner does every quote.\" repeats Section 1's last sentence \"We're licensed and insured, and the owner does every quote.\"",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button answers a doubt the visitor could still have at that point, and does not repeat the sentence they read just above it."
+      }
+    },
+    {
+      "title": "Spec never states what tapping the button does on phone vs desktop",
+      "block": false,
+      "evidence": "\"tap **Get a same-day quote** and send a photo. The page has no phone number, so there is no second ask\" gives no tap outcome on any device.",
+      "proposed_criterion": {
+        "id": "tap-outcome-specified",
+        "text": "The CTA spec states exactly what happens when the button is tapped on a phone and on a desktop, and promises nothing the link type cannot do."
+      }
+    }
+  ],
+  "candidates_added": []
+}

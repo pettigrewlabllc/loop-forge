@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "criterion": "placed-on-relief",
+      "severity": "note",
+      "issue": "The last button sits right after the line that tells a broken-pane visitor they missed the same-day cutoff, and its reassurance answers a different visitor's fear.",
+      "evidence": "Instance 3 is placed after \"Past noon? The photo quote is still free, and you see it before anyone comes out.\" For Visitor A after noon (named in the persona map as falling outside the offer) that line is the bad news, not relief, and the button beside it still reads \"Get a same-day quote\". The reassurance chosen, \"If the frame is fine, we replace just the glass, not the whole window\", targets Visitor B's upsell fear and does nothing for the late broken-pane visitor. An allowed fact would have bounded the promise honestly (\"During business hours, we usually answer within the hour\"), but the output's own rule (\"No business hours\") seems to have been read as banning that phrase too, when it only bans stating specific hours."
+    },
+    {
+      "criterion": "reassurance-is-true",
+      "severity": "note",
+      "issue": "The hero reassurance is said to remove the fear of being overcharged, but a free quote only removes the cost of asking. Whether the number is fair stays open.",
+      "evidence": "\"The photo quote is free, so you see it before anyone comes out.\" / \"Fear it removes: 'Will I get overcharged?' (fear 3)\". The persona map marks fear 3 as only \"Partly answered\". Seeing a number first doesn't tell the visitor whether it's a fair one, and the knowledge file says these visitors collect several bids for exactly that reason. The fear this line really removes is \"I'll have to pay or commit before I know the cost\", and the rationale should say so rather than claim more."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Reassurance lines repeat copy the visitor has just read, so the slot beside the button adds nothing new.",
+      "evidence": "The hero reassurance (\"The photo quote is free...\") sits directly under the supporting line, which already ends \"and the photo quote is free\". Instance 2's \"Licensed and insured, and the owner does every quote\" is word for word Section 1's last sentence. Instance 3's glass-only line is the third time the page says it (hero supporting line, Section 1, then here). A visitor scanning down sees the same sentences again at the moment they decide.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-new",
+        "text": "The reassurance beside a call to action must not repeat a sentence the visitor has just read in the copy directly above it; it either adds a fact or puts an earlier one in new words aimed at the fear still open at that point."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The spec never says what tapping the button does, so a visitor who can't text (a desktop browser, a tablet with no SMS) has no route, and the page has no other one.",
+      "evidence": "\"One action everywhere: tap Get a same-day quote and send a photo. The page has no phone number, so there is no second ask.\" Sending a photo by text needs a number or an upload step behind the button, and neither is named. A homeowner who found the page on a laptop after a storm taps the button and either nothing happens or a desktop messaging app opens. The single-action rule then leaves them with nothing to do.",
+      "proposed_criterion": {
+        "id": "action-mechanism-stated",
+        "text": "A call-to-action spec states what the tap does on each device class (phone, tablet, desktop) and how the visitor completes the action on a device that can't do it natively, without adding a competing ask."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "No reassurance speaks to the torn-screen visitor, though the last button is placed for them.",
+      "evidence": "The rationale for instance 3 says \"the foggy-glass and screen visitors have just been told they're welcome too\", but its reassurance is about glass and frames, which doesn't apply to screens. The persona map gives Visitor C one belief to reach (\"A photo gets me a free quote without a visit\"), and that only shows up beside the hero button, far above the one line that mentions screens.",
+      "proposed_criterion": {
+        "id": "every-visitor-has-a-matching-instance",
+        "text": "Each persona-map visitor the page invites to act must meet at least one call-to-action instance whose reassurance names their own situation or proves their own must-believe line; the rationale must not claim a visitor is served by a reassurance that doesn't apply to them."
+      }
+    }
+  ]
+}

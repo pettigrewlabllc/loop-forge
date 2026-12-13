@@ -1,0 +1,2 @@
+GAP: Business hours are unknown. With them, the reassurance beside the last button could tell after-hours visitors when their photo will be answered, so "same-day quote" doesn't overpromise at night.
+GAP: What happens to a broken pane reported after noon (next-day replacement?). With it, the final button's reassurance could give after-noon visitors a concrete promise instead of only the free quote.
