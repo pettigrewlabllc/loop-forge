@@ -1,24 +1,77 @@
 type: persona-map
-version: 2
+version: 3
 changelog:
-  - "v2 2026-12-13: added no-gap-notes. Missing facts go in gaps.md beside the output, not in it (first run: gap notes pushed the persona map over its word limit)."
+  - "v2 2026-12-13: added no-gap-notes. Missing facts go in gaps.md beside the
+    output, not in it (first run: gap notes pushed the persona map over its word
+    limit)."
+  - "v3 2026-12-13: added offer-limits-mapped-to-visitor (seen 4x),
+    beliefs-per-visitor (seen 3x), fear-answer-map (seen 3x),
+    thin-evidence-stays-labelled (seen 2x) from adversary findings"
 criteria:
   - id: trigger-moment
     kind: rubric
-    text: Names the specific event that sent the visitor here (what broke, when, what it is doing to their day) rather than a demographic.
+    text: Names the specific event that sent the visitor here (what broke, when,
+      what it is doing to their day) rather than a demographic.
   - id: fears-are-specific
     kind: rubric
-    text: Lists at least three fears in the visitor's own words, each specific enough to answer on the page (not "wants quality").
+    text: Lists at least three fears in the visitor's own words, each specific
+      enough to answer on the page (not "wants quality").
   - id: belief-to-act
     kind: rubric
-    text: States the one or two things the visitor must believe before they tap, and each is something the page can prove with the facts allowed.
+    text: States the one or two things the visitor must believe before they tap, and
+      each is something the page can prove with the facts allowed.
   - id: grounded
     kind: rubric
-    text: Every claim about the customer traces to the knowledge file or the task context; nothing is invented.
+    text: Every claim about the customer traces to the knowledge file or the task
+      context; nothing is invented.
   - id: length
     kind: check
-    check: { max_words: 400 }
+    check:
+      max_words: 400
   - id: no-gap-notes
     kind: check
     check:
-      must_not_match: ["(^|\\n)\\s*GAP:"]
+      must_not_match:
+        - "(^|\\n)\\s*GAP:"
+  - id: offer-limits-mapped-to-visitor
+    kind: rubric
+    text: If the offer has conditions (time cutoffs, hours, service area), the map
+      says which visitors fall outside them and what those visitors need to
+      believe to act anyway.
+    added: 2026-12-13
+    origin: adversary
+    why: Offer needs a call before noon and answers 'during business hours'; map
+      never says what a visitor arriving after noon or after hours needs to
+      believe to tap anyway.
+  - id: beliefs-per-visitor
+    kind: rubric
+    text: When the map names more than one visitor, each belief is tagged to the
+      visitor it serves, and every named visitor has at least one belief the
+      page can prove for them.
+    added: 2026-12-13
+    origin: adversary
+    why: Primary (broken pane, urgent) and secondary (foggy, salesperson pitch)
+      visitors share a single 'today, not a new window' belief; speed serves one
+      and no-upsell the other.
+  - id: fear-answer-map
+    kind: rubric
+    text: Each listed fear names the allowed fact that answers it, or is marked
+      'unanswerable with current facts' so later nodes neither invent an answer
+      nor build a beat around it.
+    added: 2026-12-13
+    origin: adversary
+    why: Fear 5 (frame damage) is never mapped to a belief and the map's own
+      must-not-do section rules out its only answer; fear 2 (upsell) is said to
+      be answered by the photo quote though glass-only replacement is a known
+      gap.
+  - id: thin-evidence-stays-labelled
+    kind: rubric
+    text: Any claim the knowledge file marks thin, inferred or paraphrased keeps
+      that label in the output, and quotes are presented as paraphrase, not as
+      customers' own words.
+    added: 2026-12-13
+    origin: adversary
+    why: 'Header "What they fear, in their words" presents writer-made quotes, while
+      the knowledge file says its phrasings are "paraphrased... not from opened
+      forum threads (thin)". "Searching: ..." drops the "Likely queries (thin)"
+      tag, and "Usually a pet" overstates a thin source.'
