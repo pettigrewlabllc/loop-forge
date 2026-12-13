@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, basename } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
-import { loadCriteria, candidatesPath, topoOrder, INTEGRATION, contextHash } from './spec.mjs';
+import { loadCriteria, candidatesPath, topoOrder, INTEGRATION, contextHash, isRival } from './spec.mjs';
 import { runChecks } from './checks.mjs';
 
 // Quoted spans in a judge's evidence line: "..." or “...”, at least 8 characters.
@@ -114,7 +114,7 @@ export function routeIntegration(spec, results) {
   const unrouted = [];
   for (const r of failed) {
     if (r.kind === 'check') { unrouted.push(r.id); continue; }
-    if (r.owner && spec.nodes[r.owner]) owners.add(r.owner);
+    if (r.owner && spec.nodes[r.owner] && !isRival(spec, r.owner)) owners.add(r.owner);
     else unrouted.push(r.id);
   }
   const order = topoOrder(spec);

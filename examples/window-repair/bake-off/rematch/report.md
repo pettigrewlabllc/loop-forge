@@ -43,3 +43,16 @@ Those lines would be wins if the owner said yes to them. Nobody has asked.
 1. **The owner questions are missing the reader's best lines.** Run 5's `questions.md` lists 4 questions: hours, after noon, insurance paperwork, frame damage. None of them is "will you show your license before you start?", "do you ever pressure people to sign?" or "can we explain why fog means a failed seal?". The step generators only list a gap when the page needs a fact to say what it already wants to say. They never ask for a fact that would let the page say something better. A step that asks "what would a competitor say here, and would it be true for us?" would turn plain 1's inventions into owner questions.
 2. **The repetition candidates are ready for a look.** `no-repeated-facts` (copy) and `reassurance-adds-something` (cta) were seen again this run. Promoting them would have blocked the flatness the readers noticed. That's the owner's call; the band report has their counts.
 3. **Run more than one page per side** before reading a rank change between runs as a trend.
+
+## Follow-up: the rival step
+
+We built item 1 as a new kind of step, `role: rival` (agent `lf-rival`, criteria `criteria/rival.yaml`). It writes the page a competitor would, with no facts to respect. Then it asks the owner about every line we can't back up. Nothing builds on it and its text never reaches the page. Only its questions do, listed after the ones the page already needs.
+
+We ran it on run 5's persona map. It's in [run-5/rival](../../runs-sample/run-5/rival/), and the new list is [run-5/questions.md](../../runs-sample/run-5/questions.md).
+
+- **It found 2 of plain 1's 3 winning lines.** Those are "Nobody asks you to sign on the spot" and "Ask to see our license before we start". It didn't ask about "fog means a failed seal". That's a general claim about windows, not one about how Northpane works, so it's in scope for the knowledge file rather than the owner.
+- **20 new questions for the owner, on top of the 4 the page already needed.** Some are lines no page in the bake-off had: no payment until the work is done, the price you're texted is the price you pay, the crew texts you when the van is on its way, and they vacuum up the glass before leaving.
+- **It took both of its rounds and still failed, on two small things.** One line drops "during business hours" from "usually within the hour". One question asks whether they do screen-only jobs, which the task already answers. The list is still usable; a third round would likely have cleared both.
+- **The first `questions` merge re-bundled questions the rival had split on purpose,** so "no payment until done" swallowed "card or check". A step's own questions now never merge with each other, only with other steps' questions.
+
+20 questions is a lot to put in front of an owner at once. The next thing to try is ranking the rival's questions by how many of the persona's fears each one answers, and showing only the top five.

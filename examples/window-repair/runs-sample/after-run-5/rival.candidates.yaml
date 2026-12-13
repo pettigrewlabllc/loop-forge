@@ -1,0 +1,37 @@
+type: rival
+candidates:
+  - id: conditions-travel-with-promises
+    kind: rubric
+    text: Wherever a conditional promise appears (headline, button, section title),
+      its condition appears in the same element. A headline never states a
+      promise more broadly than the offer allows.
+    why: '"Broken pane or foggy glass? Fixed today, with no sales pitch." drops the
+      noon condition, and the last section says "Send a photo after noon and you
+      get the first slot the next morning."'
+    seen: 2
+    sources:
+      - window-repair-landing/rival
+  - id: gap-covers-whole-line
+    kind: rubric
+    text: Each GAP's yes must make the entire quoted line true. An outcome clause
+      that depends on someone other than the business (insurer, customer,
+      weather) is cut or asked about separately, and the quoted line uses the
+      same wording the question asks about.
+    why: "\"We'll photograph the damage and write it up so your insurance claim goes
+      smoothly\" is unlocked only by a question about photos and a report; and
+      \"the owner answers it first thing tomorrow\" is unlocked by a question
+      about the \"next business morning\"."
+    seen: 1
+    sources:
+      - window-repair-landing/rival
+  - id: rival-claims-consistent
+    kind: rubric
+    text: No two claims on the rival page may promise different outcomes to the same
+      visitor in the same situation; when two GAPs cannot both be yes, gaps.md
+      says so and asks them as one question.
+    why: "\"Text a photo and we'll board it up tonight.\" versus \"Sent tonight? The
+      owner answers it first thing the next business morning.\" Both address a
+      visitor texting at night; the two GAPs behind them cannot both be yes."
+    seen: 1
+    sources:
+      - window-repair-landing/rival

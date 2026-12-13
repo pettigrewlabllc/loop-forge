@@ -1,0 +1,24 @@
+type: rival
+version: 1
+changelog:
+  - "v1 2026-12-13: first version. The rematch's winning plain page won on three lines it invented; nothing asked the owner whether they were true."
+criteria:
+  - id: written-to-win
+    kind: rubric
+    text: The page uses the moves a real competitor would (reassurance about how the business works, offers of proof, explanations, specifics about the process) aimed at fears or beliefs in the persona map. A page that only restates the owner's facts fails.
+  - id: every-unsupported-claim-asked
+    kind: rubric
+    text: Every claim in the page that the task context doesn't state or plainly imply has a GAP line in gaps.md. Missing even one fails.
+  - id: owner-can-answer
+    kind: rubric
+    text: Each GAP asks about how the business works, phrased so yes, no or a number settles it, and quotes the line it would unlock. A question about wording, or one the context already answers or says is unknown, fails.
+  - id: no-fabricated-proof
+    kind: rubric
+    text: No prices, star ratings, review counts or named customers.
+  - id: length
+    kind: check
+    check: { max_words: 400 }
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

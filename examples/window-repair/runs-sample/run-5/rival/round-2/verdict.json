@@ -1,0 +1,73 @@
+{
+  "task": "window-repair-landing",
+  "node": "rival",
+  "type": "rival",
+  "rubric_version": 1,
+  "round": 2,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "313 words (max 400)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "written-to-win",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Uses competitor moves aimed at mapped fears: \"Nobody pushes you to sign\" (scam/pressure), \"Just the glass, not the whole window\" (upsell), \"Ask to see our license before we start and we'll show it.\" (proof offer), \"We clean up\" (mess fear)."
+    },
+    {
+      "id": "every-unsupported-claim-asked",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Step 2 says \"The owner texts back a quote, usually within the hour.\" with no business-hours condition; the context only gives \"usually answered within the hour during business hours\", and no GAP asks about the broader claim (the 9pm reader reads it as a promise for tonight). All other claims checked have a GAP."
+    },
+    {
+      "id": "owner-can-answer",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "GAP: \"Does Northpane take screen-only jobs, with no glass work? With it, the page could say \"Screen-only jobs are welcome.\"\" The context already lists screen repair as a service, and Visitor C is the torn-screen customer, so the context answers it. The other GAPs are yes/no or a number and quote their lines."
+    },
+    {
+      "id": "no-fabricated-proof",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "No prices, star ratings, review counts or named customers appear; \"Most foggy windows are clear again within a week.\" is a process claim with a GAP, not proof of that kind."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Business-hours condition dropped from step 2",
+      "block": false,
+      "evidence": "\"The owner texts back a quote, usually within the hour.\" versus hero \"usually back within the hour during business hours.\" The same promise appears with and without its condition.",
+      "proposed_criterion": {
+        "id": "conditions-travel-with-promises",
+        "text": "Wherever a conditional promise appears (headline, button, section title, step), its condition appears in the same element. A line never states a promise more broadly than the offer allows."
+      }
+    },
+    {
+      "title": "After-dark sections contradict each other",
+      "block": false,
+      "evidence": "\"Text a photo and we'll board it up tonight.\" versus \"Sent tonight? The owner answers it first thing the next business morning.\" Both address a visitor texting at night; the two GAPs behind them cannot both be yes.",
+      "proposed_criterion": {
+        "id": "rival-claims-consistent",
+        "text": "No two claims on the rival page may promise different outcomes to the same visitor in the same situation; when two GAPs cannot both be yes, gaps.md says so and asks them as one question."
+      }
+    }
+  ],
+  "candidates_added": [
+    "rival-claims-consistent"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "findings": [
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "block",
+      "issue": "The headline promises foggy glass is fixed the same day, and no GAP asks whether a failed sealed unit can actually be replaced same-day.",
+      "evidence": "\"Broken pane or foggy glass? Fixed today, with no sales pitch.\" The context only gives same-day *pane replacement* before noon; it lists foggy double-pane fixes as a service but never says they're same-day. Sealed insulated units are usually made to size, so this is exactly the kind of claim the owner may have to say no to. Visitor B (foggy, comparing quotes) would catch the overpromise on the visit. None of the 15 GAP lines quotes the headline."
+    },
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "block",
+      "issue": "\"with no sales pitch\" in the headline is an invented promise with no GAP line.",
+      "evidence": "The headline closes with \"with no sales pitch.\" The context supports glass-only replacement when the frame is fine, but it says nothing about how the owner sells. The GAP for \"Nobody asks you to sign on the spot\" quotes only that body sentence, not the headline. Missing even one GAP fails the criterion."
+    },
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "note",
+      "issue": "The headline drops the noon condition, and the page contradicts itself further down.",
+      "evidence": "\"Fixed today\" has no condition attached, but the last section says \"Send a photo after noon and you get the first slot the next morning.\" No GAP asks whether anything is fixed same-day after noon. An after-noon Visitor A reads the headline as a promise, and the bottom of the page breaks it."
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "Several GAPs bundle two questions, so one yes/no can't settle them.",
+      "evidence": "\"Does Northpane take payment by card and check, collected only after the job is finished?\" (card but not check? after the job but with a deposit?), \"lay drop cloths and vacuum up all glass\", \"photograph the damage and provide a written report\", \"remove an existing board-up ... taking care not to damage the frame\" (the second half is a yes every contractor gives). GAPs 4 and 5 also overlap on whether payment is taken before the work."
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "Some quoted lines promise outcomes that depend on third parties, so the owner's yes doesn't actually unlock the line as written.",
+      "evidence": "\"so your insurance claim goes smoothly\" depends on the insurer. \"so your kids and pets are safe walking through\" is a safety guarantee, and the GAP quotes only the drop-cloth half. \"the owner answers it first thing tomorrow\" turns the GAP's \"next business morning\" into \"tomorrow\", which is false on a Saturday night. The questions are answerable, but the lines they unlock claim more than the answer covers."
+    },
+    {
+      "criterion": "written-to-win",
+      "severity": "note",
+      "issue": "Visitor C (torn screen only) gets no route in: screens appear only as an add-on to a glass visit.",
+      "evidence": "\"We can fix it on the same visit as your glass\". The persona map says C needs to believe \"A photo gets me a free quote without a visit.\" A competitor would give a screen-only visitor a reason to tap. This one gives them a reason to think the page isn't for them."
+    },
+    {
+      "criterion": "written-to-win",
+      "severity": "note",
+      "issue": "A real competitor would have made moves this page didn't: a workmanship guarantee and an after-hours emergency board-up for break-ins at night.",
+      "evidence": "Board-up is offered only \"the same day\", and nothing covers a pane broken at 10pm, which is Visitor A's most urgent case (security). Nothing promises to stand behind the work either. Both are standard competitor claims, and both turn into useful owner questions (\"Do you board up after hours? yes/no\"; \"Do you guarantee your glass work for N days?\"). Leaving them out means the owner never gets asked."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page never lays out what happens after the tap, step by step, which is the most common competitor move for an anxious, scam-wary visitor.",
+      "evidence": "The process is scattered across sections (photo, quote within the hour, van text, payment after) and never shown in order. Visitor A, worried about scams and pressure, wants to see the whole path before handing over a photo and an address.",
+      "proposed_criterion": { "id": "shows-the-path", "text": "The page shows what happens after the tap as a short ordered sequence (send, hear back, visit, pay), so a wary visitor can see the whole path before committing." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A conditional offer is stated without its condition in the most-read spot.",
+      "evidence": "\"Fixed today\" in the headline, with the noon cutoff only in the subline. Headline skimmers, and anyone landing after noon, take away a promise the offer doesn't make.",
+      "proposed_criterion": { "id": "conditions-travel-with-promises", "text": "Wherever a conditional promise appears (headline, button, section title), its condition appears in the same element. A headline never states a promise more broadly than the offer allows." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "GAP questions quote the line they unlock, but nothing checks that the answer would cover the whole line, including any 'so that' outcome clause.",
+      "evidence": "\"We'll photograph the damage and write it up so your insurance claim goes smoothly\" is unlocked by a question about photos and reports alone. A yes would publish an insurer outcome the owner never vouched for.",
+      "proposed_criterion": { "id": "gap-covers-whole-line", "text": "Each GAP's yes must make the entire quoted line true. An outcome clause that depends on someone other than the business (insurer, customer, weather) is either cut or asked about separately." }
+    }
+  ]
+}
