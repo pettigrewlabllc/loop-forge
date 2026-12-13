@@ -1,7 +1,14 @@
 {
   "name": "loop-forge",
-  "owner": { "name": "Pettigrew Lab" },
+  "owner": {
+    "name": "Pettigrew Lab"
+  },
   "plugins": [
-    { "name": "loop-forge", "source": "./", "description": "Nested agent loops with exit criteria that tighten every run." }
-  ]
+    {
+      "name": "loop-forge",
+      "source": "./",
+      "description": "Nested agent loops with exit criteria that tighten every run."
+    }
+  ],
+  "description": "Loop Forge: nested agent loops with exit criteria that get stricter every run."
 }
