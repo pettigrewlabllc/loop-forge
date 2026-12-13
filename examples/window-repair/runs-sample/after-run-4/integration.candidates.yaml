@@ -10,7 +10,7 @@ candidates:
       photo. No phone-number button, form or second offer competes with it.\" A
       visitor on a laptop cannot attach a photo through a link and sees no
       number to text by hand."
-    seen: 1
+    seen: 2
     sources:
       - window-repair-landing/integration
   - id: headline-and-button-connect

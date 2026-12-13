@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // loopforge CLI. Every command is deterministic: the model work happens in the
 // skill's subagents, and this tool only plans, checks, gates and keeps the ledger.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { loadSpec, loadCriteria, SpecError, topoOrder, INTEGRATION } from '../src/spec.mjs';
 import { runChecks } from '../src/checks.mjs';
-import { gate, addCandidates, promote } from '../src/gate.mjs';
+import { gate, addCandidates, promote, staleNodes } from '../src/gate.mjs';
 import { record, readLedger, band, bandMarkdown } from '../src/ledger.mjs';
 import { plan } from '../src/readiness.mjs';
 
@@ -134,6 +134,15 @@ try {
         parts.push(`<!-- node: ${id} -->\n\n${readFileSync(p, 'utf8').trim()}\n`);
       }
       if (missing.length) throw new SpecError(`no final.md yet for: ${missing.join(', ')} (every node must pass before integration)`);
+      // A node that passed against older task facts may contradict the task as it is now.
+      const latest = {};
+      for (const id of topoOrder(spec)) {
+        const rounds = existsSync(join(pos[1], id)) ? readdirSync(join(pos[1], id)).map((d) => /^round-(\d+)$/.exec(d)).filter(Boolean).map((m) => Number(m[1])) : [];
+        const v = rounds.length ? join(pos[1], id, `round-${Math.max(...rounds)}`, 'verdict.json') : null;
+        latest[id] = v && existsSync(v) ? JSON.parse(readFileSync(v, 'utf8')) : null;
+      }
+      const stale = staleNodes(spec, latest);
+      if (stale.length) console.error(`warning: these nodes passed against different task facts than task.yaml has now, so rerun them: ${stale.join(', ')}`);
       const page = parts.join('\n');
       if (f.out) { mkdirSync(dirname(resolve(f.out)), { recursive: true }); writeFileSync(f.out, page); console.log(f.out); }
       else process.stdout.write(page);

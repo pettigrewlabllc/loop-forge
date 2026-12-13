@@ -18,7 +18,7 @@ candidates:
       the fact plainly.
     why: '"Real people you can check" is followed only by "Northpane Glass is
       licensed and insured." No license number or other handle to verify.'
-    seen: 1
+    seen: 3
     sources:
       - window-repair-landing/hero-copy
   - id: limits-answered-near-promise
@@ -38,6 +38,51 @@ candidates:
     why: Supporting line "Licensed and insured, and the owner does every quote."
       repeats in section 3 "Northpane Glass is licensed and insured. The owner
       does every quote".
+    seen: 3
+    sources:
+      - window-repair-landing/hero-copy
+  - id: action-is-doable-on-page
+    kind: rubric
+    text: Every instruction to act (text, call, send, book) names a way to do it
+      that is actually on the page, normally the button; never tell the visitor
+      to use a channel whose number or address the page does not show.
+    why: '"Text us a photo of the broken pane before noon" and "Snap a photo of the
+      window and text it to us." The context says the page has no phone number,
+      so the button is the only way to act and the copy never points at it.'
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: fixed-label-conditions-covered
+    kind: rubric
+    text: When a button label carries a time promise the offer only meets under
+      conditions, the copy next to the button states those conditions for the
+      visitors who fall outside them.
+    why: Button "Get a same-day quote" against "During business hours, we usually
+      answer within the hour." Nothing tells an evening visitor what to expect.
+      Business hours are an open gap, so the fix is a line on conditions, not an
+      invented time.
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: hero-signals-every-mapped-visitor
+    kind: rubric
+    text: Every visitor type in the persona map finds a cue in the hero or first
+      section that the page is for them; a secondary visitor can get a short
+      clause but is not held back until the last section.
+    why: 'Headline: "Broken window? ..."; the foggy and screen visitors appear only
+      in the last section: "Foggy double-pane glass or a torn screen? Same free
+      photo quote."'
+    seen: 1
+    sources:
+      - window-repair-landing/hero-copy
+  - id: name-the-channel-the-offer-uses
+    kind: rubric
+    text: When the offer depends on a specific channel (a text, a call), the copy
+      names that channel in plain words and does not describe what the button
+      does beyond what the offer and the CTA brief establish.
+    why: Offer is a texted photo and a free quote by text, yet the copy says "send a
+      photo", "Send a photo with the button", "send it with the button" and
+      never "text".
     seen: 1
     sources:
       - window-repair-landing/hero-copy

@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "criterion": "no-invented-facts",
+      "severity": "note",
+      "issue": "The supporting line says how the button works, and nothing in the task context says that.",
+      "evidence": "\"The button texts your photo to the owner for a free quote.\" The context says only 'free photo quote by text' and that the page has no phone number. Whether the button opens a text thread, uploads a photo or opens a form is site behaviour nobody specified. If it does something else, the visitor who tapped expecting to send a photo meets a different flow right at the moment of acting. Say what the visitor does ('Tap the button and text us a photo') rather than describing a mechanism the copy can't vouch for."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The copy tells the visitor to 'text us' three times, but the page has no number, so the button is the only way to act and the copy never says that plainly.",
+      "evidence": "Headline: \"Text us a photo before noon\". 'New glass today': \"Text us a photo of the broken pane before noon\". 'Asking costs nothing': \"Snap a photo of the window and text it to us.\" A visitor scrolling below the hero reads 'text it to us', looks for a number and finds none. Each instruction should point at the button ('tap below and send the photo') so the action and the means to do it sit together.",
+      "proposed_criterion": {
+        "id": "action-is-doable-on-page",
+        "text": "Every instruction to act (text, call, send, book) names a way to do it that is actually on the page, normally the button; never tell the visitor to use a channel whose number or address the page does not show."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A section headed 'Real people you can check' gives the visitor nothing to check.",
+      "evidence": "\"Real people you can check\" / \"The owner does every quote, so you know who looked at your window.\" The page names no owner and gives no license number, so 'you know who' and 'you can check' are empty. The knowledge file says these visitors check scams by confirming the license with the state or county and searching the name plus 'scam'. A storm-scam-wary visitor reads a promise of checkability with no means to check, which is the same pattern they've been warned about. Either claim only what's backed ('licensed and insured; the owner quotes every job himself') or get the checkable detail added to the facts.",
+      "proposed_criterion": {
+        "id": "trust-claims-are-backed",
+        "text": "A trust claim that invites the visitor to verify ('you can check', 'you know who') appears only if the page gives the thing to verify (a name, a license number); otherwise state the fact without inviting a check."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The first section restates the hero's promise almost word for word, so the space under the hero adds no new reason to believe it.",
+      "evidence": "Supporting line: \"Send it before noon, and we replace the pane the same day.\" 'New glass today': \"Text us a photo of the broken pane before noon, and we replace it the same day.\" The only new fact in the section is \"two vans\", and 'a small crew' slightly undercuts the capacity that fact is supposed to prove. The persona map lists two vans as the proof of same-day, so that section should lead with why same-day is believable rather than repeat the promise.",
+      "proposed_criterion": {
+        "id": "sections-add-proof",
+        "text": "Each section under the hero adds at least one fact the hero did not state; a section never repeats the hero's promise in near-identical words."
+      }
+    },
+    {
+      "criterion": "follows-narrative",
+      "severity": "note",
+      "issue": "Narrative beat 1 asks to meet the visitor at the broken pane, the fogged one or the torn screen, but the hero names only the broken window. Foggy and screen visitors don't see their problem until the last paragraph.",
+      "evidence": "Headline: \"Broken window? ... get new glass today.\" Foggy glass and screens first appear in the last section: \"Foggy double-pane glass or a torn screen? Same free photo quote.\" A foggy-seal visitor (persona B) reads a headline about broken glass and same-day replacement, may decide this is an emergency-glass page and leave before reaching the line meant for them. The supporting line or the first section could name all three in a few words."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The button promises a 'same-day quote', but the copy only commits to answering during business hours. An evening visitor who taps is promised something the page doesn't deliver.",
+      "evidence": "Button: \"Get a same-day quote\" versus \"During business hours, we usually answer within the hour.\" The persona map says after-hours visitors can be promised no time. The 'Past noon?' line handles the glass cutoff but nothing handles the quote cutoff for someone texting at 9 pm. The task fixes the label, so the surrounding copy has to carry the condition: one short line saying an after-hours photo gets answered when hours open (or, until hours are known, that it's free to send now).",
+      "proposed_criterion": {
+        "id": "fixed-label-conditions-covered",
+        "text": "When a button label carries a time promise the offer only meets under conditions, the copy next to the button states those conditions for the visitors who fall outside them."
+      }
+    }
+  ]
+}

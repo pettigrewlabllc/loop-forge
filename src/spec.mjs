@@ -1,5 +1,6 @@
 // Loads a task spec and its criteria files, validates them, and orders nodes.
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, resolve, join } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
 
@@ -122,4 +123,10 @@ export function validateCriteria(c, where = 'criteria') {
   }
   if (errors.length) throw new SpecError(`Invalid criteria ${where}:\n  - ${errors.join('\n  - ')}`);
   return true;
+}
+
+// A fingerprint of what every node is told: the goal and the context facts. A node
+// that passed against an older fingerprint may say things the task no longer says.
+export function contextHash(spec) {
+  return createHash('sha256').update(JSON.stringify({ goal: spec.goal, context: spec.context ?? null })).digest('hex').slice(0, 12);
 }

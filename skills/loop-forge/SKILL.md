@@ -50,7 +50,7 @@ Dispatch subagents in the foreground, one at a time: each round depends on the l
 
 If the task has an `integration` block, run it once every node has a `final.md`. Each step passing on its own doesn't mean they fit: a headline can promise a phone call while the only button sends a text, and no single step's judge can see both. Rounds 1..`integration.max_rounds` (default 2), in `$RUN/integration/round-<r>/`:
 
-1. `LF assemble <task.yaml> $RUN --out $RUN/integration/round-<r>/page.md`, then `LF check <task.yaml> integration <page.md>`.
+1. `LF assemble <task.yaml> $RUN --out $RUN/integration/round-<r>/page.md`, then `LF check <task.yaml> integration <page.md>`. If `assemble` warns that some nodes passed against different task facts (someone changed `goal` or `context` after they ran), rerun those nodes and everything built on them first: they may say things the task no longer says.
 2. Dispatch `lf-adversary` and then `lf-judge` with node `integration`, the assembled page, every step's `gaps.md` and `LF criteria <task.yaml> integration`. Both name an `owner` step for each problem.
 3. `LF gate <task.yaml> integration <page.md> --judge judge.json --round <r> --out verdict.json` (plus `--prev` from round 2). Exit 0: copy `page.md` to `$RUN/integration/final.md`, record the verdict, done.
 4. Fail: the verdict lists `reopen` (the steps that own the problems) and `rerun` (those plus every step built on them, in plan order). For each step in `rerun`, run more node rounds, numbered after its last one, up to its `max_rounds` again. Give a `reopen` step the integration verdict and findings that name it. Give the others their new upstream `final.md` and say only that it changed. Then assemble and judge again.

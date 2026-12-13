@@ -40,6 +40,30 @@ So `reopen` is hero copy and call to action, and `rerun` is the same two, since 
 
 The same check also tested the flip handling. Run 4's persona round 2, gated again with `--prev`, keeps both rules the judge flipped on (`belief-to-act`, `thin-evidence-stays-labelled`) and logs them as flips. That's now a test.
 
+## Integration round 2, after the fact was settled
+
+We settled the missing fact (Northpane is made up, so it's ours to decide): a texted photo counts toward the noon cutoff. We added it to the task and let the loop do what the integration verdict said, rerunning hero copy and then call to action.
+
+| step | rounds | what happened |
+|---|---|---|
+| hero copy | 2 more (rounds 2 and 3) | round 2 dropped "call" and tied the headline to the button, then failed `no-invented-facts` for saying how the button works ("texts your photo to the owner"). Round 3 passed |
+| call to action | 1 more (round 3) | dropped the "does a text count" gap and stopped promising the button "opens a text". Passed |
+
+Then integration round 2 read the whole page again. The call-versus-text mismatch is gone from the hero and the call to action, and `conditions-travel-with-promises` passes now. Three rules still fail, and it was the last integration round allowed, so the run stops here:
+
+| rule | owner | what's wrong |
+|---|---|---|
+| asks-match-actions | persona | persona still says "when the call comes in before noon". It ran before the task changed, and narrative copied it |
+| unknowns-stay-unknown | hero copy | hero copy tells everyone to "send a photo with the button", but how the button sends a photo, and whether that works on a desktop, is listed as unknown |
+| facts-agree | hero copy | "the owner does every quote" became "so you know who looked at your window", and the page never names the owner |
+
+The verdict sends it all back: `reopen` persona and hero copy, `rerun` all four steps.
+
+Two lessons:
+
+- **Changing a fact mid-run leaves earlier steps stale, and nothing noticed.** Persona and narrative never saw the new offer. Every verdict now records a fingerprint of the task's goal and context, and `assemble` warns about any step that passed against different facts. Verdicts made before the fingerprint existed count as stale too, so on this run it lists all four.
+- **The next missing fact is what the button does.** A text to a number? An upload form? It's the same pattern as before: the copy can't be right until someone who owns the business says.
+
 ## Changes made during the run
 
 - `gate --carry`: when the last round fails only on script checks and the judge never sees it, the ledger keeps the last judged round's rulings instead of losing them.

@@ -1,0 +1,48 @@
+{
+  "criteria": [
+    { "id": "answers-top-fear", "pass": true, "evidence": "Top fear is being stuck behind storm work (persona fear 1). Headline: \"Broken window? Tap below to send a photo before noon and get new glass today.\" answers it directly." },
+    { "id": "no-invented-facts", "pass": true, "evidence": "No ratings, years, prices, warranties or review counts. \"Northpane Glass is licensed and insured.\", \"The owner does every quote\", \"a small crew with two vans\" and \"usually answer within the hour\" all come from facts_you_may_use. \"we replace the pane the same day\" matches the offer." },
+    { "id": "follows-narrative", "pass": true, "evidence": "Beats 2, 3, 4 map in order to the sections \"New glass today\", \"Real people you can check\", \"Asking costs nothing\"; beats 1 and 5 are the headline and the button \"Get a same-day quote\"." }
+  ],
+  "rejected_findings": [
+    { "issue": "Same-day promise is not tied to business hours, so it can promise glass on a day nobody answers.", "why": "The offer in task.yaml states the noon cutoff without an hours condition, and business hours are a known gap. Tying it to hours would contradict the given offer, and the writer can't know whether any such day exists. Speculative; would not be fixable by this node." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "First section repeats the supporting line",
+      "block": false,
+      "evidence": "Supporting line: \"Send it before noon, and we replace the pane the same day.\" Section: \"Use the button to send a photo of the broken pane before noon, and we replace it the same day.\" The only new fact is \"two vans\".",
+      "proposed_criterion": {
+        "id": "no-repeated-facts",
+        "text": "Each fact appears once on the page between the hero and its sections, unless the repeat adds new meaning for a different visitor."
+      }
+    },
+    {
+      "title": "\"You can check\" with nothing to check",
+      "block": false,
+      "evidence": "\"Real people you can check\" is followed only by \"Northpane Glass is licensed and insured.\" and \"so you know who looked at your window\"; no license number or name is given.",
+      "proposed_criterion": {
+        "id": "no-unbacked-verbs",
+        "text": "Copy never tells the visitor they can check, verify, see or compare something unless the page gives them the means to do it; otherwise state the fact plainly."
+      }
+    },
+    {
+      "title": "Hero speaks only to the broken-pane visitor",
+      "block": false,
+      "evidence": "Headline: \"Broken window? ...\"; the foggy and screen visitors appear only in the last section: \"Foggy double-pane glass or a torn screen? Same free photo quote.\"",
+      "proposed_criterion": {
+        "id": "hero-signals-every-mapped-visitor",
+        "text": "Every visitor type in the persona map finds a cue in the hero or first section that the page is for them; a secondary visitor can get a short clause but is not held back until the last section."
+      }
+    },
+    {
+      "title": "Copy never names text as the channel",
+      "block": false,
+      "evidence": "Offer is a texted photo and a free quote by text, yet the copy says \"send a photo\", \"Send a photo with the button\", \"send it with the button\" and never \"text\".",
+      "proposed_criterion": {
+        "id": "name-the-channel-the-offer-uses",
+        "text": "When the offer depends on a specific channel (a text, a call), the copy names that channel in plain words and does not describe what the button does beyond what the offer and the CTA brief establish."
+      }
+    }
+  ]
+}

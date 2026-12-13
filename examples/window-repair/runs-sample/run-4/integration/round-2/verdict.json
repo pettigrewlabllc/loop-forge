@@ -1,0 +1,77 @@
+{
+  "task": "window-repair-landing",
+  "node": "integration",
+  "type": "integration",
+  "rubric_version": 1,
+  "round": 2,
+  "output_name": "page.md",
+  "pass": false,
+  "results": [
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "asks-match-actions",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "persona fear 1: \"Answer: same-day pane replacement when the call comes in before noon.\" The page has no phone number and no call button, so a call is an ask the page gives no way to do. narrative beat 2 copied it: \"Same-day pane replacement when the call comes in before noon\". Earliest owner is persona.",
+      "owner": "persona"
+    },
+    {
+      "id": "conditions-travel-with-promises",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "The noon cutoff appears wherever same-day glass is promised: headline \"send a photo before noon and get new glass today\", supporting line \"Send it before noon, and we replace the pane the same day\", cta reassurance \"Send a photo before noon and the pane goes in the same day\", and \"Past noon? The same-day promise is for photos sent before noon.\" The hour promise keeps its condition: \"During business hours we usually answer within the hour.\" The cta 3 line makes no same-day promise, so it drops nothing."
+    },
+    {
+      "id": "unknowns-stay-unknown",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "cta/round-3 gaps.md: \"GAP: The number or address photos are sent to, and how a desktop visitor sends one.\" hero-copy asserts the button does it for every visitor: \"Tap below to send a photo before noon\", \"Send a photo with the button\", \"send it with the button\". cta also requires \"the number or address the photos goes to\" to be printed, which nobody has.",
+      "owner": "hero-copy"
+    },
+    {
+      "id": "facts-agree",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "The allowed fact is \"Two vans, owner does every quote\". hero-copy strengthens it: \"so you know who looked at your window. You deal with a real company, not a stranger at the door.\" The page never names the owner. cta repeats it: \"Your photo goes to the owner, not a call center.\"",
+      "owner": "hero-copy"
+    },
+    {
+      "id": "finding:action-works-on-every-device",
+      "kind": "adversary",
+      "pass": false,
+      "evidence": "hero-copy: \"Tap below to send a photo before noon and get new glass today.\" cta: \"This plan names the action, not the mechanism\"; cta gaps.md: \"how a desktop visitor sends one\". A desktop visitor is told to tap, with no number or address to use instead.",
+      "owner": "hero-copy"
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "The only action does not work on every device and no contact detail is shown",
+      "block": true,
+      "owner": "hero-copy",
+      "evidence": "hero-copy: \"Tap below to send a photo before noon and get new glass today.\" cta: \"This plan names the action, not the mechanism\"; cta gaps.md: \"how a desktop visitor sends one\". A desktop visitor is told to tap, with no number or address to use instead.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's only action must work for a visitor on a phone and on a desktop, and the page must show the contact detail (number or address) the action uses, so a visitor whose device can't follow the link can still act."
+      }
+    }
+  ],
+  "reopen": [
+    "persona",
+    "hero-copy"
+  ],
+  "rerun": [
+    "persona",
+    "narrative",
+    "hero-copy",
+    "cta"
+  ],
+  "unrouted": [],
+  "candidates_added": []
+}

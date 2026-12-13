@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "criterion": "placed-on-relief",
+      "severity": "block",
+      "issue": "The final, largest button sits directly after the line that tells an after-noon visitor they have missed the same-day promise, and its reassurance says nothing to that visitor.",
+      "evidence": "Instance 3 is placed 'After \"Asking costs nothing\"', and that hero-copy section ends: 'Past noon? The same-day promise is for photos sent before noon. Send yours anyway, and the owner can start on your quote.' The next thing that visitor sees is a button reading 'Get a same-day quote' beside 'The photo quote is free. During business hours we usually answer within the hour.' The persona map names 'A after noon' as a visitor who must believe 'a photo sent now gets the owner's answer... so the job gets moving', and narrative beat 4 carries 'after noon, that photo still gets the owner looking at the job'; the CTA dropped it. The broken-pane visitor arriving at 3pm meets the main tap at the moment of disappointment, under a label that now reads as a promise they were just told they can't have."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The plan requires printing the number the photo goes to beside the first button, which contradicts the task's decision that the page carries no phone number and adds a second, manual route next to the button.",
+      "evidence": "'the page must show the number or address the photo goes to beside the first button, so a visitor whose device can't follow the button can still send it by hand.' The task context records the owner's call: 'The page has no phone number.' A texting number printed beside the hero button is a phone number, and it invites a call or a hand-typed text as a parallel action. The desktop problem it tries to solve is real but belongs in gaps.md (where it already is), not as a build requirement that overrides the spec.",
+      "proposed_criterion": {
+        "id": "no-spec-override",
+        "text": "The CTA plan never requires a page element the task context rules out; when a missing fact blocks a device or visitor, it goes in gaps.md, not into the plan as a requirement."
+      }
+    },
+    {
+      "criterion": "reassurance-is-true",
+      "severity": "note",
+      "issue": "Instance 2's reassurance does not remove the fear it is mapped to: knowing the owner sees the photo says nothing about whether this is a storm-chaser scam.",
+      "evidence": "'Your photo goes to the owner, not a call center.' is mapped to fear 2, 'Is this a storm-chaser scam?'. The knowledge file's scam signals are no license or proof of insurance, pressure to sign now, and payment up front; a scam outfit also has an owner. The allowed fact that answers it, 'licensed and insured', is left in the section above and not used in the line beside the button. 'Not a call center' also answers a fear no upstream node named."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The hero reassurance repeats the hero supporting line almost word for word, so the line beside the button adds nothing the visitor has not just read.",
+      "evidence": "Hero supporting line: 'get a free quote from the owner. Send it before noon, and we replace the pane the same day.' Hero reassurance: 'Send a photo before noon and the pane goes in the same day. The quote is free.' Two sentences apart on the same screen, the visitor reads the same promise twice and no new fear is removed at the first tap.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button removes a fear the copy directly above it has not already answered in the same words; a restatement of the headline or supporting line does not count."
+      }
+    }
+  ]
+}
