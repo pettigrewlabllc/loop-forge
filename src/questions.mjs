@@ -80,7 +80,7 @@ export function coverFirst(qs) {
 export function questionsMarkdown(qs, { top = 5 } = {}) {
   const needed = qs.filter((q) => !q.rival_only);
   const rival = qs.filter((q) => q.rival_only);
-  const out = ['# Questions for the owner', '', `${qs.length} things only the business can answer, most-blocking first.`, ''];
+  const out = ['# Questions for the owner', '', `${qs.length} things only the owner of the facts can answer, most-blocking first.`, ''];
   let n = 0;
   for (const q of needed) {
     out.push(`${++n}. **${q.ask}** (blocks ${q.steps.join(', ')})`);
