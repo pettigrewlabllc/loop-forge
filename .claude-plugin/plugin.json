@@ -1,12 +1,11 @@
 {
   "name": "loop-forge",
   "version": "0.1.0",
-  "description": "Nested agent loops: each step is generated, attacked by an adversary and judged against written exit criteria that get stricter every run.",
+  "description": "Steps that stay true to the owner's facts: each one drafted, reviewed by a separate hostile agent and revised once, ending with questions only the owner can answer.",
   "license": "MIT",
   "keywords": [
     "agents",
-    "loops",
-    "evals",
+    "writing",
     "adversarial-review",
     "skills"
   ],

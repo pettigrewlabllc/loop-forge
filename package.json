@@ -1,7 +1,7 @@
 {
   "name": "loop-forge",
   "version": "0.1.0",
-  "description": "Nested agent loops for Claude Code: per-step adversarial loops with exit criteria that get stricter every run.",
+  "description": "Writing steps for Claude Code that stay true to the owner's facts: draft, one hostile review, revise, plus questions only the owner can answer.",
   "type": "module",
   "bin": {
     "loopforge": "bin/loopforge.mjs"
