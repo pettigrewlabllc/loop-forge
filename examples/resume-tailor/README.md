@@ -14,7 +14,44 @@ Steps (`task.yaml`):
 
 The reader's side comes from `knowledge/resume-reader.md`, a sourced note on how recruiters and screening software read a resume and the seven fears they bring (inflated, keyword-stuffed, can't do the job, job-hopper, written by AI, can't be checked, buzzwords).
 
+## Run 2, on the reshaped flow (`runs-sample/run-2`)
+
+After the [bake-off](bake-off/report.md), we cut Loop Forge down to draft, one hostile review, revise. This is the same task on that flow. Every step had one review and one revision, and the whole page had one review. That came to about 16 agent calls, against about 30 for run 1.
+
+| Step | What the review found | After the revision |
+|---|---|---|
+| fit-map | 2 must-fix: "four years" worked out from 2021 to 2025, and a grocery-to-dispatch move called a promotion | fixed. The first revision ran 532 words against a 450 cap, so it got one mechanical trim to 419 |
+| rival | 7 must-fix: lines with no question (including "four years" and "Skilled in SQL"), questions asking several things at once, one wrong tag | 40 questions, up from 18 |
+| summary | nothing invented; 2 should-fix | passed |
+| bullets | nothing invented; 1 should-fix | passed |
+| integration | 1 must-fix and 2 should-fix, all owned by the summary | the summary revised once, the bullets checked against it and kept as they were |
+
+The finished page:
+
+> Dispatch coordinator (Harbor Point Logistics, 2021 to 2025) who built the Google Sheet dispatch and both shift managers used daily to track late deliveries. Knows Excel, including VLOOKUP and pivot tables, and finished an intro SQL course in 2024 (SELECT, JOIN, GROUP BY).
+>
+> **Dispatch coordinator**, Harbor Point Logistics, 2021 to 2025
+> - Built a shared Google Sheet to track late deliveries and their causes, used daily by dispatch and the two shift managers.
+> - Scheduled drivers and routes for a 14-truck fleet.
+> - Trained 3 new dispatchers on the scheduling process.
+>
+> **Shift lead**, Corner Market Grocers, 2018 to 2021
+> - Ran opening and closing for a crew of 6.
+
+**What this run shows**
+
+- **"Four years" was caught at the first step this time.** In run 1 it reached the summary twice. Here the fit-map reviewer flagged it before any writer read the fit map, and the summary never wrote it.
+- **The whole-page review caught a step reviewer's mistake.** The summary's reviewer suggested "used its data daily", to get the posting's word "data" in. The integration reviewer saw that was stronger than the fact and the bullet, which both say "used daily", and sent it back. It also caught "Works in Excel", which read as Excel used at Harbor Point when the facts don't say that.
+- **The writers still couldn't count.** Two writers guessed their word counts and one was 82 words over. The script's count is what decides.
+- **It's short because the facts are thin.** One bullet for the shift-lead job, no results, no dashboards. That's the honest version. The way to a stronger resume is the questions file.
+
+**Questions for Dana** (`runs-sample/run-2/questions.md`): 9 from the page steps and 39 from the rival. The top ones are whether she presented what the sheet showed, whether she used pivot tables on the delivery data, and whether the sheet led to any change. A yes to any of them puts a line on the page that isn't there today.
+
+Two rough edges are left. The questions file merges only questions worded the same way, so a few near-duplicates show up twice (the start and end months, the charts on the sheet). And the summary's first sentence reads a little awkwardly ("the Google Sheet dispatch and both shift managers used"), because no second review comes after an integration fix, by design.
+
 ## Run 1 (`runs-sample/run-1`)
+
+From the original round-based flow, kept as the record.
 
 | Step | Rounds | Result |
 |---|---|---|

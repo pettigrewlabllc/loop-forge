@@ -1,0 +1,5 @@
+GAP: What came of the late-delivery sheet (fewer late deliveries, a cause found and fixed, a change dispatch made because of it). With it, the sheet bullet could end on a result and answer "improving a process with data".
+GAP: Whether Dana ever walked managers or drivers through what the sheet showed. With it, a bullet could show "explaining findings to managers and drivers"; today there is no proof, so the posting term stays out.
+GAP: Whether the sheet had charts, summaries or a view the managers checked. With it, a bullet could describe that reporting accurately (still not "dashboard" unless it was one).
+GAP: Whether Dana used Excel (VLOOKUP, pivot tables) at Harbor Point, and on what. With it, a dispatch bullet could tie Excel to logistics work; today Excel is only a listed skill.
+GAP: A second fact for the shift lead job (scheduling the crew, training, cash or inventory counts, ordering). The brief asks for two bullets there; only one fact exists, so the output has one rather than stretching it.
