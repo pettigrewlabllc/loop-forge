@@ -8,7 +8,7 @@ We built it for Claude Code. It installs as a plugin (one skill and three subage
 
 The first version had a lot more machinery. Every step ran in rounds: write, attack, judge against a written checklist, repeat until a script said pass. Every problem the attacker found became a candidate rule, so the checklist got stricter each run. I liked the idea a lot. Then we tested it.
 
-We wrote the same resume three ways and had a hiring manager, a recruiter and a fact checker judge them blind ([the write-up](examples/resume-tailor/bake-off/report.md)):
+We wrote the same resume three ways and judged them blind. All three judges were Claude: one played a hiring manager, one a recruiter, and one checked every line against the facts. It was one made-up candidate and two readers, so I'd read it as a strong signal, not a measurement ([the write-up](examples/resume-tailor/bake-off/report.md)):
 
 - **Plain Claude made things up, even when told not to.** Both plain versions said "four years" when the facts only said 2021 to 2025, and gave the candidate credit for work the facts gave to others. Both writers said every line came from the facts.
 - **One hostile review fixed that.** A separate reviewer caught it, and the revised resumes came first and second with both readers.
