@@ -1,0 +1,21 @@
+type: integration
+version: 1
+changelog:
+  - "v1 2026-12-13: first integration rules. Run 4 passed every step but shipped a headline that says call beside a button that sends a text; no single step could see it."
+criteria:
+  - id: asks-match-actions
+    kind: rubric
+    text: Every action the page asks the visitor to take (call, text, tap, visit) is one the page gives them a way to do, and every ask agrees with what the button does.
+  - id: conditions-travel-with-promises
+    kind: rubric
+    text: A promise with a condition (a time cutoff, business hours, a service area) carries that condition everywhere the promise appears, in every step's text.
+  - id: unknowns-stay-unknown
+    kind: rubric
+    text: No step's output asserts anything that any step's gaps.md lists as unknown.
+  - id: facts-agree
+    kind: rubric
+    text: Each fact is stated the same way wherever it appears; no step contradicts or quietly strengthens what another step says.
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

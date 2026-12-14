@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // loopforge CLI. Every command is deterministic: the model work happens in the
 // skill's subagents, and this tool only plans, checks, gates and keeps the ledger.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { loadSpec, loadCriteria, SpecError } from '../src/spec.mjs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { loadSpec, loadCriteria, SpecError, topoOrder, INTEGRATION } from '../src/spec.mjs';
 import { runChecks } from '../src/checks.mjs';
 import { gate, addCandidates, promote } from '../src/gate.mjs';
 import { record, readLedger, band, bandMarkdown } from '../src/ledger.mjs';
@@ -16,8 +16,15 @@ const USAGE = `loopforge <command> [args]
   new-run <task.yaml>                          create a run folder, print its path
   criteria <task.yaml> <node> [--json]         print the node's current criteria (for the judge)
   check <task.yaml> <node> <output-file>       run executable criteria only; exit 1 on any fail
+  assemble <task.yaml> <run-dir> [--out page.md]
+                                               join every node's final.md (in plan order) for the integration step
   gate <task.yaml> <node> <output-file> (--judge <judge.json> | --checks-only) [--round N] [--out verdict.json]
+       [--prev <last round's verdict.json>]
                                                merge checks + judge rulings into a verdict; exit 1 on fail.
+                                               <node> may be "integration" (output = the assembled page);
+                                               its verdict lists the nodes to reopen and rerun.
+                                               --prev: if the judge now fails a rule it passed last round on
+                                               text that hasn't changed, keep the pass and log a flip
                                                --checks-only: the round failed the script checks, so rubric
                                                rules are marked not-judged and the ledger skips them;
                                                add --carry <earlier verdict.json> to keep that round's rulings
@@ -47,6 +54,13 @@ function need(pos, n, what) {
   if (pos.length < n) { console.error(`missing argument: ${what}\n\n${USAGE}`); process.exit(64); }
 }
 
+// A node id, or "integration" for the step that judges every node's output together.
+function nodeOf(spec, id) {
+  const node = id === INTEGRATION ? spec.integration : spec.nodes[id];
+  if (!node) throw new SpecError(id === INTEGRATION ? 'this task has no integration block' : `unknown node ${id}`);
+  return node;
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const { pos, f } = flags(rest);
 
@@ -55,7 +69,7 @@ try {
     case 'validate': {
       need(pos, 1, 'task.yaml');
       const spec = loadSpec(pos[0]);
-      const types = [...new Set(Object.values(spec.nodes).map((n) => n.type))];
+      const types = [...new Set([...Object.values(spec.nodes).map((n) => n.type), ...(spec.integration ? [spec.integration.type] : [])])];
       const missing = [];
       for (const t of types) {
         try { loadCriteria(spec, t); } catch (e) {
@@ -92,8 +106,7 @@ try {
     case 'criteria': {
       need(pos, 2, 'task.yaml node');
       const spec = loadSpec(pos[0]);
-      const node = spec.nodes[pos[1]];
-      if (!node) throw new SpecError(`unknown node ${pos[1]}`);
+      const node = nodeOf(spec, pos[1]);
       const c = loadCriteria(spec, node.type);
       if (f.json) console.log(JSON.stringify(c, null, 2));
       else {
@@ -105,11 +118,26 @@ try {
     case 'check': {
       need(pos, 3, 'task.yaml node output-file');
       const spec = loadSpec(pos[0]);
-      const node = spec.nodes[pos[1]];
-      if (!node) throw new SpecError(`unknown node ${pos[1]}`);
+      const node = nodeOf(spec, pos[1]);
       const results = runChecks(loadCriteria(spec, node.type), readFileSync(pos[2], 'utf8'), { file: resolve(pos[2]) });
       console.log(JSON.stringify(results, null, 2));
       process.exit(results.every((r) => r.pass) ? 0 : 1);
+    }
+    case 'assemble': {
+      need(pos, 2, 'task.yaml run-dir');
+      const spec = loadSpec(pos[0]);
+      const parts = [];
+      const missing = [];
+      for (const id of topoOrder(spec)) {
+        const p = join(pos[1], id, 'final.md');
+        if (!existsSync(p)) { missing.push(id); continue; }
+        parts.push(`<!-- node: ${id} -->\n\n${readFileSync(p, 'utf8').trim()}\n`);
+      }
+      if (missing.length) throw new SpecError(`no final.md yet for: ${missing.join(', ')} (every node must pass before integration)`);
+      const page = parts.join('\n');
+      if (f.out) { mkdirSync(dirname(resolve(f.out)), { recursive: true }); writeFileSync(f.out, page); console.log(f.out); }
+      else process.stdout.write(page);
+      break;
     }
     case 'gate': {
       need(pos, 3, 'task.yaml node output-file');
@@ -117,7 +145,13 @@ try {
       const spec = loadSpec(pos[0]);
       const judge = f.judge ? JSON.parse(readFileSync(f.judge, 'utf8')) : null;
       const carry = f.carry ? JSON.parse(readFileSync(f.carry, 'utf8')) : null;
-      const v = gate(spec, pos[1], { outputFile: resolve(pos[2]), judge, round: Number(f.round ?? 1), carry });
+      let prev = null;
+      if (f.prev) {
+        const pv = JSON.parse(readFileSync(f.prev, 'utf8'));
+        const out = join(dirname(resolve(f.prev)), pv.output_name ?? 'output.md');
+        if (existsSync(out)) prev = { verdict: pv, text: readFileSync(out, 'utf8') };
+      }
+      const v = gate(spec, pos[1], { outputFile: resolve(pos[2]), judge, round: Number(f.round ?? 1), carry, prev });
       if (v.confirmed_findings.length) {
         v.candidates_added = addCandidates(spec, v.type, v.confirmed_findings, { source: `${spec.task}/${pos[1]}` });
       }

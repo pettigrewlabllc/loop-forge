@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "criterion": "asks-match-actions",
+      "owner": "hero-copy",
+      "severity": "block",
+      "issue": "The headline and the first section tell the visitor to call, but the page has no phone number or call button; the only action is a button that opens a text.",
+      "evidence": "Hero: \"Broken window? Call before noon and get new glass today.\" Section 'New glass today': \"Call before noon and we replace the broken pane the same day.\" The cta step says: \"One action everywhere: the button Get a same-day quote, which opens a text with the visitor's photo. No phone-number button...\". A broken-pane visitor who does what the headline says has nowhere to call, and the button beside it does something different."
+    },
+    {
+      "criterion": "unknowns-stay-unknown",
+      "owner": "cta",
+      "severity": "block",
+      "issue": "The hero button is placed as the way to claim the same-day promise, but the cta step's own gaps list says nobody knows whether a texted photo counts toward the noon cutoff.",
+      "evidence": "cta: \"Hero (after the promise of beat 2) ... Sits under the headline and supporting line, once the page has already said glass can go in today\", with reassurance \"Text a photo of the window. The quote is free.\" cta/round-2/gaps.md: \"Whether a photo texted before noon counts toward the same-day cutoff, or only a phone call does.\" Putting a text-only button directly under 'get new glass today', labelled 'same-day', tells the visitor that texting before noon gets glass today, which is the unknown. Fixing hero-copy's 'Call' by swapping in 'Text' would assert the same unknown, so the fix needs the cta step to either add a call path or stop pairing the text button with the same-day glass promise."
+    },
+    {
+      "criterion": "conditions-travel-with-promises",
+      "owner": "persona",
+      "severity": "note",
+      "issue": "The persona map turns the offer's cutoff from 'when the call comes in before noon' into 'before noon', dropping the channel condition, so no later step planned for a visitor who texts before noon.",
+      "evidence": "persona: \"A: 'They can have glass in today.' Proof: same-day before noon; two vans.\" and the 'Visitors outside the offer's limits' list only splits by time (\"A after noon\", \"Anyone after business hours\"), never by channel. The offer in the task is \"Same-day pane replacement when the call comes in before noon\". Hero-copy kept 'call', cta chose text, and the two collided because the persona never named the text-before-noon visitor."
+    },
+    {
+      "criterion": "facts-agree",
+      "owner": "hero-copy",
+      "severity": "note",
+      "issue": "The 'New glass today' section quietly strengthens a conditional offer into an unconditional identity claim.",
+      "evidence": "\"Northpane is a two-van crew, and same-day glass is what we do.\" The fact is same-day replacement only when the call comes in before noon; persona and narrative both keep that condition. A visitor who arrives at 2pm reads this line, taps, and learns same-day is off."
+    },
+    {
+      "criterion": "conditions-travel-with-promises",
+      "owner": "cta",
+      "severity": "note",
+      "issue": "The button label 'Get a same-day quote' appears three times with no hours condition, and two of its reassurance lines don't carry the business-hours limit either.",
+      "evidence": "Instance 1 reassurance: \"Text a photo of the window. The quote is free.\" Instance 2: \"Your photo goes to the owner, not a call center.\" Only instance 3 adds \"During business hours we usually answer within the hour.\" Persona says after hours \"the hour-long answer does not apply ... No time can be promised.\" A visitor tapping at 9pm is promised a same-day quote by the label and told nothing otherwise until the last instance."
+    },
+    {
+      "criterion": "asks-match-actions",
+      "owner": "hero-copy",
+      "severity": "note",
+      "issue": "The section titled 'Real people you can check' invites the visitor to check but gives them nothing to check with.",
+      "evidence": "\"Real people you can check\" / \"The owner does every quote, so you know who looked at your window.\" The page names no owner, license number, address or way to verify. The knowledge file says these visitors confirm the license with the state and search the company name with 'scam' (FTC). Promising checkability and withholding the means reads like the storm-chaser the section is trying to rule out."
+    },
+    {
+      "criterion": null,
+      "owner": "cta",
+      "severity": "note",
+      "issue": "The single action depends on the visitor's device: a button that 'opens a text with the visitor's photo' does nothing useful on a desktop, and no number is shown to text by hand.",
+      "evidence": "cta: \"the button Get a same-day quote, which opens a text with the visitor's photo. No phone-number button, form or second offer competes with it.\" A homeowner researching on a laptop (common for the foggy-seal visitor comparing repair vs replace) has no way to act, and a web link cannot attach a photo on its own.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's only action must work for a visitor on a phone and on a desktop, and the page must show the contact detail (number or address) the action uses, so a visitor whose device can't follow the link can still act."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "hero-copy",
+      "severity": "note",
+      "issue": "The headline promises same-day glass while the button promises a same-day quote; the page never says how one leads to the other, so the visitor can't tell which they are getting by tapping.",
+      "evidence": "Headline: \"get new glass today\"; button: \"Get a same-day quote\". Narrative beat 2 is 'Glass in today' and beat 5 is the quote tap, but no step's text bridges them (photo, then answer within the hour, then glass today if before the cutoff).",
+      "proposed_criterion": {
+        "id": "headline-and-button-connect",
+        "text": "When the headline promises an outcome and the button starts a different, earlier step, the page must say in one line how that step leads to the outcome and under what condition."
+      }
+    }
+  ]
+}
