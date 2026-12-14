@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, basename } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
-import { loadCriteria, candidatesPath, topoOrder, INTEGRATION } from './spec.mjs';
+import { loadCriteria, candidatesPath, topoOrder, INTEGRATION, contextHash } from './spec.mjs';
 import { runChecks } from './checks.mjs';
 
 // Quoted spans in a judge's evidence line: "..." or “...”, at least 8 characters.
@@ -81,6 +81,7 @@ export function gate(spec, nodeId, { outputFile, judge, round = 1, carry = null,
     rubric_version: criteria.version,
     round,
     output_name: basename(outputFile),
+    context_hash: contextHash(spec),
     pass: results.every((r) => r.pass),
     results,
     flips: [...(prev?.verdict?.flips ?? []), ...flips],
@@ -171,4 +172,11 @@ export function promote(spec, type, candidateIds, { today = new Date().toISOStri
   writeFileSync(`${spec.criteria_dir}/${type}.yaml`, YAML.stringify(crit));
   writeFileSync(cp, YAML.stringify(cdoc));
   return crit.version;
+}
+
+// Nodes whose latest verdict was made against different task facts than the spec has
+// now (or that predate the fingerprint). verdicts: { nodeId: latest verdict | null }.
+export function staleNodes(spec, verdicts) {
+  const now = contextHash(spec);
+  return topoOrder(spec).filter((id) => verdicts[id] && verdicts[id].context_hash !== now);
 }

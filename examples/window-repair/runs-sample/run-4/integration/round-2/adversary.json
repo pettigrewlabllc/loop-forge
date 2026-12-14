@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "criterion": "unknowns-stay-unknown",
+      "severity": "block",
+      "owner": "cta",
+      "issue": "The CTA plan requires the page to print the photo number or address beside the first button, but its own gaps.md says that number or address is unknown, so it promises an element no step can supply.",
+      "evidence": "cta: \"the page must show the number or address the photo goes to beside the first button, so a visitor whose device can't follow the button can still send it by hand.\" cta/round-3/gaps.md: \"GAP: The number or address photos are sent to, and how a desktop visitor sends one.\" The fallback the plan relies on for desktop visitors does not exist, so a desktop visitor with a broken pane has no working way to act."
+    },
+    {
+      "criterion": "unknowns-stay-unknown",
+      "severity": "block",
+      "owner": "hero-copy",
+      "issue": "Hero copy says the button sends a photo, four times, while the CTA step says the mechanism is unknown and untested on desktop.",
+      "evidence": "hero-copy: \"Tap below to send a photo before noon\", \"Send a photo with the button\", \"Use the button to send a photo\", \"send it with the button\". cta: \"This plan names the action, not the mechanism\", and cta gaps.md lists \"how a desktop visitor sends one\" as unknown. A desktop visitor told to \"tap below to send a photo\" clicks and probably gets nothing they can use (an sms: link usually does nothing there), right at the moment the page has said the clock runs out at noon."
+    },
+    {
+      "criterion": "asks-match-actions",
+      "severity": "note",
+      "owner": "persona",
+      "issue": "Persona still ties the same-day promise to a call, which the page gives no way to make, and disagrees with its own photo-based framing further down.",
+      "evidence": "persona fear 1: \"Answer: same-day pane replacement when the call comes in before noon.\" The page has no phone number, and the offer as decided counts a texted photo. Later in the same section: \"They must believe a photo sent now gets the owner's answer.\" A rerun of hero-copy or cta built from this line could bring back the call-vs-text mismatch that v1 of these criteria was written to catch."
+    },
+    {
+      "criterion": "asks-match-actions",
+      "severity": "note",
+      "owner": "narrative",
+      "issue": "Narrative beat 2 copies persona's 'call' wording, so the arc promises same-day glass for an action the page doesn't offer, while beat 4 switches to a photo.",
+      "evidence": "narrative beat 2: \"Same-day pane replacement when the call comes in before noon\"; beat 4: \"Text a photo for a free quote\". This is the earlier mistake carried down from persona, and hero-copy had to quietly fix it rather than follow its brief."
+    },
+    {
+      "criterion": "conditions-travel-with-promises",
+      "severity": "note",
+      "owner": "cta",
+      "issue": "The final and largest button says 'same-day' right after the copy tells late visitors that same-day is off, and its reassurance line drops the noon condition.",
+      "evidence": "hero-copy's last section ends with \"Past noon? The same-day promise is for photos sent before noon.\" The next thing on the page is cta instance 3: button \"Get a same-day quote\", reassurance \"The photo quote is free. During business hours we usually answer within the hour.\" The label comes from the task, but the reassurance beside it is the place the noon condition has to travel to, and it doesn't. An after-noon or after-hours visitor reads the button as a broken promise."
+    },
+    {
+      "criterion": "facts-agree",
+      "severity": "note",
+      "owner": "hero-copy",
+      "issue": "'The owner does every quote' gets stretched into 'you know who looked at your window', but the page never names the owner.",
+      "evidence": "hero-copy: \"The owner does every quote, so you know who looked at your window.\" cta instance 2 repeats it: \"the visitor knows who will look at their window\" and \"Your photo goes to the owner, not a call center.\" The fact supports 'the owner does the quote', not 'you know who it is' or 'the photo goes straight to the owner'. To someone afraid of a storm-chaser scam, an anonymous 'owner' is exactly the thing they can't check."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "owner": "cta",
+      "issue": "No criterion makes sure the page's only action works on every device a visitor might read it on. Run 4 passed every step with an action that only works on a phone.",
+      "evidence": "The whole page funnels into one button whose instruction is 'tap to send a photo', for a visitor who may be on a laptop next to a broken window. The cta step saw the problem and wrote it down as a gap, but no check stopped the hero from promising it anyway.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's primary action, and every instruction that describes it (tap, text, call, upload), works for a visitor on a phone and on a desktop. If the delivery mechanism or contact detail is unknown, no step describes the button as doing more than starting the request."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "owner": "hero-copy",
+      "issue": "The same-day promise names a cutoff but not whose clock or which days it runs on, while business hours are listed as unknown.",
+      "evidence": "hero-copy headline: \"send a photo before noon and get new glass today.\" Business hours are a gap in persona, hero-copy and cta. A visitor who sends a photo at 10am on a Sunday, or on a storm day with both vans booked, reads this as a guarantee. The knowledge file says storm work queues up, and that's the very fear (fear 1) this line is meant to answer.",
+      "proposed_criterion": {
+        "id": "deadline-promises-name-their-limits",
+        "text": "A promise built on a deadline (before noon, within the hour) is stated only as broadly as the known facts allow. If the days, hours or capacity it depends on are listed as unknown, the copy doesn't turn the promise into an unconditional guarantee."
+      }
+    }
+  ]
+}

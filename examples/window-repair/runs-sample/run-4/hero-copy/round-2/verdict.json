@@ -1,0 +1,103 @@
+{
+  "task": "window-repair-landing",
+  "node": "hero-copy",
+  "type": "copy",
+  "rubric_version": 2,
+  "round": 2,
+  "output_name": "output.md",
+  "pass": false,
+  "results": [
+    {
+      "id": "no-filler-claims",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "plain-reading",
+      "kind": "check",
+      "pass": true,
+      "evidence": "grade 3.2 (max 8)"
+    },
+    {
+      "id": "short-sentences",
+      "kind": "check",
+      "pass": true,
+      "evidence": "longest sentence 17 words (max 22)"
+    },
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "174 words (max 260)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "answers-top-fear",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Headline \"Broken window? Text us a photo before noon and get new glass today.\" answers the top fear (stuck behind everyone's storm work) directly; the supporting line repeats \"we replace the pane the same day\"."
+    },
+    {
+      "id": "no-invented-facts",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"The button texts your photo to the owner for a free quote.\" The task context says only \"free photo quote by text\" and nothing about what the button does. This is a site-behaviour claim nobody gave. Other claims (\"licensed and insured\", \"two vans\", \"usually answer within the hour\", \"The owner does every quote\") are in the allowed facts."
+    },
+    {
+      "id": "follows-narrative",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Sections run \"New glass today\" (beat 2), \"Real people you can check\" (beat 3: \"licensed and insured. The owner does every quote\"), \"Asking costs nothing\" (beat 4: \"The quote is free.\"), with the button as beat 5, in narrative order. Beat 1 is the hero; the criterion covers the sections below it."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Instructions say \"text us\" but the page shows no number",
+      "block": false,
+      "evidence": "\"Text us a photo of the broken pane before noon\" and \"Snap a photo of the window and text it to us.\" The context says the page has no phone number, so the button is the only way to act and the copy never points at it.",
+      "proposed_criterion": {
+        "id": "action-is-doable-on-page",
+        "text": "Every instruction to act (text, call, send, book) names a way to do it that is actually on the page, normally the button; never tell the visitor to use a channel whose number or address the page does not show."
+      }
+    },
+    {
+      "title": "\"Real people you can check\" invites a check the page cannot support",
+      "block": false,
+      "evidence": "\"Real people you can check\" followed by \"The owner does every quote, so you know who looked at your window.\" No name or license number is given. Same issue as the existing candidate no-unbacked-verbs.",
+      "proposed_criterion": {
+        "id": "no-unbacked-verbs",
+        "text": "Copy never tells the visitor they can check, verify, see or compare something unless the page gives them the means to do it; otherwise state the fact plainly."
+      }
+    },
+    {
+      "title": "First section repeats the hero's promise in near-identical words",
+      "block": false,
+      "evidence": "Supporting line \"Send it before noon, and we replace the pane the same day.\" and section \"Text us a photo of the broken pane before noon, and we replace it the same day.\" Only \"two vans\" is new. Same rule as the existing candidate no-repeated-facts.",
+      "proposed_criterion": {
+        "id": "no-repeated-facts",
+        "text": "Each fact appears once on the page between the hero and its sections, unless the repeat adds new meaning for a different visitor."
+      }
+    },
+    {
+      "title": "Button promises a same-day quote but after-hours visitors are not covered",
+      "block": false,
+      "evidence": "Button \"Get a same-day quote\" against \"During business hours, we usually answer within the hour.\" Nothing tells an evening visitor what to expect. Business hours are an open gap, so the fix is a line on conditions, not an invented time.",
+      "proposed_criterion": {
+        "id": "fixed-label-conditions-covered",
+        "text": "When a button label carries a time promise the offer only meets under conditions, the copy next to the button states those conditions for the visitors who fall outside them."
+      }
+    }
+  ],
+  "candidates_added": [
+    "action-is-doable-on-page",
+    "fixed-label-conditions-covered"
+  ]
+}

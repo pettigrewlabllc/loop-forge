@@ -8,7 +8,9 @@ goal: >
   a broken or foggy window to tap "Get a same-day quote".
 context:
   company: Northpane Glass (fictional)
-  offer: Same-day pane replacement when the call comes in before noon; free photo quote by text.
+  # The owner's call, 2026-12-13, after the integration check flagged it: a texted photo
+  # counts toward the noon cutoff, same as a call. The page has no phone number.
+  offer: Same-day pane replacement when a texted photo or a call comes in before noon; free photo quote by text.
   facts_you_may_use:
     - Licensed and insured
     - Two vans, owner does every quote

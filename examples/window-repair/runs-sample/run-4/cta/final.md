@@ -1,14 +1,16 @@
 # Call to action: Northpane Glass
 
-One action everywhere: the button **Get a same-day quote**, which opens a text with the visitor's photo. No phone-number button, form or second offer competes with it.
+One action everywhere: the button **Get a same-day quote**, which starts the free photo quote. No form, phone-number button or second offer competes with it.
+
+This plan names the action, not the mechanism. Whatever the button opens must let a visitor on a phone or on a desktop send a photo, and the page must show the number or address the photo goes to beside the first button, so a visitor whose device can't follow the button can still send it by hand.
 
 ## 1. Hero (after the promise of beat 2)
 
-Sits under the headline and supporting line, once the page has already said glass can go in today.
+Sits under the headline and supporting line, once the page has said a photo sent before noon means new glass today.
 
 - **Button:** Get a same-day quote
-- **Reassurance:** Text a photo of the window. The quote is free.
-- **Fear it removes:** "What will this cost?" (fear 4, all visitors), as far as current facts allow: asking is free.
+- **Reassurance:** Send a photo before noon and the pane goes in the same day. The quote is free.
+- **Fear it removes:** "Will I get stuck behind everyone's storm work?" (fear 1, visitor A): a photo before noon puts the glass in today.
 
 ## 2. After "Real people you can check" (beat 3)
 

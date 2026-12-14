@@ -1,0 +1,53 @@
+{
+  "criteria": [
+    {
+      "id": "asks-match-actions",
+      "pass": false,
+      "owner": "persona",
+      "evidence": "persona fear 1: \"Answer: same-day pane replacement when the call comes in before noon.\" The page has no phone number and no call button, so a call is an ask the page gives no way to do. narrative beat 2 copied it: \"Same-day pane replacement when the call comes in before noon\". Earliest owner is persona."
+    },
+    {
+      "id": "conditions-travel-with-promises",
+      "pass": true,
+      "evidence": "The noon cutoff appears wherever same-day glass is promised: headline \"send a photo before noon and get new glass today\", supporting line \"Send it before noon, and we replace the pane the same day\", cta reassurance \"Send a photo before noon and the pane goes in the same day\", and \"Past noon? The same-day promise is for photos sent before noon.\" The hour promise keeps its condition: \"During business hours we usually answer within the hour.\" The cta 3 line makes no same-day promise, so it drops nothing."
+    },
+    {
+      "id": "unknowns-stay-unknown",
+      "pass": false,
+      "owner": "hero-copy",
+      "evidence": "cta/round-3 gaps.md: \"GAP: The number or address photos are sent to, and how a desktop visitor sends one.\" hero-copy asserts the button does it for every visitor: \"Tap below to send a photo before noon\", \"Send a photo with the button\", \"send it with the button\". cta also requires \"the number or address the photos goes to\" to be printed, which nobody has."
+    },
+    {
+      "id": "facts-agree",
+      "pass": false,
+      "owner": "hero-copy",
+      "evidence": "The allowed fact is \"Two vans, owner does every quote\". hero-copy strengthens it: \"so you know who looked at your window. You deal with a real company, not a stranger at the door.\" The page never names the owner. cta repeats it: \"Your photo goes to the owner, not a call center.\""
+    }
+  ],
+  "rejected_findings": [
+    {
+      "issue": "cta instance 3 says same-day after the page said late visitors don't get same-day, and drops the noon condition from its reassurance.",
+      "why": "The reassurance line \"The photo quote is free. During business hours we usually answer within the hour.\" makes no same-day promise. The button label is the brief's own. The \"Past noon?\" line sits in the section directly above. Would not affect the reader."
+    },
+    {
+      "issue": "Narrative beat 2 copies persona's 'call' wording (separate note).",
+      "why": "Duplicate of the persona finding, which is already the owner under asks-match-actions."
+    },
+    {
+      "issue": "Same-day promise doesn't name days, hours or capacity while business hours are unknown (proposed deadline-promises-name-their-limits).",
+      "why": "The noon cutoff and same-day replacement are the task's stated offer, so they are allowed facts. The answer-within-the-hour promise already carries \"during business hours\". Not a defect in the text."
+    }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "The only action does not work on every device and no contact detail is shown",
+      "block": true,
+      "owner": "hero-copy",
+      "evidence": "hero-copy: \"Tap below to send a photo before noon and get new glass today.\" cta: \"This plan names the action, not the mechanism\"; cta gaps.md: \"how a desktop visitor sends one\". A desktop visitor is told to tap, with no number or address to use instead.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's only action must work for a visitor on a phone and on a desktop, and the page must show the contact detail (number or address) the action uses, so a visitor whose device can't follow the link can still act."
+      }
+    }
+  ]
+}

@@ -6,3 +6,11 @@
 {"ts":"2026-12-13T21:50:17.020Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":1,"criterion":"answers-top-fear","pass":true}
 {"ts":"2026-12-13T21:50:17.020Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":1,"criterion":"no-invented-facts","pass":true}
 {"ts":"2026-12-13T21:50:17.020Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":1,"criterion":"follows-narrative","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"no-filler-claims","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"plain-reading","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"short-sentences","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"length","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"answers-top-fear","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"no-invented-facts","pass":true}
+{"ts":"2026-12-13T22:27:00.883Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"hero-copy","version":2,"rounds":3,"criterion":"follows-narrative","pass":true}

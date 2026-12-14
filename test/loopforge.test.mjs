@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import * as YAML from '../vendor/yaml.mjs';
 import { loadSpec, validateSpec, topoOrder, loadCriteria, SpecError } from '../src/spec.mjs';
 import { runCheck, readingGrade } from '../src/checks.mjs';
-import { gate, addCandidates, promote, quotes, routeIntegration, descendants } from '../src/gate.mjs';
+import { gate, addCandidates, promote, quotes, routeIntegration, descendants, staleNodes } from '../src/gate.mjs';
 import { record, readLedger, band } from '../src/ledger.mjs';
 import { plan } from '../src/readiness.mjs';
 
@@ -378,4 +378,16 @@ test('assemble refuses until every node has a final', () => {
   const r = spawnSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), join(dir, 'nowhere')], { encoding: 'utf8' });
   assert.equal(r.status, 65);
   assert.match(r.stderr, /no final\.md yet for: persona, narrative, hero-copy, cta/);
+});
+
+test('a node that passed against older task facts is reported stale', () => {
+  const { dir, spec } = exampleCopy();
+  const out = join(dir, 'o.md');
+  writeFileSync(out, 'x');
+  const v = gate(spec, 'cta', { outputFile: out, judge: { criteria: [] }, round: 1 });
+  assert.match(v.context_hash, /^[0-9a-f]{12}$/);
+  assert.deepEqual(staleNodes(spec, { persona: v, cta: v }), []);
+  const changed = { ...spec, context: { ...spec.context, offer: 'something else' } };
+  assert.deepEqual(staleNodes(changed, { persona: v, narrative: null, cta: v }), ['persona', 'cta']);
+  assert.deepEqual(staleNodes(spec, { persona: { round: 1 } }), ['persona'], 'a verdict with no fingerprint counts as stale');
 });

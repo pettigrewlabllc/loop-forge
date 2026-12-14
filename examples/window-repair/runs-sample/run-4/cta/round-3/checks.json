@@ -1,0 +1,14 @@
+[
+  {
+    "id": "label",
+    "kind": "check",
+    "pass": true,
+    "evidence": "all present"
+  },
+  {
+    "id": "no-gap-notes",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  }
+]

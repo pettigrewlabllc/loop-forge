@@ -1,0 +1,54 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The first section under the hero repeats the supporting line almost word for word, so one of only three sections adds nothing new.",
+      "evidence": "Supporting line: \"Send it before noon, and we replace the pane the same day.\" Section 'New glass today': \"Use the button to send a photo of the broken pane before noon, and we replace it the same day.\" The noon/same-day promise appears four times (headline, supporting line, section 1, section 3) and \"send a photo with the button\" four times, in under 200 words. The only new fact in section 1 is \"two vans\". A visitor skimming on a phone reads the same sentence twice and learns nothing that would push them toward the tap.",
+      "proposed_criterion": {
+        "id": "each-section-earns-its-place",
+        "text": "Each section under the hero adds at least one fact or reassurance the hero has not already given. The hero's main promise may be repeated once as a lead-in, not restated as the whole section."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The heading says the visitor can check, but the page gives them nothing to check with.",
+      "evidence": "\"Real people you can check\" and \"The owner does every quote, so you know who looked at your window.\" The page gives no license number, no owner name and no address. According to the knowledge file, careful homeowners confirm the license with the state and search the company name with 'scam'. A cautious storm-damage visitor (persona fear #2) who goes looking finds that 'you can check' and 'you know who' lead nowhere. That is the same hollow move the FTC red-flag list warns them about. 'Licensed and insured' alone answers the fear. The extra claims make a promise the page can't keep.",
+      "proposed_criterion": {
+        "id": "no-unbacked-verifiability",
+        "text": "Don't tell the visitor they can verify something ('you can check', 'you know who') unless the page gives them what they need to do it (a license number, a name). Otherwise state the fact plainly and stop."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The hero speaks only to the broken-pane visitor. The foggy-seal and torn-screen visitors aren't met until the last paragraph.",
+      "evidence": "Headline: \"Broken window? ... get new glass today.\" Narrative beat 1 says to \"meet them at the broken pane (or the fogged one, or the torn screen)\". Persona B, the secondary audience, has a 'fix soon' problem. On the first screen B sees an emergency pitch that isn't about them, and the only line for them (\"Foggy double-pane glass or a torn screen? Same free photo quote.\") is the second-to-last thing on the page. A B visitor who reads only the hero may leave thinking this is an emergency-only service.",
+      "proposed_criterion": {
+        "id": "hero-signals-every-mapped-visitor",
+        "text": "Every visitor type in the persona map must find a cue in the hero or the first section that the page is for them. A secondary visitor can get a short clause, but can't be held back until the last section."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The same-day promise has no hours or days on it, while the quote promise is limited to business hours, so the copy can promise glass on a day nobody is answering.",
+      "evidence": "\"Send it before noon, and we replace the pane the same day\" applies to any day, but \"During business hours, we usually answer within the hour\" admits there are hours. Take a visitor who sends a photo at 10 a.m. on a Sunday. If Sunday is outside business hours, the page promises them glass today but nobody will answer the photo. The writer lists business hours as a gap, so the fix isn't to invent hours. It's to stop the same-day line from claiming more than the hours allow, for example by tying it to the same 'during business hours' condition or leaving the day unstated. The broken-pane visitor who counts on 'today' and gets silence is exactly the person persona fear #1 describes.",
+      "proposed_criterion": {
+        "id": "cutoff-promises-respect-hours",
+        "text": "When an offer has a time cutoff and the business has limited hours, the copy must not state the cutoff promise more broadly than the hours allow. If the hours are unknown, put the same condition on both promises or keep the cutoff promise to wording the offer actually supports."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The copy says the button 'sends a photo' but never says it's a text, even though the offer and the free quote are both specifically by text.",
+      "evidence": "The offer reads \"a texted photo ... before noon; free photo quote by text.\" The copy says \"Tap below to send a photo\", \"Send a photo with the button\", \"Use the button to send a photo\" and \"send it with the button\", but never 'text'. A visitor on a desktop, or one expecting an upload form, can't tell what tapping does or whether a reply will come to their phone. The copy also describes how the button works ('send a photo with the button'), which only the CTA node can guarantee. If the button opens a form, every one of these lines is wrong.",
+      "proposed_criterion": {
+        "id": "name-the-channel-the-offer-uses",
+        "text": "When the offer depends on a specific channel (a text, a call), the copy names that channel in plain words. It doesn't describe what the button does beyond what the offer and the CTA brief establish."
+      }
+    }
+  ]
+}

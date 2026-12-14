@@ -19,7 +19,7 @@ candidates:
       day" restates the headline "Call before noon and get new glass today";
       instance 2 "Licensed and insured. The owner does every quote." restates
       the section it closes.
-    seen: 2
+    seen: 3
     sources:
       - window-repair-landing/cta
   - id: cta-spacing-consistent
@@ -42,6 +42,19 @@ candidates:
       phone-number button ... opens a text"; writer's own gaps.md admits it is
       unknown whether a texted photo counts toward the noon cutoff. The wording
       is upstream (hero-copy), so this node does not fail one-action for it.
+    seen: 1
+    sources:
+      - window-repair-landing/cta
+  - id: no-spec-override
+    kind: rubric
+    text: The CTA plan never requires a page element the task context rules out;
+      when a missing fact blocks a device or visitor, it goes in gaps.md, not
+      into the plan as a requirement.
+    why: "\"the page must show the number or address the photo goes to beside the
+      first button, so a visitor whose device can't follow the button can still
+      send it by hand.\" The task context says \"The page has no phone number.\"
+      The plan turns a missing fact (also in its own gaps.md) into a build
+      requirement that overrides the spec."
     seen: 1
     sources:
       - window-repair-landing/cta
