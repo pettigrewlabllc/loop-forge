@@ -55,3 +55,7 @@ The rival's top line is the analyst title, asked the way a reference check would
 ## Candidates waiting
 
 `runs-sample/after-run-1/` has 16 proposed criteria. Three have been seen twice: `no-derived-durations` and `states-offer-not-wish` (summary), and `one-gap-per-invented-fact` (rival). Promoting any of them is the owner's call.
+
+## Bake-off
+
+Plain Claude, a draft with one hostile review, and this loop, judged blind: [bake-off/report.md](bake-off/report.md). The one-review draft won with both readers and passed the fact audit. The loop came last.
