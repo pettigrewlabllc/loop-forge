@@ -163,6 +163,17 @@ test('candidates dedupe, and promote bumps the version and logs why', () => {
   assert.throws(() => promote(spec, 'copy', 'claims-have-proof'), /no candidate/);
 });
 
+test('promoting several candidates at once is one version bump', () => {
+  const { spec } = exampleCopy();
+  const mk = (id) => ({ title: id, evidence: 'e', proposed_criterion: { id, text: `rule ${id}` } });
+  addCandidates(spec, 'cta', [mk('a-rule'), mk('b-rule'), mk('c-rule')], { source: 'r' });
+  const before = loadCriteria(spec, 'cta').version;
+  assert.equal(promote(spec, 'cta', ['a-rule', 'b-rule']), before + 1);
+  const c = loadCriteria(spec, 'cta');
+  assert.match(c.changelog.at(-1), /a-rule \(seen 1x\), b-rule/);
+  assert.throws(() => promote(spec, 'cta', ['c-rule', 'nope']), /no candidate nope/);
+});
+
 test('ledger + band: tighten what always passes, loosen what never does, wait on thin data', () => {
   const { spec } = exampleCopy();
   for (let i = 0; i < 10; i++) {

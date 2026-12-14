@@ -74,20 +74,24 @@ export function addCandidates(spec, type, findings, { source }) {
   return added;
 }
 
-export function promote(spec, type, candidateId, { today = new Date().toISOString().slice(0, 10) } = {}) {
+// Promote one or more candidates in a single decision: one version bump, one changelog line.
+export function promote(spec, type, candidateIds, { today = new Date().toISOString().slice(0, 10) } = {}) {
+  const ids = Array.isArray(candidateIds) ? candidateIds : [candidateIds];
   const cp = candidatesPath(spec, type);
   if (!existsSync(cp)) throw new Error(`no candidates for ${type}`);
   const cdoc = YAML.parse(readFileSync(cp, 'utf8'));
-  const idx = (cdoc.candidates ?? []).findIndex((c) => c.id === candidateId);
-  if (idx < 0) throw new Error(`no candidate ${candidateId} for ${type}`);
-  const [cand] = cdoc.candidates.splice(idx, 1);
-
   const crit = loadCriteria(spec, type);
-  if (crit.criteria.some((c) => c.id === cand.id)) throw new Error(`criterion ${cand.id} already exists`);
+  const moved = [];
+  for (const id of ids) {
+    const idx = (cdoc.candidates ?? []).findIndex((c) => c.id === id);
+    if (idx < 0) throw new Error(`no candidate ${id} for ${type}`);
+    if (crit.criteria.some((c) => c.id === id)) throw new Error(`criterion ${id} already exists`);
+    const [cand] = cdoc.candidates.splice(idx, 1);
+    crit.criteria.push({ id: cand.id, kind: 'rubric', text: cand.text, added: today, origin: 'adversary', why: cand.why });
+    moved.push(`${cand.id} (seen ${cand.seen ?? 1}x)`);
+  }
   crit.version += 1;
-  crit.criteria.push({ id: cand.id, kind: 'rubric', text: cand.text, added: today, origin: 'adversary', why: cand.why });
-  crit.changelog = [...(crit.changelog ?? []), `v${crit.version} ${today}: added ${cand.id} (adversary, seen ${cand.seen ?? 1}x)`];
-
+  crit.changelog = [...(crit.changelog ?? []), `v${crit.version} ${today}: added ${moved.join(', ')} from adversary findings`];
   writeFileSync(`${spec.criteria_dir}/${type}.yaml`, YAML.stringify(crit));
   writeFileSync(cp, YAML.stringify(cdoc));
   return crit.version;

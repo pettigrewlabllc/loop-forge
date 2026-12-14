@@ -1,0 +1,92 @@
+type: persona-map
+candidates:
+  - id: proof-matches-how-they-verify
+    kind: rubric
+    text: Each proof point is stated in the form the customer uses to verify it (per
+      the knowledge file), or the map flags as a GAP that the page can only
+      assert it.
+    why: Belief 2 proof is a bare "licensed and insured"; knowledge says customers
+      confirm license with state or county and ask for proof of insurance. Map
+      does not flag this as a GAP.
+    seen: 3
+    sources:
+      - window-repair-landing/persona
+  - id: first-fear-matches-trigger
+    kind: rubric
+    text: The first fear listed for each visitor type is the one their trigger
+      moment creates right now, before later-stage worries like queues, price or
+      upsell.
+    why: Fear 1 is "How long am I stuck with plywood over this?", but the map's own
+      primary visitor has "a hole or plywood" and the knowledge file says "The
+      immediate need is to secure the opening"; weather and security tonight are
+      not listed as a fear.
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: immediate-need-covered-or-flagged
+    kind: rubric
+    text: For an urgent visitor, the map names what they need right now, before the
+      main service can happen, and says whether the offer covers it or records
+      it as a gap.
+    why: Trigger says "The opening is exposed" and the knowledge file says the
+      immediate need is to secure the opening, but the map never says what an
+      after-noon caller gets tonight or records it in gaps.md.
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: durable-vs-temporary-fix-stated
+    kind: rubric
+    text: When the knowledge file shows a service comes in a temporary and a durable
+      version, the map says which one the offer is or marks it unknown, and
+      lists 'will it last' as a fear for that visitor.
+    why: 'Knowledge file: "Defogging is cosmetic and may return"; the map offers
+      "foggy double-pane fixes" without saying which kind and lists no fear
+      about it returning.'
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: queries-matched-to-offer
+    kind: rubric
+    text: Each search query is tagged to a visitor and flagged wherever the
+      expectation it implies (emergency, 24/7, near me) goes beyond what the
+      offer and its limits deliver.
+    why: '"emergency window repair" is listed with no caveat while the offer is
+      same-day only before noon and answers only during business hours.'
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: belief-meets-top-fear
+    kind: rubric
+    text: Each visitor's belief-to-tap addresses that visitor's highest-stakes fear,
+      or the map states plainly that the allowed facts cannot move that visitor
+      past it, so later nodes know the visitor is converting on a weaker reason.
+    why: B's trigger includes a salesperson pushing replacement and fear 3 is "Will
+      they say I need all new windows?" (unanswerable), yet B's belief is "They
+      fix foggy double-pane windows, and a photo gets me a free quote" with no
+      note that B converts on a weaker reason.
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: cta-label-checked-per-visitor
+    kind: rubric
+    text: The map reads the page's fixed CTA label as each named visitor would and
+      flags any visitor for whom the label's wording promises something the
+      offer makes conditional.
+    why: "Task fixes the button as \"Get a same-day quote\"; the map says \"A, after
+      noon: Same-day isn't promised\" and flags the \"emergency\" query, but
+      never flags the button's own \"same-day\" wording for that visitor."
+    seen: 1
+    sources:
+      - window-repair-landing/persona
+  - id: every-offered-service-accounted
+    kind: rubric
+    text: Every service named in the task's offer is either mapped to a visitor
+      (with thin evidence labelled) or handed downstream with an explicit
+      instruction on how the page should treat it; 'out of scope' alone is not
+      enough.
+    why: 'Task offers "screen repair"; output only says "Torn-screen visitors are
+      out of scope: thin evidence, unknown terms." Hero-copy and narrative get
+      no guidance on whether the page mentions it.'
+    seen: 1
+    sources:
+      - window-repair-landing/persona

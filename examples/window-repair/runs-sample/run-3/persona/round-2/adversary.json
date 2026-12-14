@@ -1,0 +1,62 @@
+{
+  "findings": [
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Two separate knowledge-file facts are merged into a stronger claim than either source makes.",
+      "evidence": "Output: \"repairs often queue behind storm work for months.\" Knowledge file: \"Repairs often get queued behind other storm work, and some people live with boarded windows for months.\" 'Often' and 'for months' belong to different subjects; the merge turns 'some people' into the typical case, and a narrative beat built on it would overstate the wait the visitor fears.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "thin-evidence-stays-labelled",
+      "severity": "note",
+      "issue": "An inference the knowledge file hedges as 'implied' is stated as fact.",
+      "evidence": "Output: \"The opening is exposed, so weather and security are now the problem.\" Knowledge file: \"Weather and security are implied by the board-up context.\" The map labels other inferences ('Low, fix soon (inferred)') but drops the hedge here, on the claim that sets Visitor A's urgency.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Visitor A's belief counts a bare assertion as proof for the one visitor whose fear is that assertions are what scammers make.",
+      "evidence": "\"A: 'They can replace the glass today, and they're licensed and insured.' Proven by ... licensed and insured.\" The knowledge file (FTC) says this visitor confirms license 'with state or county' and searches the name with 'scam'; fear 1 is 'Is this a storm-chaser scam?'. Printing 'licensed and insured' without a verifiable number is a claim, not proof, and the map itself lists the license number as unanswerable without connecting that to the belief.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Visitor B's belief to tap is provable but ignores the fear that brought B here, so the map never says whether the page can move B at all.",
+      "evidence": "B's trigger includes 'a salesperson saying every window has to go' and fear 3 is 'Will they say I need all new windows?' (unanswerable). B's belief is 'They fix foggy double-pane windows, and a photo gets me a free quote from the owner', which says nothing about glass-only vs replacement. A B visitor shopping for a second opinion gets no reason to think this quote will differ from the salesperson's, and the map does not flag that the core B motive is unserved.",
+      "proposed_criterion": {
+        "id": "belief-meets-top-fear",
+        "text": "Each visitor's belief-to-tap addresses that visitor's highest-stakes fear, or the map states plainly that the allowed facts cannot move that visitor past it, so later nodes know the visitor is converting on a weaker reason."
+      }
+    },
+    {
+      "criterion": "offer-limits-mapped-to-visitor",
+      "severity": "note",
+      "issue": "For the after-hours broken-pane visitor the map lists a provable fact but no belief that would make them tap anyway, and that visitor's actual need (secure the opening tonight) is left unaddressed.",
+      "evidence": "\"A or B, after hours: The hour-long answer covers business hours only. Provable: the photo quote is free.\" A visitor with an open window at 9 pm is not deciding on price; the criterion asks 'what those visitors need to believe to act anyway', and 'the quote is free' is not that. The map should either name a belief (e.g. sending a photo now is how you get the earliest slot, if provable) or say this visitor is not served and the page should not imply it.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The fixed CTA label 'Get a same-day quote' is never checked against the visitors, though Visitor A after noon will read 'same-day' as same-day replacement.",
+      "evidence": "Task goal fixes the button as 'Get a same-day quote'. The map's own limits section says for 'A, after noon: Same-day isn't promised.' The map flags the 'emergency window repair' query as implying something the offer doesn't promise, but not the button, which every visitor sees and which reuses the exact word ('same-day') that is conditional for A.",
+      "proposed_criterion": {
+        "id": "cta-label-checked-per-visitor",
+        "text": "The map reads the page's fixed CTA label as each named visitor would and flags any visitor for whom the label's wording promises something the offer makes conditional."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A service the task explicitly offers (screen repair) is dropped from the map, so later nodes get no guidance on whether or how the page mentions it.",
+      "evidence": "Task goal: 'Same-day pane replacement, foggy double-pane fixes, screen repair.' Output: 'Torn-screen visitors are out of scope: thin evidence, unknown terms.' The knowledge file does have thin screen evidence (pets, kids, weather), which could be carried with its label. 'Out of scope' leaves narrative and hero-copy to either omit a listed service or write for a visitor the map never described.",
+      "proposed_criterion": {
+        "id": "every-offered-service-accounted",
+        "text": "Every service named in the task's offer is either mapped to a visitor (with thin evidence labelled) or handed downstream with an explicit instruction on how the page should treat it; 'out of scope' alone is not enough."
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "criteria": [
+    {"id": "trigger-moment", "pass": true, "evidence": "\"A storm, break-in or impact just broke a pane. The opening is exposed...\" and B: \"Fog between the panes, a room that stays cold, sometimes a salesperson saying every window has to go.\" Specific events, not demographics."},
+    {"id": "fears-are-specific", "pass": true, "evidence": "Six fears, e.g. \"Is this a storm-chaser scam?\", \"Will it just fog up again?\", \"Will the frame get wrecked or my insurance claim get messy?\"; header labels them paraphrased. Each is answerable on a page."},
+    {"id": "belief-to-act", "pass": true, "evidence": "A: \"They can replace the glass today, and they're licensed and insured.\" B: \"They fix foggy double-pane windows, and a photo gets me a free quote from the owner.\" Each is proven by allowed facts (before-noon same-day, licensed and insured, free photo quote). The verifiability weakness is a different rule (see confirmed finding)."},
+    {"id": "grounded", "pass": false, "evidence": "\"repairs often queue behind storm work for months.\" Knowledge file keeps these apart: \"Repairs often get queued behind other storm work, and some people live with boarded windows for months.\" The merge makes a minority outcome the typical wait, in the urgency line that later nodes will build on."},
+    {"id": "offer-limits-mapped-to-visitor", "pass": false, "evidence": "\"A or B, after hours: The hour-long answer covers business hours only. Provable: the photo quote is free.\" It lists a provable fact but never says what that visitor must believe to tap anyway; the after-noon line likewise gives a fact, not a belief. Service area is not mapped (only in gaps.md)."},
+    {"id": "beliefs-per-visitor", "pass": true, "evidence": "\"- **A:** ...\" and \"- **B:** ...\" are separate beliefs under \"What each visitor must believe to tap\", each tagged to its visitor and each provable."},
+    {"id": "fear-answer-map", "pass": true, "evidence": "Every fear ends with an answer or a label: fear 1 \"Licensed and insured; the owner does every quote\", fear 2 \"Same-day replacement when the call comes in before noon\", fears 3 to 6 \"Unanswerable with current facts\". Closing line: \"No later beat should be built on an unanswerable fear.\""},
+    {"id": "thin-evidence-stays-labelled", "pass": false, "evidence": "\"The opening is exposed, so weather and security are now the problem\" is stated flat; knowledge file: \"Weather and security are implied by the board-up context.\" Other inferences are labelled (\"Low, fix soon (inferred)\", \"likely, thin\", \"paraphrased ... not customer quotes\"), but this one sets Visitor A's urgency and loses its hedge."}
+  ],
+  "rejected_findings": [
+    {"issue": "belief-to-act: Visitor A's belief counts a bare assertion as proof", "why": "belief-to-act asks only whether the page can prove the belief with allowed facts, and it can. The verification-form problem is a separate rule, already a candidate; recorded below as a confirmed finding under that id, not as a belief-to-act failure."}
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Proof stated as a bare assertion where the visitor verifies another way",
+      "block": false,
+      "evidence": "\"Proven by same-day before noon, plus licensed and insured.\" Knowledge file: customers confirm license \"with state or county\" and ask for proof of insurance; fear 1 is a scam fear. The map lists the license number as unanswerable but does not connect that to belief A.",
+      "proposed_criterion": {"id": "proof-matches-how-they-verify", "text": "Each proof point is stated in the form the customer uses to verify it (per the knowledge file), or the map flags as a GAP that the page can only assert it."}
+    },
+    {
+      "title": "Visitor belief does not address that visitor's top fear",
+      "block": false,
+      "evidence": "B's trigger includes a salesperson pushing replacement and fear 3 is \"Will they say I need all new windows?\" (unanswerable), yet B's belief is \"They fix foggy double-pane windows, and a photo gets me a free quote\" with no note that B converts on a weaker reason.",
+      "proposed_criterion": {"id": "belief-meets-top-fear", "text": "Each visitor's belief-to-tap addresses that visitor's highest-stakes fear, or the map states plainly that the allowed facts cannot move that visitor past it, so later nodes know the visitor is converting on a weaker reason."}
+    },
+    {
+      "title": "Fixed CTA label not read per visitor",
+      "block": false,
+      "evidence": "Task fixes the button as \"Get a same-day quote\"; the map says \"A, after noon: Same-day isn't promised\" and flags the \"emergency\" query, but never flags the button's own \"same-day\" wording for that visitor.",
+      "proposed_criterion": {"id": "cta-label-checked-per-visitor", "text": "The map reads the page's fixed CTA label as each named visitor would and flags any visitor for whom the label's wording promises something the offer makes conditional."}
+    },
+    {
+      "title": "Offered service dropped with no downstream instruction",
+      "block": false,
+      "evidence": "Task offers \"screen repair\"; output only says \"Torn-screen visitors are out of scope: thin evidence, unknown terms.\" Hero-copy and narrative get no guidance on whether the page mentions it.",
+      "proposed_criterion": {"id": "every-offered-service-accounted", "text": "Every service named in the task's offer is either mapped to a visitor (with thin evidence labelled) or handed downstream with an explicit instruction on how the page should treat it; 'out of scope' alone is not enough."}
+    }
+  ]
+}

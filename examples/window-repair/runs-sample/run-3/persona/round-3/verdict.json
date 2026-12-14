@@ -1,0 +1,80 @@
+{
+  "task": "window-repair-landing",
+  "node": "persona",
+  "type": "persona-map",
+  "rubric_version": 3,
+  "round": 3,
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": false,
+      "evidence": "423 words (max 400)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "trigger-moment",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "fears-are-specific",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "belief-to-act",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "grounded",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "offer-limits-mapped-to-visitor",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "beliefs-per-visitor",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "fear-answer-map",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    },
+    {
+      "id": "thin-evidence-stays-labelled",
+      "kind": "rubric",
+      "pass": false,
+      "skipped": true,
+      "evidence": "not judged: script checks failed first"
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": []
+}

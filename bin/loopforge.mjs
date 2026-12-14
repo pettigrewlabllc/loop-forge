@@ -24,7 +24,7 @@ const USAGE = `loopforge <command> [args]
                                                append a finished node's verdict to the ledger
   band <task.yaml> [--json] [--window 10] [--min 5] [--high 0.95] [--low 0.1]
                                                propose which criteria to tighten, loosen or keep
-  promote <task.yaml> <type> <candidate-id>    make a confirmed adversary finding a real criterion (bumps version)
+  promote <task.yaml> <type> <id> [<id>...]    make confirmed adversary findings real criteria (one version bump)
 `;
 
 function flags(argv) {
@@ -142,9 +142,10 @@ try {
       break;
     }
     case 'promote': {
-      need(pos, 3, 'task.yaml type candidate-id');
-      const v = promote(loadSpec(pos[0]), pos[1], pos[2]);
-      console.log(`promoted ${pos[2]} into ${pos[1]} criteria, now v${v}`);
+      need(pos, 3, 'task.yaml type candidate-id...');
+      const ids = pos.slice(2);
+      const v = promote(loadSpec(pos[0]), pos[1], ids);
+      console.log(`promoted ${ids.join(', ')} into ${pos[1]} criteria, now v${v}`);
       break;
     }
     case undefined:

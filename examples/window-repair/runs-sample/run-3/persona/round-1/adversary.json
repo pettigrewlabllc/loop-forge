@@ -1,0 +1,68 @@
+{
+  "findings": [
+    {
+      "criterion": "grounded",
+      "severity": "block",
+      "issue": "The after-noon belief promises the job gets queued, which is a listed gap, not an allowed fact.",
+      "evidence": "\"They need to believe a photo sent now still gets a quote, usually within the hour during business hours, so the job is in line.\" gaps.md says: \"What happens to broken-pane calls after noon (next-day slot or not)\" is unknown. 'The job is in line' asserts a scheduling commitment the facts don't support, and the narrative and CTA nodes will build a promise on it. The after-hours line \"texting a photo now costs nothing and starts things\" leans the same way more vaguely."
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Visitor B's belief includes 'not a sales pitch', which no allowed fact proves.",
+      "evidence": "\"B: 'I'll get a straight answer about the glass, not a sales pitch.' Proven by foggy-pane fixes and a free photo quote answered by the owner\". Whether Northpane ever recommends full replacement is a gap in gaps.md. A free owner quote shows who answers, not what they'll recommend. Fear 1's answer (\"Northpane does pane replacement and foggy double-pane fixes\") implies glass-only for the same reason. Downstream copy could write 'we never upsell', which is invented."
+    },
+    {
+      "criterion": "length",
+      "severity": "note",
+      "issue": "The output is at or over the 400-word limit depending on how the check tokenizes.",
+      "evidence": "`wc -w output.md` returns 405. Some of those tokens are markdown markers and arrows, so the check may pass on a stricter count, but there is no room left and a whitespace-split counter fails it."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never says what the broken-pane visitor needs in the next few hours, while the opening is exposed, or whether the offer covers it.",
+      "evidence": "Visitor A's trigger is \"The opening is exposed, so weather and security are now the problem\", and the knowledge file says the immediate need is to secure the opening. The map jumps to same-day glass and never asks what happens tonight for an after-noon caller (temporary securing, board-up). This isn't in gaps.md either, so later nodes won't know it's an open question. An after-noon storm visitor with an open hole will leave for whoever says 'we'll secure it tonight'.",
+      "proposed_criterion": {
+        "id": "immediate-need-covered-or-flagged",
+        "text": "For an urgent visitor, the map names what they need right now, before the main service can happen, and says whether the offer covers it or records it as a gap."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The fog visitor's question about whether the fix lasts is missing, even though the knowledge file says a cheap defog can come back.",
+      "evidence": "The knowledge file says \"Defogging is cosmetic and may return\", while sealed-unit replacement restores clarity and insulation. The map offers B \"foggy double-pane fixes\" without saying which kind they are. A homeowner who has already been warned by a replacement salesperson will ask 'will it just fog up again?', and the map neither lists that fear nor marks it unanswerable. The warranty gap is in gaps.md, but the which-fix question isn't.",
+      "proposed_criterion": {
+        "id": "durable-vs-temporary-fix-stated",
+        "text": "When the knowledge file shows a service comes in a temporary and a durable version, the map says which one the offer is or marks it unknown, and lists 'will it last' as a fear for that visitor."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map ignores what visitors check before they call (reviews, a 'scam' search, license lookup, several bids), so the beliefs don't account for checks the page can't pass.",
+      "evidence": "The knowledge file's 'What they check before calling or hiring' section (FTC: confirm license with the state, search name plus 'scam', get several bids, written contract) isn't in the map. A's belief \"they're legit\" rests on \"Licensed and insured\", but the visitor checks for a license number and reviews, and the page has neither. Without a list of checks, later nodes can't decide whether to ask for the tap before or after those checks.",
+      "proposed_criterion": {
+        "id": "pre-tap-checks-mapped",
+        "text": "The map lists the checks visitors run before acting (from the knowledge file) and marks each as one the page can satisfy with allowed facts or one it can't."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A listed search query sets an expectation the offer doesn't meet, and nothing flags it.",
+      "evidence": "\"emergency window repair\" is listed with no caveat, but the offer is same-day only before noon and photo answers only during business hours. A night-time 'emergency' searcher expects round-the-clock service, gets neither, and leaves feeling misled.",
+      "proposed_criterion": {
+        "id": "queries-matched-to-offer",
+        "text": "Each search query is tagged to a visitor and flagged wherever the expectation it implies (emergency, 24/7, near me) goes beyond what the offer and its limits deliver."
+      }
+    },
+    {
+      "criterion": "beliefs-per-visitor",
+      "severity": "note",
+      "issue": "Torn-screen visitors are named but get no belief, no fear and no offer terms.",
+      "evidence": "\"Torn screens (pets, kids) fit here too, but that evidence is thin.\" Screen repair is one of the three services in the task, but no belief is tagged to this visitor. gaps.md says it's unknown whether same-day and photo-quote terms apply to screens. Either name screen visitors and give them a provable belief, or say they're out of scope for the map."
+    }
+  ]
+}
