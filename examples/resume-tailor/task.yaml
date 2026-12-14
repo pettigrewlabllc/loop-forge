@@ -37,7 +37,6 @@ nodes:
     brief: For each requirement in the posting, the candidate's real proof (or "no proof"). Then which of the hiring reader's fears this resume has to answer, and what answers each.
     requires:
       knowledge: [knowledge/resume-reader.md]
-    max_rounds: 3
 
   # Writes the resume a typical tailoring tool would, with no facts to respect, and asks
   # the candidate about every line we can't back. Nothing builds on it.
@@ -46,20 +45,16 @@ nodes:
     role: rival
     needs: [fit-map]
     brief: The resume a typical tailoring tool would write for this posting if it said whatever wins. Then every claim the facts don't support, as a question the candidate can settle with yes, no or a number.
-    max_rounds: 2
 
   summary:
     type: summary
     needs: [fit-map]
     brief: The two or three sentences at the top of the resume, aimed at this posting.
-    max_rounds: 3
 
   bullets:
     type: bullets
     needs: [fit-map, summary]
     brief: The experience section, both jobs, newest first. Three to five bullets for the dispatch job, two for the shift lead job.
-    max_rounds: 4
 
 integration:
   type: integration
-  max_rounds: 2

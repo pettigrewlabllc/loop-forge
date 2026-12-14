@@ -1,0 +1,1 @@
+Dispatch coordinator (Harbor Point Logistics, 2021 to 2025) who built the Google Sheet dispatch and both shift managers used daily to track late deliveries. Knows Excel, including VLOOKUP and pivot tables, and finished an intro SQL course in 2024 (SELECT, JOIN, GROUP BY).

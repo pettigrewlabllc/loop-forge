@@ -1,34 +1,41 @@
 # Loop Forge
 
-Loop Forge breaks a big creative task into steps and runs each step as its own loop. One agent writes, a second agent tries to break it, and a third judges it against written rules. A step is done when a script says the rules pass, not when a model says it's finished. Then the part I care most about: every real problem the attacker finds becomes a candidate rule, so the next run is judged harder than the last one.
+Loop Forge writes things that have to stay true to someone's facts: a resume, a service page, a store listing, a bid. It breaks the job into steps. Each step gets a draft, one hostile review from a separate agent, and one revision. At the end you get the finished page and a list of questions only the owner of the facts can answer, ranked by what they'd unlock.
 
 We built it for Claude Code. It installs as a plugin (one skill and three subagents), and the CLI underneath is plain Node with no install step.
 
-## Why we built this
+## What we learned building it
 
-Most agent loops stop when the model thinks it's done. That works until you run the same task twice and get two different levels of quality. I wanted the opposite. The bar should be written down, it should be the same every run, and it should only move on purpose.
+The first version had a lot more machinery. Every step ran in rounds: write, attack, judge against a written checklist, repeat until a script said pass. Every problem the attacker found became a candidate rule, so the checklist got stricter each run. I liked the idea a lot. Then we tested it.
 
-We looked hard at what's already out there. The pieces exist in a lot of places: task graphs, self-critique loops, red-team tools, prompt optimizers, skill libraries. What we couldn't find was one thing that puts an attacker inside every step, turns what it finds into stricter rules over time, and checks whether it has the skills and knowledge for a step before it starts. That's what this is trying to be. The research notes are in [docs/design.md](docs/design.md).
+We wrote the same resume three ways and had a hiring manager, a recruiter and a fact checker judge them blind ([the write-up](examples/resume-tailor/bake-off/report.md)):
+
+- **Plain Claude made things up, even when told not to.** Both plain versions said "four years" when the facts only said 2021 to 2025, and gave the candidate credit for work the facts gave to others. Both writers said every line came from the facts.
+- **One hostile review fixed that.** A separate reviewer caught it, and the revised resumes came first and second with both readers.
+- **The full loop was just as safe and came last.** The writer was writing to a dozen rules instead of to the reader. It bolted the posting's keywords onto sentences and split one fact into two bullets to hit a count, and the checklist passed both because they were true. It cost about ten times as much.
+
+So we cut it back to what worked. A second agent reading the draft cold is the part that matters, because a model can't see its own made-up claims. One review and one revision is enough. The rounds, the judge and the ever-stricter rules went.
+
+What we kept, because nothing else does it, is the questions list. A plain draft either skips a gap without saying so or makes something up to cover it. This turns each gap into a question for the person who knows, like "did the late-delivery sheet lead to any change?" If the answer is yes, the next run can say it.
 
 ## How a run works
 
-1. **Plan.** `loopforge plan` orders the steps and checks each one is ready: its criteria file exists, the skills it names are installed, the knowledge files it needs are written. Anything missing becomes an acquire task. You research it or write it first, you don't guess around it.
-2. **Loop each step.** Write, then the cheap script checks (word limits, banned phrases, reading grade, a required phrase, any shell command). If those pass, the attacker goes after it and the judge rules on every rubric rule with a quote as evidence. `loopforge gate` merges it all into one pass or fail. A rule the judge skipped counts as a fail. The attacker can block a step even when no written rule covers the problem yet. If the judge fails a rule it passed last round, and the lines it quotes haven't changed, the gate keeps the earlier pass and logs it as a flip.
-3. **Check the whole thing.** Once every step passes, one more loop reads all of them together, with rules about how they fit. The page can't ask for something it doesn't let you do, and no step can say what another step lists as unknown. Each problem names the step that owns it. That step runs again, and so does everything built on it.
-4. **Learn.** Findings the judge confirms land in `criteria/<type>.candidates.yaml`. A person promotes the good ones with `loopforge promote`, which bumps the rules version. Every finished step is written to a ledger.
-5. **Tighten.** `loopforge band` reads the ledger. A rule that passes almost every time isn't telling good from great anymore, so it gets flagged to tighten. A rule that almost never passes is probably vague or two rules in one, so it gets flagged to loosen or split. The defaults are the last 10 runs, at least 5 before it says anything, tighten at 95% and loosen at 10%. The idea comes from POET's "minimal criterion": a rule is only useful while it can still fail something. A rule the judge keeps ruling both ways on gets flagged to reword before anything else, since there's no tightening a rule nobody can rule on the same way twice.
+1. **Plan.** `loopforge plan` orders the steps and checks each one is ready: its notes file exists, the skills it names are installed, the knowledge files it needs are written. Anything missing becomes a task to do first. You research it or write it, you don't guess around it.
+2. **Draft, review, revise.** For each step the writer drafts, a script checks the hard limits (word counts, banned phrases, reading grade, any shell command), a separate reviewer reads it cold, and the writer revises once. The reviewer looks for two things: claims the owner couldn't defend if asked, and anything that would lose the reader.
+3. **Check the whole page.** One more review reads every step together, for problems no single step can see: the headline says call while the only button sends a text, or the summary names a skill nothing below it backs. It names the step that owns each problem, and that step revises once.
+4. **Ask.** `loopforge questions` gathers every gap the writers listed into one list, most useful first. Answers go back into the task's facts, and the next run starts from there.
 
-Rules only change between runs, never during one, and a person makes that call. That's the trade I think matters. The run is repeatable, and the bar still goes up over time.
+Two optional kinds of step help with that last part. A **rival** step writes what a competitor would say with no facts to respect, and turns every claim it can't back into a question. If the owner says yes, the real page gets that line too. A **brief** step (a persona map, a fit map) is working notes for the other writers and never shows up on the page.
 
 ## Try it
 
 ```bash
 git clone https://github.com/pettigrewlabllc/loop-forge
 cd loop-forge
-node bin/loopforge.mjs plan examples/window-repair/task.yaml
+node bin/loopforge.mjs plan examples/resume-tailor/task.yaml
 ```
 
-That's the landing page copy for Northpane Glass, a made-up window repair company, as four steps: persona, narrative, hero copy, call to action. The plan stops on purpose because the persona step needs a knowledge file. Our first two real runs are in [examples/window-repair/runs-sample](examples/window-repair/runs-sample). Both stopped at step 1 of 4, and I think they're the best demo we have. In [run 1](examples/window-repair/runs-sample/run-1/report.md) the script caught a word count the writer got wrong, and the attacker came up with three new rules nobody had written yet. In [run 2](examples/window-repair/runs-sample/run-2/report.md) those rules kept coming back, and the judge ruled two different ways on the same paragraph. That's the clearest case we have for why a vague rule has to get more specific over time. In [run 3](examples/window-repair/runs-sample/run-3/report.md) we promoted the four rules that kept coming back. The writer got them right from round 1, the judge stopped disagreeing with itself, and the step ran into the next wall: eight rules don't fit in 400 words. In [run 4](examples/window-repair/runs-sample/run-4/report.md) we raised the limit to 500 and the whole page made it through, all four steps. The biggest problem left in it sits between two steps: the headline says call, the button sends a text. No single step's check can see that. So we built the integration check and ran it on run 4's finished page. It found the mismatch on its own and sent the work back to hero copy and the call to action.
+There are two examples. [resume-tailor](examples/resume-tailor) tailors a made-up dispatcher's resume to an analyst job she's only partly qualified for, without claiming anything she couldn't defend in an interview. [window-repair](examples/window-repair) is landing page copy for a made-up window repair company. Its sample runs come from the older round-based version, so they're the history of how we got here.
 
 In Claude Code:
 
@@ -41,64 +48,54 @@ Then ask it to run a task through Loop Forge. The skill takes it from there.
 
 ## Writing a task
 
-`task.yaml` holds the goal, the facts the writer may use, the facts it must never make up, and the steps:
+`task.yaml` holds the goal, the facts the writer may use, what it must never make up, and the steps:
 
 ```yaml
-task: window-repair-landing
-goal: The words for a one-page site ...
+task: resume-tailor
+goal: Tailor the resume ... without claiming anything she couldn't defend in an interview.
 context:
-  facts_you_may_use: [Licensed and insured, ...]
-  facts_you_may_not_invent: ratings, review counts, prices
+  facts_you_may_use: [Dispatch coordinator, Harbor Point Logistics, 2021 to 2025, ...]
+  facts_you_may_not_invent: numbers not listed above, job titles, results or savings
+  must_not_claim: [Tableau, Power BI or Python experience, SQL used at work]
 nodes:
-  persona:
-    type: persona-map
-    brief: Who is landing on this page and what just happened to them.
-    requires: { knowledge: [knowledge/window-repair-customer.md] }
-  hero-copy:
-    type: copy
-    needs: [persona, narrative]
-    brief: The hero section and three short sections under it.
-    max_rounds: 4
+  fit-map:
+    type: fit-map
+    role: brief
+    brief: For each requirement in the posting, the candidate's real proof, or "no proof".
+    requires: { knowledge: [knowledge/resume-reader.md] }
+  summary:
+    type: summary
+    needs: [fit-map]
+    brief: The 2 to 3 sentence summary at the top of the resume.
 ```
 
-`criteria/<type>.yaml` holds the rules for that kind of step, with a version:
+`criteria/<type>.yaml` holds short notes for that kind of step, plus hard limits a script checks:
 
 ```yaml
-type: copy
+type: summary
 version: 1
 criteria:
-  - id: answers-top-fear
+  - id: leads-with-closest-experience
     kind: rubric
-    text: The headline or the supporting line answers the persona's top fear directly.
-  - id: plain-reading
+    text: Opens with the candidate's closest real experience to the posting.
+  - id: length
     kind: check
-    check: { max_reading_grade: 8 }
+    check: { max_words: 60 }
 ```
 
-Check kinds: `max_words`, `min_words`, `must_include`, `must_not_match`, `max_sentence_words`, `max_reading_grade`, `command` (exit 0 passes, `{file}` is the output path).
+`rubric` notes go to the writer and the reviewer as things to look for, not a checklist to score. Keep them few. Check kinds: `max_words`, `min_words`, `must_include`, `must_not_match`, `max_sentence_words`, `max_reading_grade`, `command` (exit 0 passes, `{file}` is the output path).
 
 ## CLI
 
 | Command | What it does |
 |---|---|
-| `validate <task.yaml>` | Checks the spec and every criteria file it uses |
-| `plan <task.yaml>` | Step order and readiness. Exits 2 if anything needs acquiring |
+| `validate <task.yaml>` | Checks the spec and every notes file it uses |
+| `plan <task.yaml>` | Step order and readiness. Exits 2 if anything needs doing first |
 | `new-run <task.yaml>` | Makes a run folder and prints its path |
-| `criteria <task.yaml> <node>` | Prints the step's current rules, for the judge |
-| `check <task.yaml> <node> <file>` | Runs only the script checks. Exits 1 on a fail |
-| `assemble <task.yaml> <run-dir>` | Joins every step's final output, in order, for the integration check |
-| `gate <task.yaml> <node> <file> --judge j.json` | Script checks plus judge rulings, one verdict. Exits 1 on a fail. `--prev` catches judge flips. With `integration` as the node, it also lists the steps to send back |
-| `record <task.yaml> <verdict.json> --run <id>` | Adds a finished step to the ledger |
-| `band <task.yaml>` | Which rules to tighten, loosen or keep |
-| `promote <task.yaml> <type> <id>` | Turns a confirmed finding into a real rule and bumps the version |
-
-## What's here and what isn't
-
-This is the first version: the spec format, the per-step loop, the integration check, the gate, and the ledger with the band rule. Still to come, in roughly this order:
-
-- **A reviewer whose only job is asking what we missed**, on top of the integration check.
-- **A creative middle layer** that pitches very different versions of the same page (the whole thing as a pane of glass that cracks and reseals at the button, say) and makes them compete with the safe version under the same judge.
-- **An offline improvement loop** that tries new versions of skills and loops against a held-out set of past tasks and keeps one only when it wins.
+| `criteria <task.yaml> <step>` | Prints the step's notes and limits, for the writer and reviewer |
+| `check <task.yaml> <step> <file>` | Runs the hard limits. Exits 1 on a fail |
+| `assemble <task.yaml> <run-dir>` | Joins the page steps' final output, in order, for the whole-page review. Warns if the task's facts changed since the run started |
+| `questions <task.yaml> <run-dir>` | Every step's gaps as one ranked list of questions for the owner. `--top N` shows the rival's best few in full |
 
 ## Tests
 

@@ -36,8 +36,10 @@ export function similar(a, b) {
 export function questions(spec, runDir) {
   const merged = [];
   for (const id of topoOrder(spec)) {
+    // A step's gaps sit beside its final output; runs from before the reshape kept
+    // them in the last round's folder.
     const r = latestRound(runDir, id);
-    const f = r && join(r, 'gaps.md');
+    const f = existsSync(join(runDir, id, 'gaps.md')) ? join(runDir, id, 'gaps.md') : r && join(r, 'gaps.md');
     if (!f || !existsSync(f)) continue;
     for (const g of parseGaps(readFileSync(f, 'utf8'))) {
       // One step's own list was already split by its writer, so two of its lines never

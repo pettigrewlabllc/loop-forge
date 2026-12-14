@@ -7,8 +7,8 @@
     {
       "name": "loop-forge",
       "source": "./",
-      "description": "Nested agent loops with exit criteria that tighten every run."
+      "description": "Steps that stay true to the owner's facts: each one drafted, reviewed by a separate hostile agent and revised once, ending with questions only the owner can answer."
     }
   ],
-  "description": "Loop Forge: nested agent loops with exit criteria that get stricter every run."
+  "description": "Loop Forge: draft, one hostile review, revise, and the questions only the owner can answer."
 }

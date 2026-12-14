@@ -1,0 +1,1 @@
+Dispatch coordinator at Harbor Point Logistics from 2021 to 2025, scheduling drivers and routes for a 14-truck fleet. Built a shared Google Sheet to track late deliveries and their causes, used daily by dispatch and the two shift managers. Works in Excel with VLOOKUP and pivot tables, and finished an intro SQL course in 2024.

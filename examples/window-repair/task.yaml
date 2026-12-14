@@ -25,7 +25,6 @@ nodes:
     brief: Who is landing on this page, what just happened to them, what they fear, and what they need to believe before they tap.
     requires:
       knowledge: [knowledge/window-repair-customer.md]
-    max_rounds: 3
 
   # Writes the page a competitor would, with no facts to respect, and asks the owner
   # about every line we can't back. Nothing builds on it and it never reaches the page.
@@ -34,29 +33,24 @@ nodes:
     role: rival
     needs: [persona]
     brief: The page a competitor would write for these visitors if they said whatever wins. Then every claim the facts don't support, as a yes-or-no question for the owner.
-    max_rounds: 2
 
   narrative:
     type: narrative
     needs: [persona]
     brief: The emotional arc of the page as 4 to 6 beats, from the moment of the broken pane to the tap. One line per beat, with what the visitor should feel.
-    max_rounds: 3
 
   hero-copy:
     type: copy
     needs: [persona, narrative]
     brief: The hero section — headline, one supporting line, and the button label. Then the three short sections under it, following the narrative beats.
-    max_rounds: 4
 
   cta:
     type: cta
     needs: [persona, narrative, hero-copy]
     brief: Where the call to action appears on the page (which beats), what each instance says, and the one line of reassurance beside it.
-    max_rounds: 3
 
 # After every node passes, one more loop reads all the final outputs together.
 # Its failures name the node that owns the bad text; that node and everything
 # built on it run again.
 integration:
   type: integration
-  max_rounds: 2

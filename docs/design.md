@@ -1,6 +1,8 @@
 # Loop Forge: nested agent loops that judge, learn and get stricter
 
-Working name. Research and design notes, 2026-12-13. The MVP (steps 1 to 3 below) is what this repo ships today.
+Working name. Research and design notes, 2026-12-13.
+
+**Reshaped the same day.** A blind test on a resume (`examples/resume-tailor/bake-off/report.md`) found the many-round judge loop was as safe as one hostile review but read worse, cost about ten times as much, and lost to the one-review draft with both readers. The repo now ships draft, one hostile review, revise, plus the owner's questions. The judge, the rounds, the ledger and the tightening criteria described below were removed. These notes are kept as the record of what was tried and why.
 
 ## The idea in one paragraph
 
