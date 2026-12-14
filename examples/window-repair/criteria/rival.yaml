@@ -1,6 +1,7 @@
 type: rival
-version: 1
+version: 2
 changelog:
+  - "v2 2026-12-13: added tags-are-honest. The owner sees the top five rival questions, ranked by the fears each answers."
   - "v1 2026-12-13: first version. The rematch's winning plain page won on three lines it invented; nothing asked the owner whether they were true."
 criteria:
   - id: written-to-win
@@ -12,6 +13,9 @@ criteria:
   - id: owner-can-answer
     kind: rubric
     text: Each GAP asks about how the business works, phrased so yes, no or a number settles it, and quotes the line it would unlock. A question about wording, or one the context already answers or says is unknown, fails.
+  - id: tags-are-honest
+    kind: rubric
+    text: "Each GAP ends with [answers: ...] naming the reader's fears or beliefs its line speaks to, using the upstream outputs' short names, and nothing more. A padded tag fails, because the tags decide which questions the owner sees first."
   - id: no-fabricated-proof
     kind: rubric
     text: No prices, star ratings, review counts or named customers.

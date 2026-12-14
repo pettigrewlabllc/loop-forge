@@ -56,3 +56,9 @@ We ran it on run 5's persona map. It's in [run-5/rival](../../runs-sample/run-5/
 - **The first `questions` merge re-bundled questions the rival had split on purpose,** so "no payment until done" swallowed "card or check". A step's own questions now never merge with each other, only with other steps' questions.
 
 20 questions is a lot to put in front of an owner at once. The next thing to try is ranking the rival's questions by how many of the persona's fears each one answers, and showing only the top five.
+
+### Ranked down to five
+
+The rival now tags each question with the fears its line answers (`[answers: ...]`). `loopforge questions` shows the top five in full and lists the rest briefly (`--top all` shows everything). The ranking covers ground before it repeats: each pick is the question that answers the most fears not already covered above it. Eight questions about the scam fear no longer fill the top five.
+
+The rerun is in [run-6](../../runs-sample/run-6/). It passed on round 2, after round 1 failed on padded tags, a missed claim and two double questions; the new `tags-are-honest` rule caught the padding. Its top five cover upsell and pressure, the scam fear, overcharging, the board-up fear that nothing on the page can answer yet, and the after-noon visitor. That last one is a question the page has needed since run 3, and now it comes with a line ready to use.

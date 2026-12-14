@@ -1,0 +1,13 @@
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"length","pass":true}
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"written-to-win","pass":true}
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"every-unsupported-claim-asked","pass":false}
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"owner-can-answer","pass":false}
+{"ts":"2026-12-13T23:40:07.930Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"rival","version":1,"rounds":2,"criterion":"no-fabricated-proof","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"written-to-win","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"every-unsupported-claim-asked","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"owner-can-answer","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"tags-are-honest","pass":true}
+{"ts":"2026-12-14T00:24:39.570Z","task":"window-repair-landing","run":"2026-12-14T00-18-02-686Z","node":"rival","version":2,"rounds":2,"criterion":"no-fabricated-proof","pass":true}

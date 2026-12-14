@@ -1,0 +1,108 @@
+{
+  "task": "window-repair-landing",
+  "node": "persona",
+  "type": "persona-map",
+  "rubric_version": 4,
+  "round": 1,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "424 words (max 500)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "trigger-moment",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"A storm, a break-in or an impact just broke a pane. The opening needs securing now\" names the event and what it is doing to their day; B and C also get triggers."
+    },
+    {
+      "id": "fears-are-specific",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Five fears, e.g. \"They'll say the whole window has to go.\" and \"The board-up wrecked my frame and my insurance claim.\"; each is answerable on a page. Labelled as paraphrase."
+    },
+    {
+      "id": "belief-to-act",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "One belief per visitor, e.g. \"If I text a photo before noon, the pane gets replaced today.\" and \"They'll replace the glass, not sell me new windows.\"; each is proved by an allowed fact (offer, glass-only fact)."
+    },
+    {
+      "id": "grounded",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Claims trace to the knowledge file or task: \"may be living with a board-up\", \"a salesperson already pitching all new windows\", \"the page has no phone number\". \"they compare rather than rush\" is a light inference from the knowledge file's \"Several bids\" entry; its missing label is ruled under thin-evidence-stays-labelled."
+    },
+    {
+      "id": "offer-limits-mapped-to-visitor",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"A after noon. Same-day replacement is off the table\" with what they must believe; \"Anyone after business hours\" and \"Would-be callers\" are covered."
+    },
+    {
+      "id": "beliefs-per-visitor",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Beliefs are tagged \"**A:**\", \"**B:**\", \"**C:**\", and each named visitor has one the page can prove."
+    },
+    {
+      "id": "fear-answer-map",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Each fear carries an answer or a label: \"Answer: Northpane replaces only the glass when the frame is fine.\", \"Partly answered\", \"Unanswerable with current facts.\" (fears 4 and 5)."
+    },
+    {
+      "id": "thin-evidence-stays-labelled",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"**Not urgent:** a \\\"fix soon\\\" problem, so they compare rather than rush.\" The knowledge file marks foggy-seal low urgency \"(inferred from This Old House's framing)\"; the output states it flat with no inferred label. (Fear wording and visitor C are labelled correctly.)"
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Beliefs drop the condition on the fact that proves them",
+      "block": false,
+      "evidence": "\"**B:** \\\"They'll replace the glass, not sell me new windows.\\\" The glass-only fact proves it.\\\" while the fact is \"Replaces only the glass when the window frame is fine\" and the knowledge file says full replacement fits \"frame damage, old age, or several failed seals\". A's belief \"the pane gets replaced today\" likewise omits the frame condition.",
+      "proposed_criterion": {
+        "id": "belief-keeps-fact-conditions",
+        "text": "When a belief is proved by a fact that carries a condition (frame is fine, before noon, during business hours), the belief states that condition or names which visitors it excludes. A belief never reads as broader than the fact behind it."
+      }
+    },
+    {
+      "title": "Pre-hire checks from the knowledge file are not mapped",
+      "block": false,
+      "evidence": "The knowledge file has \"What they check before calling or hiring\" (license check, reviews and a \"scam\" search, several bids, existing warranty). The output carries none of it, so later nodes cannot plan for checks the page fails (reviews may not be invented).",
+      "proposed_criterion": {
+        "id": "pre-hire-checks-mapped",
+        "text": "Lists the checks the knowledge file says visitors make before hiring and marks each as passed on the page (with the allowed fact), passed off the page, or failed with current facts, so later nodes know which doubts the page has to live with."
+      }
+    },
+    {
+      "title": "Visitor phrasings and queries not carried forward",
+      "block": false,
+      "evidence": "The knowledge file's \"How people say it\" lists \"Do I really need all new windows, or just the glass?\" and queries like \"double pane window replace glass only\"; the output has no phrasing section, so copy must invent wording.",
+      "proposed_criterion": {
+        "id": "visitor-language-carried",
+        "text": "For each visitor, carries forward the phrasings and likely search queries from the knowledge file that fit them, with their thin or paraphrased labels, so copy nodes can match the visitor's wording instead of inventing it."
+      }
+    }
+  ],
+  "candidates_added": [
+    "belief-keeps-fact-conditions",
+    "pre-hire-checks-mapped",
+    "visitor-language-carried"
+  ]
+}

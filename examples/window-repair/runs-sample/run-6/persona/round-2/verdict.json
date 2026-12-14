@@ -1,0 +1,94 @@
+{
+  "task": "window-repair-landing",
+  "node": "persona",
+  "type": "persona-map",
+  "rubric_version": 4,
+  "round": 2,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": true,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "447 words (max 500)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "trigger-moment",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"A storm, a break-in or an impact just broke a pane. The opening needs securing now\" names the event and its effect."
+    },
+    {
+      "id": "fears-are-specific",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Five fears, e.g. \"They'll say the whole window has to go.\" and \"The board-up wrecked my frame and my insurance claim.\"; labelled \"paraphrased from articles... (thin)\"."
+    },
+    {
+      "id": "belief-to-act",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"If I text a photo before noon, the pane gets replaced today.\" The offer proves it."
+    },
+    {
+      "id": "grounded",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Claims trace to the knowledge file or task context, e.g. \"Pets, kids or weather tore a screen\". \"(all)\" on the overcharging fear and \"they see a number before anyone comes out\" are inferences from the free photo quote, hedged by \"Partly answered\"; not invented facts."
+    },
+    {
+      "id": "offer-limits-mapped-to-visitor",
+      "kind": "rubric",
+      "pass": true,
+      "kept_from_round": 1,
+      "evidence": "kept: unchanged text the judge passed in round 1"
+    },
+    {
+      "id": "beliefs-per-visitor",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Beliefs tagged \"**A:**\", \"**B:**\", \"**C:**\", each with its own provable fact."
+    },
+    {
+      "id": "fear-answer-map",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Each fear carries \"Answer:\", \"Partly answered:\" or \"Unanswerable with current facts.\""
+    },
+    {
+      "id": "thin-evidence-stays-labelled",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "\"Wording is paraphrased from articles, not quoted from customers (thin).\", \"Visitor C (thin evidence)\", \"Not urgent (inferred)\". The A urgency line follows the source's \"Broken glass is urgent\"."
+    }
+  ],
+  "flips": [
+    {
+      "criterion": "offer-limits-mapped-to-visitor",
+      "round": 2,
+      "kept_from_round": 1,
+      "judge_said": "\"B and C sit inside the offer either way; noon barely matters to them.\" The offer is \"Same-day pane replacement\" only; foggy-unit and screen work are not granted same-day, so B and C fall outside it and the map says they do not. Also the after-hours belief \"will be answered\" has no allowed fact behind it after hours."
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Fixed button label \"same-day quote\" never checked against visitors outside the offer",
+      "block": false,
+      "evidence": "The map says for \"A after noon\" the page \"must not imply\" same-day replacement, but the task's button reads \"Get a same-day quote\" and the map never rules on it for after-noon or after-hours visitors.",
+      "proposed_criterion": {
+        "id": "cta-label-checked-per-visitor",
+        "text": "The map reads the page's fixed CTA label as each named visitor would and flags any visitor for whom the label's wording promises something the offer makes conditional."
+      }
+    }
+  ],
+  "candidates_added": []
+}

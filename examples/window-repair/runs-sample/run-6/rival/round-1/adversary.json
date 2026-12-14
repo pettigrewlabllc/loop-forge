@@ -1,0 +1,48 @@
+{
+  "findings": [
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "block",
+      "issue": "The page claims Northpane offers no \"sign today\" discount, and no GAP asks the owner about it.",
+      "evidence": "Output: \"No \\\"sign today\\\" discount, nothing up front.\" The only GAP quoting this line asks \"Does Northpane take no deposit or payment before the work is done?\", which settles \"nothing up front\" but not the discount claim. An owner who answers yes unlocks a sentence containing a second, unasked promise about pricing tactics. That fails the criterion's \"missing even one fails\"."
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "block",
+      "issue": "The after-noon GAP bundles two separate commitments and sets no time limit, so a yes unlocks a promise the page itself contradicts.",
+      "evidence": "GAP: \"When a photo comes in after noon, does Northpane secure the opening that same day and install the glass the next morning?\" If the owner secures openings the same day but can't always install the next morning (or the reverse), neither yes nor no is true. \"After noon\" also has no end, so a yes unlocks \"Missed noon? We'll secure the opening today\" for a 9pm text, while the same page says \"Texted at 9pm? ... a reply first thing the next morning.\" The owner gets a question one word can't settle, and the line it unlocks contradicts another line on the page."
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "The payment-method GAP asks about two methods at once, so an owner who takes card but not check can't answer it with yes or no.",
+      "evidence": "GAP: \"Does Northpane accept payment by card or check?\" unlocks \"You pay by card or check\". A partial yes would put a false line on the page. Ask about each method separately, or ask which methods they accept."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Several [answers: ...] tags name fears the quoted line doesn't really answer, and those padded tags push weak questions up the owner's list.",
+      "evidence": "GAP 2 (\"We put in a new sealed unit instead\" over defogging) is tagged [answers: overcharge], but a full sealed-unit replacement costs more than a defog. It speaks to \"the fix comes back\", which isn't in the persona map. GAP 12 (owner on every job) is tagged [answers: scam, pressure], but who stands in the driveway has nothing to do with sales pressure. GAP 10 (pay after you've looked) is tagged overcharge, but when you pay doesn't change what you pay. GAP 13 (\"We take the plywood down ourselves\") is tagged board-up, but the persona's fear 4 is frame damage and insurance trouble the board-up already caused, and taking the plywood down doesn't answer it. The tags are also free-form labels (\"after-noon\", \"no-show\", \"mess\") instead of the persona map's numbered fears. That hides the fact that no-show and mess are fear 5, which the persona marks thin and unverified.",
+      "proposed_criterion": {
+        "id": "answers-tag-is-honest",
+        "text": "Each GAP's [answers: ...] tag uses only the persona map's own fear or belief labels, and names a fear only when the quoted line, read alone, directly reduces it. A tag pointing at a fear the persona marks thin or unverified says so."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The rival page drops the owner's own strongest answers to the overcharge fear, so the comparison is against a competitor weaker than a real one.",
+      "evidence": "The word \"free\" never appears, even though the context offers a \"free photo quote by text\" and the persona says the free photo quote partly answers fear 3 (\"Will I get overcharged?\"). The page also never promises a fast reply (context: \"usually answered within the hour during business hours\"). It gives only the after-hours \"first thing the next morning\". A real competitor leads with \"free\" and a reply time. Without them, the rival page reads as louder about process but quieter on what the visitor checks first.",
+      "proposed_criterion": {
+        "id": "rival-keeps-table-stakes",
+        "text": "A rival page keeps every owner fact that a real competitor would also claim and that answers a persona fear (free quote, response time), so its invented lines are tested against a fair baseline, not an empty one."
+      }
+    },
+    {
+      "criterion": "written-to-win",
+      "severity": "note",
+      "issue": "Three moves a real competitor would make for these visitors are missing, so the owner is never asked the questions they'd unlock.",
+      "evidence": "(1) Visitor B's trigger is \"a salesperson already pitching all new windows\". A competitor would say \"Got a quote for all-new windows? Text it to us and we'll tell you which panes actually need glass.\" The page only says \"we don't sell whole windows at all\". (2) The page sets up \"Some outfits 'defog' it, and it comes back\" and then never promises the new seal won't fog, which is the natural workmanship-guarantee move (a GAP question, not a claim of a warranty). (3) For Visitor A's insurance claim, the page stops at photos for the adjuster. A competitor would offer to deal with the insurer or bill the insurer directly. Each of these would have become a yes-or-no question the owner never gets asked."
+    }
+  ]
+}

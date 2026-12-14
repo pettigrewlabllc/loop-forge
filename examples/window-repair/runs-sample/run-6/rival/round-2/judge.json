@@ -1,0 +1,34 @@
+{
+  "criteria": [
+    { "id": "written-to-win", "pass": true, "evidence": "Page uses competitor moves aimed at persona fears: \"Fog means a failed seal, not a failed window\" and \"Some outfits \"defog\" it, and it comes back\" (fear 1), \"No \"sign today\" discount. Nothing up front.\" (fear 2), \"The number you get by text is the number you pay\" (fear 3). More than a restatement of the owner's facts." },
+    { "id": "every-unsupported-claim-asked", "pass": true, "evidence": "Each unsupported line has a matching GAP quoting it: \"Foggy double-pane units too.\", \"we don't sell whole windows at all\", \"in writing\", \"with our license number on it\", \"Pay by card\", \"We take the plywood down ourselves\", \"send the photos straight to your adjuster\", \"You get a two-hour arrival window\", \"the old glass leaves with us\", \"We rescreen in your driveway while you wait.\" Facts-backed lines (\"Licensed and insured\", \"If the frame is fine, we replace just the glass\") need no GAP." },
+    { "id": "owner-can-answer", "pass": true, "evidence": "Every GAP is a yes/no or number question about how the business works and quotes its line, e.g. \"Does Northpane take no deposit or payment before the work is done? With it, the page could say \"Nothing up front.\"\" and \"How many hours wide is the arrival window ... (0 if none)?\". None asks about wording or something the context already answers." },
+    { "id": "tags-are-honest", "pass": true, "evidence": "Tags use persona short names and match the line's content: \"[answers: fear 3 overcharged]\" for \"That number doesn't change when the van pulls up.\"; \"[answers: none]\" where no fear is spoken to. The two-fear tag \"[answers: fear 1 whole window, fear 2 pressure]\" on \"nothing to talk you into\" is defensible because fear 2 in the persona map is \"Will they pressure me?\". Parenthetical caveats such as \"(thin)\" restate the persona's own labels and claim no extra fear." },
+    { "id": "no-fabricated-proof", "pass": true, "evidence": "No prices, star ratings, review counts or named customers anywhere in the page; \"Licensed and insured\" is a stated fact and \"two-hour arrival window\" is not proof of that kind." }
+  ],
+  "rejected_findings": [
+    { "issue": "Two-tag question double counts fear 2 for an upsell line", "why": "Persona fear 2 is \"Is this a scam? Will they pressure me?\", and \"nothing to talk you into\" speaks to pressure; the tag is not padded and the 'fear 2 scam' label difference does not mislead ranking." },
+    { "issue": "No offer of past-work proof (photos, references) and owner not asked", "why": "The rival is not required to be exhaustive; unlisted proof forms would not stop the reader from acting, and adding them risks inviting the fabricated proof the criteria forbid." },
+    { "issue": "Bundled conditions in the vacuum and payment-timing questions", "why": "owner-can-answer does not forbid compound conditions; each is still a yes/no question about the business, and the quoted line is wholly unlocked by a yes." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "No question about insurance-check handling despite the sourced red flag",
+      "block": false,
+      "evidence": "Knowledge file lists \"asks you to sign over an insurance check\" as a fear-2 red flag and the page talks to \"your adjuster\", yet no GAP asks how insurance payment works.",
+      "proposed_criterion": { "id": "rival-covers-every-sourced-red-flag", "text": "For each red flag or check the knowledge file names under a fear the persona map uses, the rival page either answers it with a line (with a GAP if unsupported) or gaps.md notes why it was left out." }
+    },
+    {
+      "title": "Most urgent visitor gets the weakest after-hours answer and the owner is not asked about emergency securing",
+      "block": false,
+      "evidence": "\"Texted after we close? Nights and weekends, you get a reply with a quote first thing the next business morning.\" while the persona says for A \"weather and security can't wait\".",
+      "proposed_criterion": { "id": "rival-serves-urgent-visitor-at-worst-hour", "text": "The rival page answers the most urgent visitor at the worst time they could arrive (after hours, weekend), and gaps.md asks the owner whatever would make that answer stronger." }
+    },
+    {
+      "title": "Visitor B's cold-room trigger has no rival line or question",
+      "block": false,
+      "evidence": "Persona trigger \"a room that stays cold\"; the page says only \"We put in a new sealed unit instead.\" with nothing about the room warming back up.",
+      "proposed_criterion": { "id": "rival-speaks-to-each-trigger", "text": "Every visitor's trigger in the persona map (not only their fears) gets at least one rival line aimed at it, or gaps.md says why none could be written." }
+    }
+  ]
+}
