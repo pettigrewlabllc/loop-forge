@@ -27,6 +27,15 @@ nodes:
       knowledge: [knowledge/window-repair-customer.md]
     max_rounds: 3
 
+  # Writes the page a competitor would, with no facts to respect, and asks the owner
+  # about every line we can't back. Nothing builds on it and it never reaches the page.
+  rival:
+    type: rival
+    role: rival
+    needs: [persona]
+    brief: The page a competitor would write for these visitors if they said whatever wins. Then every claim the facts don't support, as a yes-or-no question for the owner.
+    max_rounds: 2
+
   narrative:
     type: narrative
     needs: [persona]

@@ -1,0 +1,28 @@
+{
+  "criteria": [
+    { "id": "written-to-win", "pass": true, "evidence": "Uses competitor moves aimed at mapped fears: \"No pressure, no surprises\" (scam/pressure), \"Just the glass, not the whole window\" (upsell), \"We show up, and we clean up\" (no-show/mess), \"Want to see our license and insurance?\" (proof offer)." },
+    { "id": "every-unsupported-claim-asked", "pass": false, "evidence": "Headline \"Fixed today, with no sales pitch.\" asserts same-day for foggy glass (context supports only same-day pane replacement before noon) and \"no sales pitch\" (not stated anywhere); none of the 15 GAP lines quotes either. Missing even one fails." },
+    { "id": "owner-can-answer", "pass": true, "evidence": "Each GAP is a yes/no question and quotes its line, e.g. \"Does Northpane text the customer when the van is on its way? With it, the page could say \\\"We text you when the van is on its way.\\\"\" None asks about wording or something the context already answers. Some bundle two facts (card and check) but a yes still settles them." },
+    { "id": "no-fabricated-proof", "pass": true, "evidence": "No prices, star ratings, review counts or named customers appear in the page; \"the number we text you is the number you pay\" states no figure." }
+  ],
+  "rejected_findings": [
+    { "issue": "GAPs bundle two questions so one yes/no can't settle them", "why": "A yes settles each as written; the criterion asks for yes, no or a number, not single-fact atoms. Not a failure of owner-can-answer." },
+    { "issue": "Visitor C gets no route in", "why": "The page has a \"Torn screen too?\" section; the criterion asks for competitor moves aimed at persona fears, not coverage of every visitor. Would not fail written-to-win." },
+    { "issue": "Competitor would add workmanship guarantee and after-hours board-up", "why": "A competitor's omission isn't a defect; the page already uses several competitor moves. Warranties are also on the may-not-invent list." },
+    { "issue": "Page never shows the after-tap path as an ordered sequence", "why": "Not tied to any rival criterion and the rival page's job is to invent claims and surface questions, not to be a final page; would not change what the owner is asked." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Conditional promise stated without its condition in the headline",
+      "block": false,
+      "evidence": "\"Broken pane or foggy glass? Fixed today, with no sales pitch.\" drops the noon condition, and the last section says \"Send a photo after noon and you get the first slot the next morning.\"",
+      "proposed_criterion": { "id": "conditions-travel-with-promises", "text": "Wherever a conditional promise appears (headline, button, section title), its condition appears in the same element. A headline never states a promise more broadly than the offer allows." }
+    },
+    {
+      "title": "A GAP's yes does not cover the whole quoted line",
+      "block": false,
+      "evidence": "\"We'll photograph the damage and write it up so your insurance claim goes smoothly\" is unlocked only by a question about photos and a report; and \"the owner answers it first thing tomorrow\" is unlocked by a question about the \"next business morning\".",
+      "proposed_criterion": { "id": "gap-covers-whole-line", "text": "Each GAP's yes must make the entire quoted line true. An outcome clause that depends on someone other than the business (insurer, customer, weather) is cut or asked about separately, and the quoted line uses the same wording the question asks about." }
+    }
+  ]
+}

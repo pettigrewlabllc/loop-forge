@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { topoOrder, criteriaPath } from './spec.mjs';
+import { topoOrder, pageNodes, criteriaPath } from './spec.mjs';
 
 export function skillDirs(spec, env = process.env) {
   const fromEnv = (env.LOOPFORGE_SKILL_DIRS ?? '').split(':').filter(Boolean);
@@ -31,12 +31,12 @@ export function plan(spec, { env } = {}) {
       const p = resolve(spec.root, k);
       if (!existsSync(p)) acquire.push({ kind: 'knowledge', what: k, path: p, task: `Research and write ${k} (next to the task file), with sources.` });
     }
-    return { id, type: node.type, needs: node.needs ?? [], ready: acquire.length === 0, acquire };
+    return { id, type: node.type, needs: node.needs ?? [], ...(node.role ? { role: node.role } : {}), ready: acquire.length === 0, acquire };
   });
   if (spec.integration) {
     const t = spec.integration.type;
     const acquire = existsSync(criteriaPath(spec, t)) ? [] : [{ kind: 'criteria', what: t, path: criteriaPath(spec, t), task: `Write criteria for "${t}": what must hold across every step's output together?` }];
-    steps.push({ id: 'integration', type: t, needs: order, ready: acquire.length === 0, acquire });
+    steps.push({ id: 'integration', type: t, needs: pageNodes(spec), ready: acquire.length === 0, acquire });
   }
   return { task: spec.task, ready: steps.every((s) => s.ready), steps };
 }

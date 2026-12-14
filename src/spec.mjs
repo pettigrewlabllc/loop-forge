@@ -39,6 +39,13 @@ export function validateSpec(spec) {
       if (node.max_rounds !== undefined && !(Number.isInteger(node.max_rounds) && node.max_rounds > 0)) {
         errors.push(`nodes.${id}.max_rounds: positive integer`);
       }
+      if (node.role !== undefined && node.role !== 'rival') errors.push(`nodes.${id}.role: only "rival" is supported`);
+    }
+    // A rival invents on purpose. Its text must never reach another step or the page.
+    for (const [id, node] of Object.entries(spec.nodes)) {
+      for (const dep of node?.needs ?? []) {
+        if (spec.nodes[dep]?.role === 'rival') errors.push(`nodes.${id}.needs: "${dep}" is a rival step, and nothing may build on a rival's invented text`);
+      }
     }
     if (spec.nodes[INTEGRATION]) errors.push(`nodes.${INTEGRATION}: reserved name, use the top-level integration block`);
     if (errors.length === 0) {
@@ -79,6 +86,18 @@ export function topoOrder(spec) {
     throw new SpecError(`nodes: dependency cycle among ${stuck.join(', ')}`);
   }
   return order;
+}
+
+// A rival step writes the page a competitor with no facts to respect would write,
+// and turns each claim we can't back into a question for the owner. It runs with the
+// other steps, but it is never assembled into the page and never owns a fix.
+export function isRival(spec, id) {
+  return spec.nodes[id]?.role === 'rival';
+}
+
+// The steps whose text ends up on the page, in plan order.
+export function pageNodes(spec) {
+  return topoOrder(spec).filter((id) => !isRival(spec, id));
 }
 
 export function criteriaPath(spec, type) {

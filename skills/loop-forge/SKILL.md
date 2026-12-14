@@ -46,6 +46,8 @@ For each node in `plan` order, rounds 1..`max_rounds` (default 3). Paths: `$RUN/
 
 Dispatch subagents in the foreground, one at a time: each round depends on the last.
 
+**A node with `role: rival`** runs the same rounds, with `lf-rival` in place of `lf-generator`. It writes the output a competitor would write with no facts to respect, and one `GAP:` question in `gaps.md` for every claim the facts don't support. Tell the adversary and the judge it's a rival: inventing is the point, and the defects are a timid output, a claim with no question, or a question the owner can't settle with yes, no or a number. Nothing may `need` a rival, `assemble` leaves it out of the page, and it never owns an integration fix. Its questions reach the owner through `LF questions`, listed after the ones the page already needs.
+
 ## 2b. Integration — every step's output together
 
 If the task has an `integration` block, run it once every node has a `final.md`. Each step passing on its own doesn't mean they fit: a headline can promise a phone call while the only button sends a text, and no single step's judge can see both. Rounds 1..`integration.max_rounds` (default 2), in `$RUN/integration/round-<r>/`:

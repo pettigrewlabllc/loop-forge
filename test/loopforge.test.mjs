@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import * as YAML from '../vendor/yaml.mjs';
-import { loadSpec, validateSpec, topoOrder, loadCriteria, SpecError } from '../src/spec.mjs';
+import { loadSpec, validateSpec, topoOrder, pageNodes, loadCriteria, SpecError } from '../src/spec.mjs';
 import { runCheck, readingGrade } from '../src/checks.mjs';
 import { gate, addCandidates, promote, quotes, routeIntegration, descendants, staleNodes } from '../src/gate.mjs';
 import { record, readLedger, band } from '../src/ledger.mjs';
@@ -31,9 +31,10 @@ function exampleCopy() {
 
 const tiny = (nodes) => ({ task: 't', goal: 'g', path: 'x', nodes });
 
-test('the shipped example validates and orders persona -> narrative -> hero-copy -> cta', () => {
+test('the shipped example validates and orders persona -> rival -> narrative -> hero-copy -> cta', () => {
   const { spec } = exampleCopy();
-  assert.deepEqual(topoOrder(spec), ['persona', 'narrative', 'hero-copy', 'cta']);
+  assert.deepEqual(topoOrder(spec), ['persona', 'rival', 'narrative', 'hero-copy', 'cta']);
+  assert.deepEqual(pageNodes(spec), ['persona', 'narrative', 'hero-copy', 'cta']);
 });
 
 test('topological order is deterministic: ties keep declaration order', () => {
@@ -411,4 +412,54 @@ test('loopforge questions --out writes the file', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'bin/loopforge.mjs'), 'questions', join(ROOT, 'examples/window-repair/task.yaml'), join(ROOT, 'examples/window-repair/runs-sample/run-4'), '--out', out], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(out, 'utf8'), /^# Questions for the owner/);
+});
+
+test('nothing may build on a rival step, and role only takes "rival"', () => {
+  assert.throws(() => validateSpec(tiny({ r: { type: 'x', brief: '.', role: 'rival' }, a: { type: 'x', brief: '.', needs: ['r'] } })), /rival step/);
+  assert.throws(() => validateSpec(tiny({ a: { type: 'x', brief: '.', role: 'helper' } })), /only "rival"/);
+  assert.ok(validateSpec(tiny({ a: { type: 'x', brief: '.' }, r: { type: 'x', brief: '.', role: 'rival', needs: ['a'] } })));
+});
+
+test("a rival's invented text never reaches the assembled page", () => {
+  const { dir } = exampleCopy();
+  const runDir = join(dir, 'run');
+  for (const id of ['persona', 'rival', 'narrative', 'hero-copy', 'cta']) {
+    mkdirSync(join(runDir, id), { recursive: true });
+    writeFileSync(join(runDir, id, 'final.md'), id === 'rival' ? 'We are rated 5 stars by everyone.' : `Text for ${id}.`);
+  }
+  const page = execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8' });
+  assert.doesNotMatch(page, /rival|5 stars/);
+  assert.match(page, /<!-- node: persona -->[\s\S]*<!-- node: narrative -->/);
+  rmSync(join(runDir, 'rival'), { recursive: true });
+  assert.doesNotThrow(() => execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8', stdio: 'pipe' }), 'a rival with no final does not block assembly');
+});
+
+test('an integration failure owned by the rival is unrouted, never a reopen', () => {
+  const { spec } = exampleCopy();
+  const r = routeIntegration(spec, [{ id: 'facts-agree', kind: 'rubric', pass: false, owner: 'rival' }]);
+  assert.deepEqual(r.reopen, []);
+  assert.deepEqual(r.unrouted, ['facts-agree']);
+});
+
+test("the rival's questions come after the page's, unless a page step needs the same fact", async () => {
+  const { questions, questionsMarkdown } = await import('../src/questions.mjs');
+  const { dir, spec } = exampleCopy();
+  const put = (id, text) => { mkdirSync(join(dir, 'run', id, 'round-1'), { recursive: true }); writeFileSync(join(dir, 'run', id, 'round-1', 'gaps.md'), text); };
+  put('rival', 'GAP: Will Northpane show its license before starting? With it, the page could say "We show you our license first."\nGAP: Business hours. With it, the page could say "Open 7 to 7."');
+  put('persona', 'GAP: Business hours. With it, A.');
+  const qs = questions(spec, join(dir, 'run'));
+  assert.deepEqual(qs.map((q) => [q.ask, q.rival_only]), [['Business hours', false], ['Will Northpane show its license before starting?', true]]);
+  const md = questionsMarkdown(qs);
+  assert.match(md, /1\. \*\*Business hours\*\* \(blocks persona, rival\)/);
+  assert.match(md, /## Lines a competitor would use[\s\S]*2\. \*\*Will Northpane show its license/);
+});
+
+test("a step's own questions never merge with each other, only across steps", async () => {
+  const { questions, parseGaps } = await import('../src/questions.mjs');
+  assert.deepEqual(parseGaps('GAP: How many days does it take? With a number, the page could say "3 days."'), [{ ask: 'How many days does it take?', unlocks: 'the page could say "3 days."' }]);
+  const { dir, spec } = exampleCopy();
+  mkdirSync(join(dir, 'run', 'rival', 'round-1'), { recursive: true });
+  writeFileSync(join(dir, 'run', 'rival', 'round-1', 'gaps.md'), 'GAP: Does Northpane take payment only after the work is done? With it, A.\nGAP: Does Northpane take payment by card? With it, B.');
+  const qs = questions(spec, join(dir, 'run'));
+  assert.equal(qs.length, 2, 'the rival split these on purpose');
 });

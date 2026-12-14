@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "note",
+      "issue": "Step 2 of the process drops the business-hours qualifier, so it states an unconditional response time the context doesn't give, and no GAP asks about it.",
+      "evidence": "Line 9: \"The owner texts back a quote, usually within the hour.\" The context only supports \"usually answered within the hour during business hours\" (line 3 keeps that qualifier; line 9 doesn't). A visitor reading the steps at 9pm takes it as a promise for tonight. Either keep the qualifier or add a GAP asking whether quotes are answered within the hour outside business hours."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Two sections make incompatible promises to the same after-dark visitor, and the GAPs that unlock them (11 and 21) can't both be answered yes without the page contradicting itself.",
+      "evidence": "Line 20: \"Broken after dark? Text a photo and we'll board it up tonight.\" Line 29: \"Sent tonight? The owner answers it first thing the next business morning.\" Visitor A with a broken pane at night is told both that someone comes tonight and that nobody replies until morning. The owner gets no signal that these questions depend on each other.",
+      "proposed_criterion": { "id": "rival-claims-consistent", "text": "No two claims in the rival page may promise different outcomes to the same visitor in the same situation; when two GAPs can't both be yes, the gaps file says so and asks them as one question." }
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "Two GAPs are phrased as negatives, so a one-word answer is ambiguous.",
+      "evidence": "GAP 2: \"Does Northpane take no payment of any kind, deposit included, until the work is done?\" GAP 6: \"Does Northpane never ask a customer to sign on the same day as the quote or visit?\" An owner who answers \"no\" could mean \"we don't take a deposit\" or \"no, we do take one\". Phrase them positively (\"Does Northpane ever take a deposit before the work is done?\") so yes or no settles it."
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "One GAP asks something the task context already answers.",
+      "evidence": "GAP 17: \"Does Northpane take screen-only jobs, with no glass work?\" The goal lists \"screen repair\" as one of the three services, and the persona map's Visitor C is the torn-screen-only customer, so the context plainly implies screen-only jobs. The question wastes the owner's time and makes it look like the writer didn't read the brief."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page skips the foggy-window move a real competitor would lead with: checking whether the failed seal is still under the window maker's warranty.",
+      "evidence": "The knowledge file notes \"Existing warranty: seal failure may be covered\" as something customers check. Line 14 talks only about swapping the glass. A competitor would write \"We check whether your window's seal is still under the manufacturer's warranty before we quote\". That isn't an invented Northpane warranty, so it's fair game as a GAP. Visitor B, who is comparing and not rushing, is exactly who that line wins.",
+      "proposed_criterion": { "id": "rival-uses-knowledge-checks", "text": "For every item in the knowledge file's 'what they check before hiring' list, the rival page either makes a claim that answers it (with a GAP if unsupported) or deliberately leaves it out with a reason in gaps.md." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Visitor B's actual trigger, a salesperson pitching all new windows, gets no direct offer of a second opinion.",
+      "evidence": "The persona map's Visitor B trigger is \"maybe a salesperson already pitching all new windows\", and the knowledge file cites a case with 18 windows pitched. Line 14 covers glass-only but never says \"Got a quote for all new windows? Text us the photo and get a second opinion.\" A competitor aims straight at the moment the visitor is in, not just at the fear in general.",
+      "proposed_criterion": { "id": "rival-names-each-trigger", "text": "Each visitor's trigger in the persona map gets at least one line in the rival page that names that situation directly, not just the fear behind it." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Several FTC scam red flags from the knowledge file go unanswered, even though they're exactly what a competitor would turn into reassurance.",
+      "evidence": "The knowledge file lists: \"asks you to sign over an insurance check\", \"blank contract\", and \"Written contract with license number, dates and payment schedule.\" Line 17 covers sign-now pressure and card-or-check, but nothing says \"We never ask you to sign over your insurance check\" or \"Your quote comes in writing with our license number on it.\" Visitor A is filing an insurance claim and is the one most exposed to that scam.",
+      "proposed_criterion": { "id": "rival-answers-each-red-flag", "text": "Each scam red flag in the knowledge file either gets a claim in the rival page that rules it out (with a GAP if unsupported) or a line in gaps.md saying why it was left out." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page doesn't address the defog-versus-replace confusion or the fear of living with a board-up for weeks, both of which the knowledge file flags.",
+      "evidence": "The knowledge file says \"Defogging is cosmetic and may return\" and \"some people live with boarded windows for months.\" A competitor would write \"We replace the sealed glass, not a defog spray, so the fog doesn't come back\" and \"A board-up from us is a stopgap until the glass goes in, not for weeks.\" Line 20 offers a board-up tonight and then says nothing about when the real glass goes in."
+    }
+  ]
+}
