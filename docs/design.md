@@ -85,7 +85,7 @@ Assemble the nodes and run criteria that only exist across them: the narrative a
 
 ### L3 — meta (offline)
 
-Runs as a scheduled job, not in the user's session. Takes the archive of runs and tries challenger versions of skills, node loops and rubrics (GEPA-style reflective edits, ADAS-style new loop shapes). A challenger is promoted only if it beats the champion on a **held-out exam** it never trained on. The meta layer may never edit the judge or the exam. Reward hacking is the documented failure mode (DGM), so the exam lives outside its reach.
+Runs in the user's own Claude Code session, on their plan: Loop Forge never calls a model itself and has no keys or service of its own (see `docs/learn-loop.md`). Takes the archive of runs and tries challenger versions of skills, node loops and rubrics (GEPA-style reflective edits, ADAS-style new loop shapes). A challenger is promoted only if it beats the champion on a **held-out exam** it never trained on. The meta layer may never edit the judge or the exam. Reward hacking is the documented failure mode (DGM), so the exam lives outside its reach.
 
 ## How it gets deterministic over time
 
