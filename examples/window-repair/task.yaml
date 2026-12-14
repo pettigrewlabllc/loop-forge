@@ -15,6 +15,8 @@ context:
     - Licensed and insured
     - Two vans, owner does every quote
     - Quote by photo, usually answered within the hour during business hours
+    # The owner's call, 2026-12-13, answering question 1 from `loopforge questions`.
+    - Replaces only the glass when the window frame is fine, not the whole window
   facts_you_may_not_invent: ratings, review counts, years in business, prices, warranties
 
 nodes:

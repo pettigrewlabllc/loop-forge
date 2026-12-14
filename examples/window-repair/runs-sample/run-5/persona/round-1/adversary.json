@@ -1,0 +1,64 @@
+{
+  "findings": [
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Visitor B's belief drops the condition on the only fact that proves it, so later nodes can promise glass-only work unconditionally.",
+      "evidence": "Belief: \"**B:** 'They'll replace the glass, not sell me new windows.' The glass-only fact proves it.\" The allowed fact is \"Replaces only the glass when the window frame is fine\", and the knowledge file says full replacement makes sense \"with frame damage, old age, or several failed seals\". A visitor B with old windows or several failed seals (the 18-window case) is exactly who the unconditional belief overpromises to. Fear 1's answer keeps \"when the frame is fine\"; the belief built on it does not."
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Fear 1's answer is assigned to Visitor A even though A's frame is the one most likely not to be fine, and the map marks that case unanswerable two lines later.",
+      "evidence": "Fear 1 is tagged \"(A, B)\" with the answer \"replaces only the glass when the frame is fine\", while fear 4 (A) says \"The board-up wrecked my frame\" is \"Unanswerable with current facts\". A storm, break-in or impact visitor whose frame is damaged gets no answer to fear 1 either, and A's belief \"the pane gets replaced today\" never says it depends on the frame. The map should say the glass-only answer covers A only when the frame survived."
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Fear 2 is marked fully answered, but one of the two facts given does not answer pressure or scam tactics at all.",
+      "evidence": "\"**'Is this a scam? Will they pressure me?'** (A) Answer: licensed and insured; the owner does every quote.\" Licensed and insured answers the FTC's \"no license or proof of insurance\" flag. \"The owner does every quote\" answers none of the FTC flags the knowledge file lists (sign-now discount, signing over an insurance check, full payment up front, cash or app payment). The pressure half should be marked partly answered, as fear 3 is, so the copy node doesn't treat the owner fact as an anti-pressure promise."
+    },
+    {
+      "criterion": "thin-evidence-stays-labelled",
+      "severity": "note",
+      "issue": "Visitor B's urgency claim drops the knowledge file's 'inferred' label and adds an inference of its own.",
+      "evidence": "Output: \"**Not urgent:** a 'fix soon' problem, so they compare rather than rush.\" The knowledge file says \"Foggy seal and torn screen are low urgency... (inferred from This Old House's framing)\". The label is gone, and \"so they compare rather than rush\" is not in the knowledge file as a claim about foggy-window visitors. It is the map's own reasoning presented as fact."
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "Visitor A gets only a speed belief, though the knowledge file's sharpest source on this visitor is about post-storm scams, so trust is the belief most likely to stop a stranger tapping.",
+      "evidence": "A's only belief is \"If I text a photo before noon, the pane gets replaced today.\" Fear 2 (scam, pressure) is tagged to A alone and sourced from the FTC's 'scams after weather emergencies' page, yet no A belief says 'these are a legitimate local company', which the allowed facts (licensed and insured, two vans, owner does every quote) can prove. The criterion allows two beliefs. A storm visitor told 'replaced today' by a stranger is the pitch the FTC warns about."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map leaves out what visitors check before they hire, so later nodes can't see which of those checks the page fails, and reviews are the big one.",
+      "evidence": "The knowledge file has a whole section, \"What they check before calling or hiring\": license confirmed with the state, online reviews and a 'scam' or 'complaint' search, several bids, an existing warranty that may cover seal failure, frame protection and insurance documentation. The output keeps none of it. A comparing visitor B will look for reviews, which the page may not invent, and may learn their seal failure is under warranty. Nothing tells the narrative or copy node to plan for those checks failing rather than hope they don't happen.",
+      "proposed_criterion": {
+        "id": "pre-hire-checks-mapped",
+        "text": "Lists the checks the knowledge file says visitors make before hiring and marks each as passed on the page (with the allowed fact), passed off the page (e.g. the visitor can verify the licence themselves), or failed with current facts, so later nodes know which doubts the page has to live with."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Facts that carry conditions lose them when they are restated as beliefs, which is how later nodes end up promising more than the company offers.",
+      "evidence": "Two instances in this map: B's belief drops \"when the window frame is fine\", and A's belief \"the pane gets replaced today\" drops the same frame condition, which the offer implicitly depends on because Northpane replaces glass, not frames. The offer-limits criterion only covers time cutoffs, hours and service area, not conditions on what the work covers.",
+      "proposed_criterion": {
+        "id": "belief-keeps-fact-conditions",
+        "text": "When a belief is proved by a fact that carries a condition (frame is fine, before noon, during business hours), the belief states that condition or names which visitors it excludes. A belief never reads as broader than the fact behind it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map throws away the knowledge file's phrasings, so the copy node has no visitor language to write the headline from.",
+      "evidence": "The knowledge file's \"How people say it\" lists \"Do I really need all new windows, or just the glass?\", \"Somebody put plywood over my broken window, now what?\" and likely queries such as \"double pane window replace glass only\". The output has no phrasing section, and its fear quotes are the writer's own summaries. Downstream, hero-copy will invent wording instead of matching what the visitor typed or said.",
+      "proposed_criterion": {
+        "id": "visitor-language-carried",
+        "text": "For each visitor, carries forward the phrasings and likely search queries from the knowledge file that fit them, with their thin or paraphrased labels, so copy nodes can match the visitor's wording instead of inventing it."
+      }
+    }
+  ]
+}

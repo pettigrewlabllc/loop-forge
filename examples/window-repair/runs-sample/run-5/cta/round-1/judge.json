@@ -1,0 +1,32 @@
+{
+  "criteria": [
+    { "id": "placed-on-relief", "pass": true, "evidence": "Instance 1 sits \"under the supporting line\" that \"has already said glass only and a free quote\"; instance 2 is \"after 'During business hours, we usually answer within the hour.'\"; instance 3 follows \"Past noon? The photo quote is still free, and you see it before anyone comes out.\" which is a reassurance, and the output states the button \"never appears in Section 1's opening\" or beat 2." },
+    { "id": "one-action", "pass": true, "evidence": "\"One action everywhere: tap **Get a same-day quote** and send a photo.\" and \"Same label, same action, every time.\" No second ask appears." },
+    { "id": "reassurance-is-true", "pass": true, "evidence": "Lines use allowed facts only: \"The photo quote is free\", \"Licensed and insured, and the owner does every quote.\", \"If the frame is fine, we replace just the glass, not the whole window.\" Each names a persona-map fear: \"(fear 3)\", \"(fear 2)\", \"(fear 1)\". No prices, ratings or warranties." }
+  ],
+  "rejected_findings": [
+    { "issue": "Instance 3 is placed after bad news for the after-noon broken-pane visitor", "why": "The preceding line is \"Past noon? The photo quote is still free...\", which reassures rather than worries; the adversary's gripe is that the reassurance beside the button does not fit that visitor, which is a different rule and not a worry at the button." },
+    { "issue": "Hero reassurance overclaims removing the overcharge fear", "why": "The output says \"They get a quote before anyone shows up, and it costs nothing\", and the persona map itself lists fear 3 as \"Partly answered\" by this exact fact; the output does not claim a fair price." },
+    { "issue": "No reassurance speaks to the torn-screen visitor / rationale claims screen visitors are served", "why": "The instance 3 rationale says \"have just been told they're welcome too\", which refers to the preceding line, not to the reassurance. Visitor C's must-believe (free photo quote) is met by the hero line \"The photo quote is free\"." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Reassurance lines repeat the sentence just above them",
+      "block": false,
+      "evidence": "Hero: reassurance \"The photo quote is free, so you see it before anyone comes out.\" sits under a supporting line ending \"and the photo quote is free\". Instance 2: \"Licensed and insured, and the owner does every quote.\" repeats Section 1's last sentence \"We're licensed and insured, and the owner does every quote.\"",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button answers a doubt the visitor could still have at that point, and does not repeat the sentence they read just above it."
+      }
+    },
+    {
+      "title": "Spec never states what tapping the button does on phone vs desktop",
+      "block": false,
+      "evidence": "\"tap **Get a same-day quote** and send a photo. The page has no phone number, so there is no second ask\" gives no tap outcome on any device.",
+      "proposed_criterion": {
+        "id": "tap-outcome-specified",
+        "text": "The CTA spec states exactly what happens when the button is tapped on a phone and on a desktop, and promises nothing the link type cannot do."
+      }
+    }
+  ]
+}

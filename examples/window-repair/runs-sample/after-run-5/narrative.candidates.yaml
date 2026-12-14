@@ -1,0 +1,48 @@
+type: narrative
+candidates:
+  - id: conditions-ride-with-promises
+    kind: rubric
+    text: Any beat built on a conditional offer states the condition in the beat's
+      headline idea, not only its detail, and the visitor the condition excludes
+      is given their own feeling in that same beat, never hope that a later beat
+      has to walk back.
+    why: "'**Glass in today.** Same-day pane replacement when the call comes in
+      before noon ... Feel: hope that this ends today.' The after-noon visitor
+      is given hope that beat 4 then walks back; hero-copy could write an
+      unconditional headline from this."
+    seen: 2
+    sources:
+      - window-repair-landing/narrative
+  - id: every-persona-has-an-entry
+    kind: rubric
+    text: For each visitor type in the persona map, the narrative names the beat
+      where that visitor's reason to act lands. A secondary visitor may share
+      beats with the primary one but cannot appear only in a parenthesis.
+    why: "Beat 1: '(or the fogged one, or the torn screen)'. Beats 2 to 5 give B and
+      C no entry point, though the persona map says the free quote is their
+      reason to act."
+    seen: 2
+    sources:
+      - window-repair-landing/narrative
+  - id: covers-mapped-edge-visitors
+    kind: rubric
+    text: Every out-of-limits visitor listed in the persona map (time cutoffs,
+      hours, service limits) has a line in the narrative saying what they should
+      feel, built only from facts that hold for them.
+    why: Beat 4 covers only 'usually answered within the hour during business hours;
+      after noon, that photo still gets the owner looking at the job.' The
+      persona map's 'Anyone after business hours' visitor gets no feeling.
+    seen: 2
+    sources:
+      - window-repair-landing/narrative
+  - id: turn-promise-holds-for-every-invited-visitor
+    kind: rubric
+    text: Any promise in the turn beat must be true for every visitor the opening
+      beat invites in; if it only covers some of them, the beat names which.
+    why: 'Beat 1: "or the glass has gone foggy between the panes". Beat 4: "Text a
+      photo before noon and the pane gets replaced today." No input says foggy
+      sealed-unit fixes are same day; the goal lists them as a separate
+      service.'
+    seen: 1
+    sources:
+      - window-repair-landing/narrative

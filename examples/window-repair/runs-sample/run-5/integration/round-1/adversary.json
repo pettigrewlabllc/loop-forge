@@ -1,0 +1,60 @@
+{
+  "findings": [
+    {
+      "criterion": "asks-match-actions",
+      "severity": "block",
+      "owner": "cta",
+      "issue": "The only route is texting a photo, but no step says what the button does or what a visitor who can't text from this device should do, and the page has no number, form or upload as a fallback.",
+      "evidence": "Headline: \"Text a photo before noon and get new glass today.\" CTA: \"One action everywhere: tap Get a same-day quote and send a photo. The page has no phone number, so there is no second ask (no \"call us\", no form, no \"learn more\").\" A homeowner reading on a laptop or tablet is told to text, taps a button whose label says \"quote\", not \"text\", and either gets nothing or an SMS handler that doesn't open. Nothing on the page gives them a number to text from their phone, so they can't act at all.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "conditions-travel-with-promises",
+      "severity": "note",
+      "owner": "cta",
+      "issue": "The button label promises a same-day quote, but a quote is only \"usually answered within the hour during business hours\", and the reassurance beside the last button, which is aimed at late visitors, doesn't carry that condition.",
+      "evidence": "Final button: \"Get a same-day quote\", sitting right after \"Past noon? The photo quote is still free...\", with reassurance \"If the frame is fine, we replace just the glass\". The CTA step's own gaps.md says the hours gap exists \"so 'same-day quote' doesn't overpromise at night\", yet the reassurance beside that button says nothing about when a photo sent at night gets answered. A 9pm visitor reads the label as a promise of a same-day quote. The label is fixed by the task goal, so the reassurance line is the place to carry the condition, for example by saying the photo gets answered during business hours.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "conditions-travel-with-promises",
+      "severity": "note",
+      "owner": "hero-copy",
+      "issue": "The same-day replacement promise in the headline and Section 2 has no frame condition, though the persona step limits replacing only the glass to windows whose frame is fine, and the primary visitor (storm or board-up) is the one most likely to have a damaged frame.",
+      "evidence": "Headline: \"Broken window? Text a photo before noon and get new glass today.\" Section 2: \"Text us a photo of the broken pane before noon, and we replace it today.\" Persona: \"If the frame is damaged, glass-only replacement isn't promised.\" The persona step also lists 'the board-up wrecked my frame' as unanswerable. A storm visitor with a split frame reads an unconditional same-day promise that the next line (\"If the frame is fine...\") quietly takes back.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "facts-agree",
+      "severity": "note",
+      "owner": "hero-copy",
+      "issue": "The steps disagree about where the buttons go: hero-copy places a button in the hero and at the end of Section 3 only, while cta specifies three, including one at the end of Section 2, plus a reassurance line beside each that the hero-copy text doesn't contain.",
+      "evidence": "hero-copy shows **Button:** in the Hero and \"[Get a same-day quote]\" after Section 3, with nothing after \"During business hours, we usually answer within the hour.\" CTA: \"The button appears three times... 2. End of Section 2... after 'During business hours, we usually answer within the hour.'\" Whoever assembles the page has two conflicting layouts and no single source for the reassurance lines.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "owner": "cta",
+      "issue": "The hero zone says the quote is free twice in a row, because the CTA reassurance repeats the supporting line it sits under. The repetition spends the one line beside the first button on something already said.",
+      "evidence": "Supporting line: \"...and the photo quote is free.\" Reassurance directly beside the hero button: \"The photo quote is free, so you see it before anyone comes out.\" The scam fear, 'Licensed and insured, and the owner does every quote', the primary visitor's biggest worry before acting fast, doesn't show up until the second button, below the fold.",
+      "proposed_criterion": { "id": "reassurance-adds-new-proof", "text": "A reassurance line beside a call to action must answer a fear the text right above it hasn't already answered; it never restates the line it sits under." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "owner": "persona",
+      "issue": "No step says where Northpane works, and no gaps.md lists the service area as unknown. A 'near me' searcher can't tell whether a two-van company will come to them, and the same-day promise means nothing without that.",
+      "evidence": "Task: \"a two-van window repair company in a mid-sized US city.\" The knowledge file's likely queries are \"broken window repair near me\" and \"emergency window repair\". The persona step's 'Who falls outside the offer' covers after noon, after hours and callers, but not people outside the service area, so the area appears nowhere on the page or in any gaps file.",
+      "proposed_criterion": { "id": "local-scope-stated-or-gapped", "text": "A page for a local service either states where the service works or its persona step lists the service area as a gap; a same-day or on-site promise never appears without one or the other." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "owner": "cta",
+      "issue": "Nothing tells the visitor what happens after they tap and send: who replies, how fast (within the stated hours) and what the reply contains. So the one ask on the page carries an unknown step for a wary visitor who expects pressure.",
+      "evidence": "Section 3: \"Tap the button and send us a photo.\" The knowledge file's scam red flags (pressure, payment up front) are exactly what an unknown next step makes a visitor worry about. The page could say, using known facts only, that the owner replies by text with a quote.",
+      "proposed_criterion": { "id": "next-step-after-tap-named", "text": "Beside the primary action, the page says in known facts what happens right after the visitor takes it (who responds, through what channel, and within what stated window)." }
+    }
+  ]
+}

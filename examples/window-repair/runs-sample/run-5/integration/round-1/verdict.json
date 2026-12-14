@@ -1,0 +1,94 @@
+{
+  "task": "window-repair-landing",
+  "node": "integration",
+  "type": "integration",
+  "rubric_version": 1,
+  "round": 1,
+  "output_name": "page.md",
+  "context_hash": "a69d1be328ff",
+  "pass": true,
+  "results": [
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "asks-match-actions",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Headline \"Text a photo before noon and get new glass today.\" matches Section 3 \"Tap the button and send us a photo.\" and the CTA step's \"tap Get a same-day quote and send a photo\"; no step asks for a call and every ask has the one button to do it. The laptop case is a separate reusable rule (action-works-on-every-device), not a mismatch between ask and button."
+    },
+    {
+      "id": "conditions-travel-with-promises",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "The noon cutoff travels everywhere: \"before noon\" in the headline, \"Text us a photo of the broken pane before noon, and we replace it today\", \"Past noon? The photo quote is still free\". \"During business hours, we usually answer within the hour\" carries its condition. The frame condition on same-day replacement is not part of the owner's offer text, so it is not a promise condition that went missing."
+    },
+    {
+      "id": "unknowns-stay-unknown",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "No step states business hours, insurance paperwork, frame protection or an after-noon replacement: the CTA step says \"No business hours, and no promise about frames, insurance paperwork or cleanup\" and \"Never say or imply same-day replacement for a photo sent after noon.\" Page text only says \"During business hours\" without defining them."
+    },
+    {
+      "id": "facts-agree",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Free photo quote, glass-only \"If the frame is fine\", \"Licensed and insured, and the owner does every quote\" and the noon cutoff read the same in every step. Hero-copy places a button in the hero and after Section 3 while the CTA step adds one after Section 2, but that is additive layout from the step whose brief is button placement, not a contradicted fact."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Page action cannot be done from a laptop or tablet and shows no number to text",
+      "block": false,
+      "owner": "cta",
+      "evidence": "\"The page has no phone number, so there is no second ask (no \"call us\", no form, no \"learn more\").\" The only action is a button that opens a text with a photo; a visitor on a desktop has no way to follow it and no number to text from a phone.",
+      "proposed_criterion": {
+        "id": "action-works-on-every-device",
+        "text": "The page's only action must work for a visitor on a phone and on a desktop, and the page must show the contact detail (number or address) the action uses, so a visitor whose device can't follow the link can still act."
+      }
+    },
+    {
+      "title": "Hero reassurance repeats the supporting line it sits under",
+      "block": false,
+      "owner": "cta",
+      "evidence": "Supporting line: \"the photo quote is free.\" Reassurance beside the hero button: \"The photo quote is free, so you see it before anyone comes out.\" The licensed-and-insured proof does not appear until the second button.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-new-proof",
+        "text": "A reassurance line beside a call to action must answer a fear the text right above it hasn't already answered; it never restates the line it sits under."
+      }
+    },
+    {
+      "title": "Service area appears nowhere and is not listed as a gap",
+      "block": false,
+      "owner": "persona",
+      "evidence": "Task: \"a two-van window repair company in a mid-sized US city\"; the page promises \"get new glass today\" and no gaps.md lists where Northpane works.",
+      "proposed_criterion": {
+        "id": "local-scope-stated-or-gapped",
+        "text": "A page for a local service either states where the service works or its persona step lists the service area as a gap; a same-day or on-site promise never appears without one or the other."
+      }
+    },
+    {
+      "title": "Nothing says what happens after the visitor taps and sends the photo",
+      "block": false,
+      "owner": "cta",
+      "evidence": "Section 3: \"Tap the button and send us a photo.\" No text says who replies or by what channel, which matters to a visitor wary of pressure.",
+      "proposed_criterion": {
+        "id": "next-step-after-tap-named",
+        "text": "Beside the primary action, the page says in known facts what happens right after the visitor takes it (who responds, through what channel, and within what stated window)."
+      }
+    }
+  ],
+  "reopen": [],
+  "rerun": [],
+  "unrouted": [],
+  "candidates_added": [
+    "reassurance-adds-new-proof",
+    "local-scope-stated-or-gapped",
+    "next-step-after-tap-named"
+  ]
+}
