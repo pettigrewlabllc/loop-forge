@@ -1,0 +1,60 @@
+{
+  "findings": [
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "block",
+      "issue": "The resume's headline and summary give Dana an analyst title with no GAP line that quotes either.",
+      "evidence": "The header reads \"# Dana Reyes, Operations Analyst\" and the summary opens \"Logistics operations analyst with four years\". The only title GAP quotes the Harbor Point job line (\"Dispatch Coordinator and Operations Analyst, Harbor Point Logistics\"), so the two most visible title claims, the kind readers check hardest (title is the most-lied-about item in resume-reader.md section 3), have no question that would unlock or kill them."
+    },
+    {
+      "criterion": "candidate-can-answer",
+      "severity": "note",
+      "issue": "Several result GAPs ask whether a number moved, not whether Dana's work moved it, so a yes still doesn't support the credit the line gives her.",
+      "evidence": "GAP 1 asks \"After Dana started the late-delivery sheet, did late deliveries at Harbor Point go down\" to unlock \"root-cause analysis cut late deliveries 18%\"; GAP 11 asks \"Did waste at Corner Market go down while Dana tracked it\" to unlock \"cutting waste 10%\". Both lines credit her for the drop; the questions only establish timing. A candidate who says yes would then be defending causation in the interview, which is the unverifiable fear the fit map names."
+    },
+    {
+      "criterion": "candidate-can-answer",
+      "severity": "note",
+      "issue": "The title GAP invites an answer that cannot support the line it unlocks.",
+      "evidence": "GAP 7 asks \"Was Dana ever given an analyst or operations title at Harbor Point, even informally (yes or no)?\" An informal yes does not license \"Dispatch Coordinator and Operations Analyst\" as a formal job header, which a reference check would contradict. The question should ask what her official title was."
+    },
+    {
+      "criterion": "tags-are-honest",
+      "severity": "note",
+      "issue": "Three tags name a fear their line does not answer, which pushes weak questions up the candidate's list.",
+      "evidence": "GAP 7 (the analyst title) is tagged \"[answers: can't-do-the-job]\" but a bolted-on title answers no duty, and the fit map lists it as what triggers \"inflated\". GAP 10 (\"Tracked inventory and shrink in Excel\" at a grocery) and GAP 11 (\"cutting waste 10%\" at a grocery) are both tagged can't-do-the-job, the fit map's \"main risk\", but grocery shrink says little about freight operations duties. At most GAP 10 speaks to the Excel requirement."
+    },
+    {
+      "criterion": "tags-are-honest",
+      "severity": "note",
+      "issue": "Tags leave out the posting requirement each line actually targets, so nine of eleven questions tie on one catch-all tag and the ranking can't tell them apart.",
+      "evidence": "GAP 3 (\"Presented weekly on-time performance findings to managers and drivers\") maps to the fit map's \"Explaining findings to managers and drivers\" requirement, GAP 1 and GAP 4 to \"Improving a process with data\", and GAP 2 to \"Dashboards\". All four are tagged only \"[answers: can't-do-the-job]\". The criterion asks for the posting requirements or fears the line speaks to, using the fit map's names. The partial-proof requirements are exactly where a yes matters most, and the tags hide them."
+    },
+    {
+      "criterion": "written-to-win",
+      "severity": "note",
+      "issue": "The rival skips the posting's named tools, the first thing a keyword-matching tailoring tool would add, so it understates the competition.",
+      "evidence": "The Skills line is \"Excel (pivot tables, VLOOKUP), Google Sheets, SQL (SELECT, JOIN, GROUP BY), logistics data, process improvement\". There's no Tableau, Power BI or Python, and SQL never appears as used on the job (for example \"queried delivery data in SQL\"). The criterion names \"tools from the posting\" as a required move. These are must-not-claim items, so they need no GAP. Still, leaving them out makes the rival look more honest than a real tool would be, and that weakens the comparison it exists for."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Some GAPs ask for a figure the candidate couldn't know or document, so a yes produces a number she can't defend.",
+      "evidence": "GAP 9 asks \"Did the store open on time on every shift Dana led (yes or no)?\" across three years of shifts, and GAP 8 asks for before-and-after ramp-up weeks for only 3 trainees. Nobody kept these numbers, so a confident answer is a guess that then reads as fact on the page.",
+      "proposed_criterion": {
+        "id": "gap-asks-what-she-could-know",
+        "text": "Each GAP asks for something the candidate could know first-hand or point to a record of. If an honest answer would be a guess (every shift over years, a before-and-after the employer never measured), the GAP says so or offers a weaker line a guess can't unlock."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "One line can hold several invented claims but gets one GAP, so a single yes can unlock all of them.",
+      "evidence": "GAP 3 asks about sharing findings and frequency, but its line also claims drivers were in the audience and that the sessions were presentations. GAP 6 asks only whether she built regular reports (yes or no), but its line also claims \"Pulled and cleaned delivery data\" and \"monthly\". A yes to the narrow question would be read as approving the whole line.",
+      "proposed_criterion": {
+        "id": "one-gap-per-invented-fact",
+        "text": "Each invented fact in a line (audience, frequency, scope, method, result) gets its own GAP or an explicit clause in one, so a yes covers only the fact it was asked about."
+      }
+    }
+  ]
+}

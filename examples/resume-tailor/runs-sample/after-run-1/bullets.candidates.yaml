@@ -1,0 +1,24 @@
+type: bullets
+candidates:
+  - id: no-split-facts
+    kind: rubric
+    text: No two bullets restate the same fact. When the facts cannot fill the
+      requested bullet count, write fewer distinct bullets and log a GAP, rather
+      than splitting one fact into several.
+    why: '"Ran store opening for a crew of 6." and "Ran store closing for the same
+      crew of 6." restate the single fact "ran opening and closing for a crew of
+      6" to reach the requested count.'
+    seen: 1
+    sources:
+      - resume-tailor/bullets
+  - id: terms-read-natural
+    kind: rubric
+    text: A posting term sits where a person describing the work would naturally put
+      it (as the object of the action), never appended as a label or
+      demonstrative ("this X data") whose only job is to match the posting.
+    why: '"Dispatch and the two shift managers used this logistics data daily." The
+      demonstrative "this logistics data" is there to echo the posting; the work
+      behind the term is real.'
+    seen: 1
+    sources:
+      - resume-tailor/bullets

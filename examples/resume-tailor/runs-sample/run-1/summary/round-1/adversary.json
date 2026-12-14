@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "criterion": "no-invented-facts",
+      "severity": "note",
+      "issue": "\"Four years\" is a duration computed from a year-only range, a number the facts never state.",
+      "evidence": "Output opens \"Four years as a dispatch coordinator\"; the fact is \"Dispatch coordinator, Harbor Point Logistics (fictional), 2021 to 2025\". With year-only dates the real tenure could be anywhere from just over 3 to nearly 5 years. Length of employment is the third most common resume lie (37%, knowledge file section 3), so it is exactly what a reader or background check compares against the dates. If Dana started late 2021 and left early 2025, the headline number is the first thing she has to walk back in the interview. The fit-map's 'four years' was copied here without checking."
+    },
+    {
+      "criterion": "leads-with-closest-experience",
+      "severity": "note",
+      "issue": "The summary skips the posting's own true phrase \"logistics data\", which its closest proof supports and the fit-map told it to use.",
+      "evidence": "The posting requires \"experience with transportation or logistics data\"; the fit-map says to use the posting's words (\"logistics data\", \"Excel\") where true. The output has \"Excel\" but describes the late-delivery sheet only as \"a shared Google Sheet tracking late deliveries and their causes\" and never calls it logistics or delivery data. Late deliveries and their causes at a logistics company are logistics data, so the true exact-match phrase is available. Leaving it out weakens the match for a recruiter scanning for required terms and for exact-match filters (knowledge file section 6, fear 3)."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The summary lists what Dana did but never connects it to the role she is applying for, so an analyst-hiring reader sees a dispatcher's summary.",
+      "evidence": "All three sentences describe past dispatch work and tools (\"scheduling drivers and routes\", \"Built a shared Google Sheet\", \"Works in Excel\"). Nothing tells the Kestrel hiring manager why a dispatcher fits an Operations Analyst role, and that is their main fear (can't-do-the-job). A good practitioner bridges with something true and defensible: say what the sheet was for (finding causes of late deliveries is process work with data) or state the move toward operations analysis as a goal, never as a title or achievement she doesn't have.",
+      "proposed_criterion": {
+        "id": "bridges-to-target-role",
+        "text": "When the candidate's title differs from the posting's, the summary names the target role's work and links the closest real experience to it, framed as purpose or intent and never as a title, result or skill the facts don't support."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Tenure is restated as a computed duration rather than left to the dated job header, which invites a mismatch the reader can check.",
+      "evidence": "\"Four years as a dispatch coordinator\" turns a date range the experience section will show (2021 to 2025) into a figure the reader can compare against it. A summary that restates a fact the bullets show in a stronger form makes the two sections able to disagree.",
+      "proposed_criterion": {
+        "id": "no-derived-durations",
+        "text": "Durations, counts and totals appear only as the facts give them; a summary never computes years of experience from year-only dates, and never restates a fact more strongly than the experience section does."
+      }
+    }
+  ]
+}

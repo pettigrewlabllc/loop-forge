@@ -416,7 +416,7 @@ test('loopforge questions --out writes the file', () => {
 
 test('nothing may build on a rival step, and role only takes "rival"', () => {
   assert.throws(() => validateSpec(tiny({ r: { type: 'x', brief: '.', role: 'rival' }, a: { type: 'x', brief: '.', needs: ['r'] } })), /rival step/);
-  assert.throws(() => validateSpec(tiny({ a: { type: 'x', brief: '.', role: 'helper' } })), /only "rival"/);
+  assert.throws(() => validateSpec(tiny({ a: { type: 'x', brief: '.', role: 'helper' } })), /one of "rival", "brief"/);
   assert.ok(validateSpec(tiny({ a: { type: 'x', brief: '.' }, r: { type: 'x', brief: '.', role: 'rival', needs: ['a'] } })));
 });
 
@@ -432,6 +432,20 @@ test("a rival's invented text never reaches the assembled page", () => {
   assert.match(page, /<!-- node: persona -->[\s\S]*<!-- node: narrative -->/);
   rmSync(join(runDir, 'rival'), { recursive: true });
   assert.doesNotThrow(() => execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8', stdio: 'pipe' }), 'a rival with no final does not block assembly');
+});
+
+test('a brief step must pass before assembly but stays off the page', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lf-brief-'));
+  writeFileSync(join(dir, 'task.yaml'), 'task: t\ngoal: g\nnodes:\n  map:\n    type: x\n    brief: working notes\n    role: brief\n  page:\n    type: y\n    brief: the page\n    needs: [map]\n');
+  const runDir = join(dir, 'run');
+  mkdirSync(join(runDir, 'page'), { recursive: true });
+  writeFileSync(join(runDir, 'page', 'final.md'), 'Reader text.');
+  assert.throws(() => execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8', stdio: 'pipe' }), /no final\.md yet for: map/);
+  mkdirSync(join(runDir, 'map'), { recursive: true });
+  writeFileSync(join(runDir, 'map', 'final.md'), 'Dashboards: no proof.');
+  const page = execFileSync('node', [CLI, 'assemble', join(dir, 'task.yaml'), runDir], { encoding: 'utf8' });
+  assert.match(page, /Reader text/);
+  assert.doesNotMatch(page, /no proof|node: map/);
 });
 
 test('an integration failure owned by the rival is unrouted, never a reopen', () => {

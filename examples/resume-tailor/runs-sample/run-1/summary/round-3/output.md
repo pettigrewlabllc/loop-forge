@@ -1,0 +1,1 @@
+Four years in logistics dispatch, coordinating drivers and routes across a 14-truck fleet. Made the late-delivery sheet that dispatch and both shift managers worked from every day. Looking to move from dispatch into operations analysis.

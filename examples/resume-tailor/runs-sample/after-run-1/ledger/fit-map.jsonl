@@ -1,0 +1,5 @@
+{"ts":"2026-12-14T00:24:31.297Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"fit-map","version":1,"rounds":1,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:24:31.297Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"fit-map","version":1,"rounds":1,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:24:31.297Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"fit-map","version":1,"rounds":1,"criterion":"every-requirement-mapped","pass":true}
+{"ts":"2026-12-14T00:24:31.297Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"fit-map","version":1,"rounds":1,"criterion":"proof-is-a-fact","pass":true}
+{"ts":"2026-12-14T00:24:31.297Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"fit-map","version":1,"rounds":1,"criterion":"fears-from-knowledge","pass":true}

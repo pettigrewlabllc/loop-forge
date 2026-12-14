@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The shift lead job splits one fact into two near-identical bullets to hit the requested count, which reads as padding.",
+      "evidence": "\"Ran store opening for a crew of 6.\" / \"Ran store closing for the same crew of 6.\" The facts give one line (\"ran opening and closing for a crew of 6\"). A hiring manager skimming sees the same bullet twice and reads it as filler, which feeds the ai-written fear and spends a line that proves nothing new. gaps.md asks about the duties, which is right, but the draft should not split a fact while waiting on the answer.",
+      "proposed_criterion": {
+        "id": "no-split-facts",
+        "text": "No two bullets restate the same fact. When the facts cannot fill the requested bullet count, write fewer distinct bullets and log a GAP, rather than splitting one fact into several."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A posting term is bolted onto a sentence as a label instead of describing the work, which reads as keyword placement.",
+      "evidence": "\"Dispatch and the two shift managers used this logistics data daily.\" The sheet is the thing they used; calling it \"this logistics data\" exists only to echo the posting's \"logistics data\" requirement. The work behind the term is real, so posting-terms-earned holds, but the phrasing is the tell a recruiter notices (keyword-stuffed, ai-written fears). \"used the sheet daily\" with \"delivery data\" in the first sentence would earn the same term naturally.",
+      "proposed_criterion": {
+        "id": "terms-read-natural",
+        "text": "A posting term sits where a person describing the work would naturally put it (as the object of the action), never appended as a label or demonstrative (\"this X data\") whose only job is to match the posting."
+      }
+    }
+  ]
+}

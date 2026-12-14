@@ -1,0 +1,25 @@
+type: summary
+version: 1
+changelog:
+  - "v1 2026-12-13: first version, provisional."
+criteria:
+  - id: leads-with-closest-experience
+    kind: rubric
+    text: Opens with the candidate's closest real experience to the posting, in the posting's own words where those words are true.
+  - id: no-invented-facts
+    kind: rubric
+    text: Every claim traces to a fact the context allows, no stronger than the fact. Nothing on the must-not-claim list, even by implication ("data-driven analyst" implies analyst work she hasn't done).
+  - id: length
+    kind: check
+    check: { max_words: 60 }
+  - id: short-sentences
+    kind: check
+    check: { max_sentence_words: 25 }
+  - id: no-buzzwords
+    kind: check
+    check:
+      must_not_match: ["results-driven", "dynamic", "synerg", "passionate", "proven track record", "detail-oriented", "self-starter", "go-getter"]
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

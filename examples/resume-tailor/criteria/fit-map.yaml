@@ -1,0 +1,21 @@
+type: fit-map
+version: 1
+changelog:
+  - "v1 2026-12-13: first version, provisional."
+criteria:
+  - id: every-requirement-mapped
+    kind: rubric
+    text: Every requirement and nice-to-have in the posting is listed, each with the candidate's proof from the facts or "no proof". None is skipped or merged away.
+  - id: proof-is-a-fact
+    kind: rubric
+    text: Every piece of proof is one of the facts the context allows, stated no stronger than the fact. Course work is not work experience; a tool used by others is not a tool the candidate built unless the fact says so.
+  - id: fears-from-knowledge
+    kind: rubric
+    text: Names the hiring reader's fears from the knowledge file that this resume must answer, using the knowledge file's short names, and for each says what in the facts answers it or that nothing does.
+  - id: length
+    kind: check
+    check: { max_words: 450 }
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

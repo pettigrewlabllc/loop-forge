@@ -1,0 +1,92 @@
+{
+  "task": "resume-tailor",
+  "node": "summary",
+  "type": "summary",
+  "rubric_version": 1,
+  "round": 3,
+  "output_name": "output.md",
+  "context_hash": "7573b75be943",
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "35 words (max 60)"
+    },
+    {
+      "id": "short-sentences",
+      "kind": "check",
+      "pass": true,
+      "evidence": "longest sentence 14 words (max 25)"
+    },
+    {
+      "id": "no-buzzwords",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "leads-with-closest-experience",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Opens \"Four years in logistics dispatch, coordinating drivers and routes across a 14-truck fleet.\" That is her closest real experience, and it uses the posting's word \"logistics\", which is true. The criterion governs what the summary opens with, not whether Excel or SQL appear."
+    },
+    {
+      "id": "no-invented-facts",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"Four years in logistics dispatch\" is computed from the fact \"2021 to 2025\", which could be just over 3 to nearly 5 years. That states the tenure more strongly than the fact does. Other claims trace: \"14-truck fleet\", \"the late-delivery sheet that dispatch and both shift managers worked from every day\"."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Closing sentence states a wish, not an offer",
+      "block": false,
+      "evidence": "\"Looking to move from dispatch into operations analysis.\" It states what Dana wants and frames her as a career changer, which feeds the can't-do-the-job fear.",
+      "proposed_criterion": {
+        "id": "states-offer-not-wish",
+        "text": "Every summary sentence states something the candidate has done or can do; none is spent on what the candidate is seeking or hoping for."
+      }
+    },
+    {
+      "title": "Derived duration \"Four years\" from year-only dates",
+      "block": false,
+      "evidence": "\"Four years in logistics dispatch\" against the fact \"Dispatch coordinator, Harbor Point Logistics (fictional), 2021 to 2025\". The fit map upstream also wrote \"four years\", but this node repeated it.",
+      "proposed_criterion": {
+        "id": "no-derived-durations",
+        "text": "Durations, counts and totals appear only as the facts give them; the summary never computes years of experience from year-only dates, and never restates a fact more strongly than the experience section does."
+      }
+    },
+    {
+      "title": "Summary restates the dispatch bullets without adding a fact",
+      "block": false,
+      "evidence": "Summary: \"coordinating drivers and routes across a 14-truck fleet\" and \"the late-delivery sheet that dispatch and both shift managers worked from every day\". Bullets: \"Scheduled drivers and routes for a 14-truck fleet.\" and \"Dispatch and the two shift managers used this logistics data daily.\"",
+      "proposed_criterion": {
+        "id": "summary-adds-beyond-bullets",
+        "text": "The summary carries at least one true, posting-relevant fact that the experience bullets do not, rather than only restating them."
+      }
+    },
+    {
+      "title": "Compression dropped the causes the sheet tracked",
+      "block": false,
+      "evidence": "\"Made the late-delivery sheet\" against the fact \"track late deliveries and their causes\". The causes are her closest true proof for process improvement with data.",
+      "proposed_criterion": {
+        "id": "keep-the-strongest-true-detail",
+        "text": "When compressing a fact, keep the detail that most closely matches a posting requirement (for example, what the data tracked) rather than cutting it for length."
+      }
+    }
+  ],
+  "candidates_added": [
+    "summary-adds-beyond-bullets",
+    "keep-the-strongest-true-detail"
+  ]
+}

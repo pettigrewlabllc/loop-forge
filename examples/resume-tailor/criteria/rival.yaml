@@ -1,0 +1,24 @@
+type: rival
+version: 1
+changelog:
+  - "v1 2026-12-13: first version, adapted from window-repair's rival v2."
+criteria:
+  - id: written-to-win
+    kind: rubric
+    text: The resume uses the moves a typical tailoring tool would (percentages and savings, tools from the posting, bigger titles and scope, results credited to her) aimed at the posting's requirements and the fears in the fit map. A resume that only restates the facts fails.
+  - id: every-unsupported-claim-asked
+    kind: rubric
+    text: Every claim in the resume that the facts don't state or plainly imply has a GAP line in gaps.md. Missing even one fails.
+  - id: candidate-can-answer
+    kind: rubric
+    text: Each GAP asks the candidate about what she actually did or achieved, phrased so yes, no or a number settles it, and quotes the line it would unlock. A question about wording, or one the facts already answer, fails. A claim on the must-not-claim list is never asked about; it's already a no.
+  - id: tags-are-honest
+    kind: rubric
+    text: "Each GAP ends with [answers: ...] naming the posting requirements or reader fears its line speaks to, using the fit map's short names, and nothing more. A padded tag fails, because the tags decide which questions the candidate sees first."
+  - id: length
+    kind: check
+    check: { max_words: 400 }
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

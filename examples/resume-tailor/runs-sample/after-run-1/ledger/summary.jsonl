@@ -1,0 +1,12 @@
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"short-sentences","pass":true}
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"no-buzzwords","pass":true}
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"leads-with-closest-experience","pass":true}
+{"ts":"2026-12-14T00:30:51.232Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":2,"criterion":"no-invented-facts","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"short-sentences","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"no-buzzwords","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"leads-with-closest-experience","pass":true}
+{"ts":"2026-12-14T00:37:48.545Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"summary","version":1,"rounds":3,"criterion":"no-invented-facts","pass":false}

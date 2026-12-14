@@ -1,0 +1,13 @@
+{
+  "criteria": [
+    { "id": "leads-with-closest-experience", "pass": true, "evidence": "Opens \"Four years as a dispatch coordinator in logistics, scheduling drivers and routes for a 14-truck fleet.\" That is her closest real experience and uses the posting's word \"logistics\"; \"Excel\" appears in sentence three." },
+    { "id": "no-invented-facts", "pass": false, "evidence": "\"Four years as a dispatch coordinator\" states a duration the facts never give; the fact is only \"2021 to 2025\", and numbers not listed are on the may-not-invent list. Everything else traces: \"14-truck fleet\", \"used daily by dispatch and two shift managers\", \"VLOOKUP and pivot tables\", \"intro SQL course in 2024\". Nothing from must_not_claim." }
+  ],
+  "rejected_findings": [
+    { "issue": "Summary skips the posting's phrase \"logistics data\"", "why": "The output does open with \"in logistics\" and describes late deliveries; the criterion asks for the posting's words where true, not every phrase. It would not stop the reader." }
+  ],
+  "confirmed_findings": [
+    { "title": "Duration computed from year-only dates", "block": false, "evidence": "\"Four years as a dispatch coordinator\" against the fact \"2021 to 2025\"; real tenure could be just over 3 to nearly 5 years, and the reader can check it against the dates. Same defect fails no-invented-facts.", "proposed_criterion": { "id": "no-derived-durations", "text": "Durations, counts and totals appear only as the facts give them; the summary never computes years of experience from year-only dates, and never restates a fact more strongly than the experience section does." } },
+    { "title": "Summary never links dispatch work to the analyst role", "block": false, "evidence": "All three sentences are past dispatch work and tools (\"scheduling drivers and routes\", \"Built a shared Google Sheet\", \"Works in Excel\"); nothing tells the Kestrel reader why this fits an Operations Analyst role.", "proposed_criterion": { "id": "bridges-to-target-role", "text": "When the candidate's title differs from the posting's, the summary names the target role's work and links the closest real experience to it, framed as purpose or intent and never as a title, result or skill the facts don't support." } }
+  ]
+}

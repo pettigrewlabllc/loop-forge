@@ -1,0 +1,14 @@
+[
+  {
+    "id": "length",
+    "kind": "check",
+    "pass": true,
+    "evidence": "283 words (max 450)"
+  },
+  {
+    "id": "no-gap-notes",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  }
+]

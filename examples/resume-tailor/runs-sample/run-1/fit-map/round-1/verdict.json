@@ -1,0 +1,68 @@
+{
+  "task": "resume-tailor",
+  "node": "fit-map",
+  "type": "fit-map",
+  "rubric_version": 1,
+  "round": 1,
+  "output_name": "output.md",
+  "context_hash": "7573b75be943",
+  "pass": true,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "283 words (max 450)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "every-requirement-mapped",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "All six required items and the nice-to-have appear as rows, ending with \"Python (nice to have)\" -> \"No proof.\"; none merged or skipped."
+    },
+    {
+      "id": "proof-is-a-fact",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Proof restates listed facts: \"Course only: online intro SQL course, 2024 (SELECT, JOIN, GROUP BY). Never used at work.\" and \"Her shared Google Sheet is a tracking sheet, not a dashboard.\" The weakest row says \"No fact says she presented findings.\", so it claims no more than the facts."
+    },
+    {
+      "id": "fears-from-knowledge",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Uses the knowledge file's short names (\"can't-do-the-job\", \"keyword-stuffed\", \"inflated\", \"unverifiable\", \"ai-written\", \"buzzword-filled\", \"job-hopper\"), each with an answer from the facts, e.g. \"SQL appears only as a 2024 course; Tableau, Power BI, Python and \\\"dashboard\\\" stay out.\""
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Employment-gap risk since 2025 not examined",
+      "block": false,
+      "evidence": "\"job-hopper: not a risk. Three and four year tenures...\" while the facts end \"2021 to 2025\" with nothing after, and the knowledge file cites employer filters that rank out gaps; neither the fit map nor gaps.md asks what Dana has done since.",
+      "proposed_criterion": {
+        "id": "dates-checked-for-gaps",
+        "text": "The fit map reads the candidate's dates as a reader would: it names any gap between jobs or since the last job ended, says whether the facts explain it, and if they don't, the gap appears as a question in gaps.md rather than being passed over."
+      }
+    },
+    {
+      "title": "No fixed verdict scale on requirement rows",
+      "block": false,
+      "evidence": "Rows mix \"Course only:\", \"No proof.\", \"Partial.\" and bare fact lists (Excel, logistics data) with no stated scale, so downstream steps cannot tell proven from adjacent proof.",
+      "proposed_criterion": {
+        "id": "verdict-on-every-row",
+        "text": "Every requirement row carries one verdict from a fixed scale (proven at work, adjacent, course or learning only, no proof), and the proof cited for 'proven' must itself be an instance of the requirement, not of a neighbouring activity."
+      }
+    }
+  ],
+  "candidates_added": [
+    "dates-checked-for-gaps",
+    "verdict-on-every-row"
+  ]
+}

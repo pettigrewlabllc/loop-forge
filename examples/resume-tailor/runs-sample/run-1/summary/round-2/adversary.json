@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The closing sentence is an objective statement about what Dana wants, not what she brings, and it frames her as someone who has not done the job yet.",
+      "evidence": "\"Looking to bring that work to operations analysis, with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.\" A hiring manager scanning for the can't-do-the-job fear reads \"Looking to\" as a career-changer asking for a chance. The same true facts work as a capability line (e.g. Excel with VLOOKUP and pivot tables; intro SQL course, 2024) without spending a third of the summary on aspiration.",
+      "proposed_criterion": {
+        "id": "states-offer-not-wish",
+        "text": "Every summary sentence states something the candidate has done or can do; none is spent on what the candidate is seeking or hoping for."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "A posting term is bolted on as an appositive rather than carried by the sentence, which reads as keyword insertion and is grammatically ambiguous.",
+      "evidence": "\"Built a shared Google Sheet tracking late-delivery causes, logistics data used daily by dispatch and two shift managers.\" The phrase \"logistics data\" is dropped in after a comma with no verb tying it to the sheet, so it reads as the posting's wording pasted in (the keyword-stuffed and ai-written fears in resume-reader.md section 6), and a quick reader can parse the subject of \"used daily\" as the data rather than the sheet.",
+      "proposed_criterion": {
+        "id": "posting-terms-grammatically-carried",
+        "text": "A posting term appears only as a working part of a sentence that shows the work (subject, object or verb), never as a tacked-on appositive or label."
+      }
+    },
+    {
+      "criterion": "leads-with-closest-experience",
+      "severity": "note",
+      "issue": "The summary skips the one fact that speaks to the posting's 'explaining findings to managers and drivers' requirement, so two required duties get no answer at the top.",
+      "evidence": "The fit map lists explaining findings as 'Partial' with proof including 'trained 3 new dispatchers'; the output never mentions training or working with drivers and managers beyond them using the sheet. Training 3 dispatchers is an allowed fact and the closest real evidence of explaining a process to others, and it would fit in place of the aspirational third sentence within 60 words.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "no-invented-facts",
+      "severity": "note",
+      "issue": "The sheet's purpose is narrowed slightly: the facts say it tracked late deliveries and their causes, the output says only causes.",
+      "evidence": "\"tracking late-delivery causes\" versus the fact \"track late deliveries and their causes\". Not a stronger claim, but it drops the half (the late deliveries themselves, i.e. the data being logged) that most directly matches 'transportation or logistics data'. Low risk; noted so later rounds keep fact wording intact rather than compressing it.",
+      "proposed_criterion": null
+    }
+  ]
+}

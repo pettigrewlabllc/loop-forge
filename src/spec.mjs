@@ -39,7 +39,7 @@ export function validateSpec(spec) {
       if (node.max_rounds !== undefined && !(Number.isInteger(node.max_rounds) && node.max_rounds > 0)) {
         errors.push(`nodes.${id}.max_rounds: positive integer`);
       }
-      if (node.role !== undefined && node.role !== 'rival') errors.push(`nodes.${id}.role: only "rival" is supported`);
+      if (node.role !== undefined && !ROLES.includes(node.role)) errors.push(`nodes.${id}.role: one of ${ROLES.map((r) => `"${r}"`).join(', ')}`);
     }
     // A rival invents on purpose. Its text must never reach another step or the page.
     for (const [id, node] of Object.entries(spec.nodes)) {
@@ -91,13 +91,27 @@ export function topoOrder(spec) {
 // A rival step writes the page a competitor with no facts to respect would write,
 // and turns each claim we can't back into a question for the owner. It runs with the
 // other steps, but it is never assembled into the page and never owns a fix.
+export const ROLES = ['rival', 'brief'];
+
 export function isRival(spec, id) {
   return spec.nodes[id]?.role === 'rival';
 }
 
+// A brief step is working material the other steps build on (a persona map, a fit
+// map). It runs, passes and can own an integration fix like any step, but its text is
+// for the writers, not the reader, so it stays off the assembled page.
+export function isBrief(spec, id) {
+  return spec.nodes[id]?.role === 'brief';
+}
+
+// Every step that must pass before integration: all but the rival.
+export function builtNodes(spec) {
+  return topoOrder(spec).filter((id) => !isRival(spec, id));
+}
+
 // The steps whose text ends up on the page, in plan order.
 export function pageNodes(spec) {
-  return topoOrder(spec).filter((id) => !isRival(spec, id));
+  return builtNodes(spec).filter((id) => !isBrief(spec, id));
 }
 
 export function criteriaPath(spec, type) {
