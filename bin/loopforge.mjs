@@ -8,6 +8,7 @@ import { runChecks } from '../src/checks.mjs';
 import { gate, addCandidates, promote, staleNodes } from '../src/gate.mjs';
 import { record, readLedger, band, bandMarkdown } from '../src/ledger.mjs';
 import { plan } from '../src/readiness.mjs';
+import { questions, questionsMarkdown } from '../src/questions.mjs';
 
 const USAGE = `loopforge <command> [args]
 
@@ -16,6 +17,8 @@ const USAGE = `loopforge <command> [args]
   new-run <task.yaml>                          create a run folder, print its path
   criteria <task.yaml> <node> [--json]         print the node's current criteria (for the judge)
   check <task.yaml> <node> <output-file>       run executable criteria only; exit 1 on any fail
+  questions <task.yaml> <run-dir> [--out f.md] [--json]
+                                               merge every step's GAP lines into questions for the owner
   assemble <task.yaml> <run-dir> [--out page.md]
                                                join every node's final.md (in plan order) for the integration step
   gate <task.yaml> <node> <output-file> (--judge <judge.json> | --checks-only) [--round N] [--out verdict.json]
@@ -146,6 +149,13 @@ try {
       const page = parts.join('\n');
       if (f.out) { mkdirSync(dirname(resolve(f.out)), { recursive: true }); writeFileSync(f.out, page); console.log(f.out); }
       else process.stdout.write(page);
+      break;
+    }
+    case 'questions': {
+      const spec = loadSpec(resolve(pos[0]));
+      const qs = questions(spec, resolve(pos[1]));
+      const text = f.json ? JSON.stringify(qs, null, 2) + '\n' : questionsMarkdown(qs);
+      if (f.out) { writeFileSync(f.out, text); console.log(f.out); } else process.stdout.write(text);
       break;
     }
     case 'gate': {

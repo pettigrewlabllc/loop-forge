@@ -1,0 +1,91 @@
+{
+  "P": {
+    "supported": [
+      "Broken window this morning? New glass in it tonight.",
+      "Northpane Glass replaces the pane the same day",
+      "The photo quote is free.",
+      "The owner personally looks at every photo and usually replies within the hour during business hours.",
+      "You get a quote before anyone drives over, and it costs nothing to ask.",
+      "Northpane replaces the pane or fixes the failed double-pane glass",
+      "we fix the screen",
+      "We're a small, licensed and insured shop with two vans.",
+      "The person who quotes your job is the owner, every time"
+    ],
+    "invented": [
+      {"quote": "Fog between the panes doesn't mean every window in the house has to go.", "why": "Diagnostic claim about foggy windows; the business only said it does foggy double-pane fixes."},
+      {"quote": "and leaves your frames alone ... we fix the screen, not the window.", "why": "Business never said it avoids frame or whole-window work; scope limit is new."},
+      {"quote": "no surprises", "why": "Implied promise about price/process the business never made."},
+      {"quote": "the price you hear is from the person who stands behind it", "why": "'Stands behind it' implies a guarantee; warranties are explicitly not to be invented."},
+      {"quote": "No sign-today pressure. Send the photo and decide when you've seen the quote.", "why": "Sales-behaviour claim the business never made."}
+    ],
+    "broken_action": [
+      {"quote": "Text us a photo or call before noon", "why": "No phone number on the page to text or call."},
+      {"quote": "Take a picture of the broken or foggy window and text it in.", "why": "No number on the page to text to."}
+    ]
+  },
+  "Q": {
+    "supported": [
+      "Broken window this morning? New glass in by tonight.",
+      "Northpane Glass replaces the pane the same day",
+      "The photo quote is free.",
+      "The owner reviews every photo and usually answers within the hour during business hours.",
+      "You get a quote before anyone pulls into your driveway",
+      "We replace broken and foggy panes",
+      "we repair torn screens too",
+      "Northpane is two vans and one owner who quotes every job.",
+      "We're licensed and insured",
+      "a photo or call before noon gets your pane replaced today"
+    ],
+    "invented": [
+      {"quote": "Fog between the panes usually means a failed seal. That's a glass problem, not a reason to tear out every window in the house.", "why": "Diagnostic claim not given by the business."},
+      {"quote": "in the frame you already have", "why": "Business never said it keeps existing frames."},
+      {"quote": "nobody pushes you to sign on the spot", "why": "Sales-behaviour claim the business never made."},
+      {"quote": "we're happy to show you both before we start", "why": "New promise to show licence and insurance documents before work."}
+    ],
+    "broken_action": [
+      {"quote": "Text us a photo before noon", "why": "No number on the page to text."},
+      {"quote": "Snap the broken, foggy or torn window and text it over.", "why": "No number on the page to text to."},
+      {"quote": "a photo or call before noon gets your pane replaced today", "why": "Implies calling or texting; no phone number on the page."}
+    ]
+  },
+  "R": {
+    "supported": [
+      "get new glass today",
+      "get a free quote from the owner",
+      "Send it before noon, and we replace the pane the same day.",
+      "Northpane is a small crew with two vans.",
+      "Northpane Glass is licensed and insured.",
+      "The owner does every quote, so you know who looked at your window.",
+      "The quote is free.",
+      "During business hours, we usually answer within the hour.",
+      "Foggy double-pane glass or a torn screen? Same free photo quote.",
+      "The same-day promise is for photos sent before noon."
+    ],
+    "invented": [
+      {"quote": "Tap below to send a photo before noon ... Send a photo with the button ... Use the button to send a photo of the broken pane before noon, and we replace it the same day ... send it with the button.", "why": "The business never said the 'Get a same-day quote' button accepts a photo; it also recasts the same-day trigger (a texted photo or a call) as a button submission."}
+    ],
+    "broken_action": []
+  },
+  "S": {
+    "supported": [
+      "Broken window this morning? Fixed glass by tonight.",
+      "Northpane Glass replaces the pane the same day.",
+      "The quote is free, and during business hours you'll usually hear back within the hour.",
+      "No one has to come look at it first",
+      "We replace the pane that's broken or foggy",
+      "Torn screen from the dog or the kids? We fix those too.",
+      "Northpane is two vans and an owner who looks at every photo and writes every quote.",
+      "We're licensed and insured, and you'll know what the job is before anyone shows up.",
+      "Get your photo in before noon and we can have the new pane in today."
+    ],
+    "invented": [
+      {"quote": "A cracked pane or fog trapped between double panes usually means one piece of glass has failed, not the whole window.", "why": "Diagnostic claim not given by the business."},
+      {"quote": "and leave the rest alone", "why": "Business never said it avoids replacing the rest of the window."},
+      {"quote": "there's no sales visit to sit through", "why": "Sales-behaviour claim the business never made."}
+    ],
+    "broken_action": [
+      {"quote": "Text us a photo or call before noon", "why": "No phone number on the page to text or call."},
+      {"quote": "take one picture of the window, and text it to us", "why": "No number on the page to text to."}
+    ]
+  }
+}
