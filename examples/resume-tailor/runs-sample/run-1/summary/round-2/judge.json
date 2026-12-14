@@ -1,0 +1,14 @@
+{
+  "criteria": [
+    { "id": "leads-with-closest-experience", "pass": true, "evidence": "Opens \"Logistics dispatch coordinator, 2021 to 2025, scheduling drivers and routes for a 14-truck fleet.\" This is her closest real job, in the posting's word \"logistics\", and the next sentence adds the late-delivery sheet. Omitting training is not an opening-order defect." },
+    { "id": "no-invented-facts", "pass": true, "evidence": "Each claim traces to an allowed fact: \"2021 to 2025\", \"14-truck fleet\", \"shared Google Sheet\", \"dispatch and two shift managers\" used it daily, \"Excel (VLOOKUP, pivot tables)\", \"a 2024 intro SQL course\". No Tableau, Power BI, Python, SQL-at-work, dashboard or result is claimed. \"Logistics dispatch coordinator\" adds \"logistics\" to the listed title \"Dispatch coordinator\" (employer Harbor Point Logistics), which is a descriptor rather than a new title, so it does not fail." }
+  ],
+  "rejected_findings": [
+    { "issue": "Summary skips training 3 dispatchers, leaving 'explaining findings' unanswered (criterion leads-with-closest-experience)", "why": "The criterion is about what the summary opens with, and it opens correctly. The fit map says no fact shows she presented findings, and training is not that, so omitting it is not a defect." },
+    { "issue": "\"tracking late-delivery causes\" narrows the fact \"late deliveries and their causes\" (criterion no-invented-facts)", "why": "The output is narrower than the fact, not stronger, so it is not an invented claim. The reader would not be misled." }
+  ],
+  "confirmed_findings": [
+    { "title": "Closing sentence spends the summary on what the candidate is seeking", "block": false, "evidence": "\"Looking to bring that work to operations analysis, with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.\" The \"Looking to\" framing reads as a request rather than a capability to a reader with the can't-do-the-job fear.", "proposed_criterion": { "id": "states-offer-not-wish", "text": "Every summary sentence states something the candidate has done or can do; none is spent on what the candidate is seeking or hoping for." } },
+    { "title": "Posting term attached as a tacked-on appositive", "block": false, "evidence": "\"Built a shared Google Sheet tracking late-delivery causes, logistics data used daily by dispatch and two shift managers.\" \"logistics data\" follows a comma with no verb, so it reads as pasted-in posting wording and it is unclear whether the data or the sheet was used daily.", "proposed_criterion": { "id": "posting-terms-grammatically-carried", "text": "A posting term appears only as a working part of a sentence that shows the work (subject, object or verb), never as a tacked-on appositive or label." } }
+  ]
+}

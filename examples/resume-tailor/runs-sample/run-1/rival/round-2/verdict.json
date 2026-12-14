@@ -1,0 +1,73 @@
+{
+  "task": "resume-tailor",
+  "node": "rival",
+  "type": "rival",
+  "rubric_version": 1,
+  "round": 2,
+  "output_name": "output.md",
+  "context_hash": "7573b75be943",
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "223 words (max 400)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "written-to-win",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Uses percentages (\"cutting empty miles 12%\", \"cut them 18% in the first year\"), posting tools (\"SQL (SELECT, JOIN, GROUP BY), dashboards\"), a bigger title (\"Dispatch Coordinator and Operations Analyst\") and credited results, aimed at the posting's dashboards and explaining-findings requirements."
+    },
+    {
+      "id": "every-unsupported-claim-asked",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Summary says \"briefed managers and drivers weekly\"; the weekly gap asks only about \"those meetings with the shift managers\" and the drivers gap asks only whether she explained findings to drivers, so drivers weekly is unasked. \"so fixes stuck on the road\" is a result claim no GAP asks about."
+    },
+    {
+      "id": "candidate-can-answer",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Each GAP is yes/no or a number and quotes its line, e.g. \"How many routes did Harbor Point change because of what the sheet showed (0 if none)? With it, the page could say \"leading to changes on 3 routes.\"\". No must-not-claim item is asked about."
+    },
+    {
+      "id": "tags-are-honest",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "The title gap is tagged \"[answers: inflated]\" though a bigger title is what that fear guards against, not an answer to it. The gap for \"cut waste 10% in a year.\" is tagged \"[answers: none]\" although the line speaks to the posting's improving-a-process-with-data requirement, so the tag doesn't reflect what the line speaks to."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Quoted lines hold claims their GAP does not settle",
+      "block": false,
+      "evidence": "The drivers gap quotes \"Explained the findings to drivers directly, so fixes stuck on the road\" but asks only whether she explained them; the summary's \"briefed managers and drivers weekly\" is assembled from several gaps and fully backed by none.",
+      "proposed_criterion": {
+        "id": "one-gap-per-invented-fact",
+        "text": "Each invented fact in a line (audience, frequency, scope, method, result) gets its own GAP or an explicit clause in one, so a yes covers only the fact it was asked about. A summary sentence built from several bullets is checked so every part is backed by some GAP."
+      }
+    },
+    {
+      "title": "Tags name the fear a line would raise, or none, instead of what it speaks to",
+      "block": false,
+      "evidence": "\"[answers: inflated]\" on the title gap; \"[answers: none]\" on the \"cut waste 10% in a year.\" gap.",
+      "proposed_criterion": {
+        "id": "tag-names-what-the-line-speaks-to",
+        "text": "A GAP's [answers: ...] names the requirement or fear the unlocked line would actually address (a bigger title answers can't-do-the-job, not inflated); none is used only when the line speaks to no requirement or fear."
+      }
+    }
+  ],
+  "candidates_added": [
+    "tag-names-what-the-line-speaks-to"
+  ]
+}

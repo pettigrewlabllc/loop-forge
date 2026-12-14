@@ -1,0 +1,63 @@
+{
+  "criteria": [
+    {
+      "id": "summary-matches-bullets",
+      "pass": false,
+      "owner": "summary",
+      "evidence": "Summary says \"with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.\" No bullet mentions Excel, VLOOKUP, pivot tables or SQL, so these summary claims have no bullet behind them."
+    },
+    {
+      "id": "facts-agree",
+      "pass": true,
+      "evidence": "\"2021 to 2025\", \"14-truck fleet\", \"two shift managers\", \"crew of 6\" and \"2018 to 2021\" are the same wherever they appear; summary's \"Logistics dispatch coordinator\" matches \"Dispatch Coordinator, Harbor Point Logistics\"."
+    },
+    {
+      "id": "unknowns-stay-unknown",
+      "pass": true,
+      "evidence": "No gap is claimed: no outcome for the sheet (\"used this logistics data daily\" is only daily use), no presenting of findings, no SQL/Tableau/Power BI/Python at work (SQL is only \"a 2024 intro SQL course\"), no invented opening/closing duties."
+    },
+    {
+      "id": "interview-safe",
+      "pass": true,
+      "evidence": "Every line maps to a listed fact, e.g. \"Trained 3 new dispatchers on the scheduling process.\" and \"Ran store opening for a crew of 6.\"; she could explain each from her own experience."
+    }
+  ],
+  "rejected_findings": [
+    {
+      "issue": "partial-matches-get-a-plan: fit map gives writers no plan for presenting partial matches",
+      "why": "The fit map's table already names the true fact for each partial requirement and the gaps files keep the rest unclaimed; the page cannot honestly say more, so the reader is not harmed beyond what the gaps already cover. The proposed reordering is taste, not a defect in quoted text."
+    }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Summary repeats the first two bullets nearly word for word",
+      "block": false,
+      "owner": "summary",
+      "evidence": "Summary: \"scheduling drivers and routes for a 14-truck fleet. Built a shared Google Sheet tracking late-delivery causes\" vs bullets \"Scheduled drivers and routes for a 14-truck fleet.\" and \"Built a shared Google Sheet to track late deliveries and their causes.\"",
+      "proposed_criterion": {
+        "id": "summary-frames-not-repeats",
+        "text": "The summary may rest on the same facts as the bullets but must not repeat a bullet's wording; it states the fit to the posting that no single bullet states, and every word of it is still backed by the bullets."
+      }
+    },
+    {
+      "title": "Posting phrase 'logistics data' bolted on as a label in both summary and bullet",
+      "block": false,
+      "owner": "fit-map",
+      "evidence": "Summary: \"late-delivery causes, logistics data used daily\"; bullet: \"Dispatch and the two shift managers used this logistics data daily.\" The fit map told writers to use the posting's words (\"logistics data\", \"Excel\") where true.",
+      "proposed_criterion": {
+        "id": "posting-terms-fit-the-sentence",
+        "text": "A posting term is used only where it is the natural noun for the candidate's own work in that sentence; it is never added as a label or appositive to an existing fact, and the same inserted phrase does not appear in both the summary and a bullet."
+      }
+    },
+    {
+      "title": "Shift lead bullets split one fact into two to meet the count",
+      "block": false,
+      "owner": "bullets",
+      "evidence": "\"Ran store opening for a crew of 6.\" / \"Ran store closing for the same crew of 6.\" from the single fact \"ran opening and closing for a crew of 6\"; bullets gaps admit the duties are unknown.",
+      "proposed_criterion": {
+        "id": "no-split-facts-to-meet-count",
+        "text": "Each bullet carries a distinct fact; when the facts can't fill the requested bullet count, write fewer bullets and list the missing detail as a gap rather than splitting one fact across two bullets."
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"short-sentences","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"no-buzzwords","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"verb-object-result","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"own-part-only","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"numbers-from-facts","pass":true}
+{"ts":"2026-12-14T00:32:14.438Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"bullets","version":1,"rounds":1,"criterion":"posting-terms-earned","pass":true}

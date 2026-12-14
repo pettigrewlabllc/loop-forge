@@ -1,0 +1,1 @@
+Logistics dispatch coordinator, 2021 to 2025, scheduling drivers and routes for a 14-truck fleet. Built a shared Google Sheet tracking late-delivery causes, logistics data used daily by dispatch and two shift managers. Looking to bring that work to operations analysis, with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.

@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "criterion": "proof-is-a-fact",
+      "severity": "note",
+      "issue": "The 'explaining findings to managers and drivers' row is rated 'Partial' on proof that is not explaining findings at all, which invites the summary and bullets to claim she briefed managers and drivers.",
+      "evidence": "\"Partial. Dispatch and the two shift managers used her sheet daily; she scheduled drivers and trained 3 new dispatchers.\" Others using her sheet is not her explaining what it showed (the criterion's own analogy: a tool used by others is not proof of the candidate's act). Scheduling drivers is not explaining findings to drivers, and training dispatchers on the scheduling process is teaching a procedure, not presenting findings. The row even concedes \"No fact says she presented findings\", so the honest rating is 'no proof (adjacent: trained 3 dispatchers)'. Rated 'Partial', a downstream writer has licence to write 'shared late-delivery trends with managers', which Dana could not defend in an interview. Hurts Dana, and the bullets node that builds on this row."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The fit map declares 'job-hopper: not a risk' but never looks at the time since the dispatch job ended in 2025, an employment-gap risk the knowledge file documents as a screening filter.",
+      "evidence": "\"job-hopper: not a risk. Three and four year tenures...\" The facts end at \"Dispatch coordinator, Harbor Point Logistics (fictional), 2021 to 2025\" and say nothing about what Dana is doing now. The knowledge file (section 2) cites HBS 2021: employer filters rank out candidates with a six-month employment gap. A hiring reader seeing a 2025 end date with nothing after asks 'what happened?'; the fit map neither names this nor adds a GAP line asking what she has done since. Hurts Dana at the software and recruiter screen, before any bullet is read.",
+      "proposed_criterion": {
+        "id": "dates-checked-for-gaps",
+        "text": "The fit map reads the candidate's dates as a reader would: it names any gap between jobs or since the last job ended, says whether the facts explain it, and if they don't, the gap appears as a question in gaps.md rather than being passed over."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Required items with no work proof (dashboards, SQL at work) get no handling plan, so 'can't-do-the-job' is answered with her strengths while the two hardest holes are left for downstream nodes to improvise.",
+      "evidence": "The table marks Dashboards \"No proof\" and SQL \"Course only\", both required, but the only fear answer is \"lead with four years of logistics dispatch and the late-delivery sheet\" and, under keyword-stuffed, that Tableau/Power BI/\"dashboard\" \"stay out\". Leading with dispatch does not answer a manager whose first question is 'can she build the Tableau dashboards this role needs?'. A strong practitioner would say per gap how the resume treats it (omit, show the nearest real work such as the late-delivery sheet's cause tracking, or show the 2024 course plainly as recent learning) and flag that knockout application questions on SQL or dashboards (knowledge file section 2) must be answered truthfully. Hurts the summary writer, who otherwise has to choose between silence and stretching.",
+      "proposed_criterion": {
+        "id": "required-gaps-have-a-plan",
+        "text": "For every required item with no proof or only non-work proof, the fit map states how the resume will treat it (leave out, show the nearest real fact, or show it plainly as learning) so no downstream step has to decide alone whether to stretch a fact to cover it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The requirement verdicts mix 'No proof', 'Partial' and bare fact lists with no stated scale, so a downstream reader cannot tell which requirements are proven, which are adjacent and which are missing.",
+      "evidence": "Excel, logistics data and SQL rows carry no verdict word, two rows say \"Partial\", two say \"No proof\". \"Transportation or logistics data\" lists \"scheduled drivers and routes\", which is logistics operations rather than logistics data, but nothing marks it as weaker than the late-delivery sheet that is real logistics data. Without a fixed scale the bullets node can't tell which proof is strong enough to carry the posting's exact wording.",
+      "proposed_criterion": {
+        "id": "verdict-on-every-row",
+        "text": "Every requirement row carries one verdict from a fixed scale (proven at work, adjacent, course or learning only, no proof), and the proof cited for 'proven' must itself be an instance of the requirement, not of a neighbouring activity."
+      }
+    }
+  ]
+}

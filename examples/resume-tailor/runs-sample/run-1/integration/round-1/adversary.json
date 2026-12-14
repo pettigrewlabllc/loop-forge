@@ -1,0 +1,55 @@
+{
+  "findings": [
+    {
+      "criterion": "summary-matches-bullets",
+      "owner": "summary",
+      "severity": "note",
+      "issue": "The summary's skills claims (Excel with VLOOKUP and pivot tables, a 2024 intro SQL course) have no bullet or other section behind them anywhere in the document.",
+      "evidence": "Summary: \"with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.\" Neither Excel, VLOOKUP, pivot tables nor SQL appears in any bullet, and the page has no skills or education section. Both facts are true, so this is not a fabrication, but the criterion says every summary claim is backed by a bullet, and a hiring manager who reads the bullets for where she used pivot tables finds nothing. The fit map planned that \"SQL appears only as a 2024 course\" without saying where on the page that course would live, so the summary became the only home for it; the fix is a skills or education line, or wording that marks these as skills rather than experience, never a bullet inventing work use."
+    },
+    {
+      "criterion": null,
+      "owner": "summary",
+      "severity": "note",
+      "issue": "The first two summary sentences restate the first two dispatch bullets nearly word for word, so the most-read lines on the page add nothing the bullets don't already say.",
+      "evidence": "Summary: \"scheduling drivers and routes for a 14-truck fleet. Built a shared Google Sheet tracking late-delivery causes, logistics data used daily by dispatch and two shift managers.\" Bullets: \"Scheduled drivers and routes for a 14-truck fleet.\" / \"Built a shared Google Sheet to track late deliveries and their causes. Dispatch and the two shift managers used this logistics data daily.\" The knowledge file says the first pass is brief; spending it on a duplicate of the bullets wastes the one place that could frame her fit (four years inside logistics operations, the person who built the tracking the managers relied on) for an analyst role. It also reads as assembled rather than written, which feeds the ai-written fear.",
+      "proposed_criterion": {
+        "id": "summary-frames-not-repeats",
+        "text": "The summary may rest on the same facts as the bullets but must not repeat a bullet's wording; it states the fit to the posting that no single bullet states, and every word of it is still backed by the bullets."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "fit-map",
+      "severity": "note",
+      "issue": "The posting phrase \"logistics data\" is bolted onto both the summary and a bullet as an appositive label, and the bullets copied it from the summary, so the keyword reads as pasted in.",
+      "evidence": "Summary: \"late-delivery causes, logistics data used daily\"; bullet: \"Dispatch and the two shift managers used this logistics data daily.\" Nobody calls their own tracking sheet \"this logistics data\"; it is the posting's wording relabeling her sheet. The fit map instructed \"using the posting's words (\\\"logistics data\\\", \\\"Excel\\\") where true\", and both later steps applied it the same awkward way. The knowledge file's keyword-stuffed fear says a term should appear only where a bullet shows the work, and its ai-written fear asks for the candidate's own vocabulary; a hiring manager reading it twice in four lines sees keyword matching, not a person.",
+      "proposed_criterion": {
+        "id": "posting-terms-fit-the-sentence",
+        "text": "A posting term is used only where it is the natural noun for the candidate's own work in that sentence; it is never added as a label or appositive to an existing fact, and the same inserted phrase does not appear in both the summary and a bullet."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "bullets",
+      "severity": "note",
+      "issue": "The shift lead job's two bullets are one fact split in half, which a hiring manager spots instantly as padding.",
+      "evidence": "\"Ran store opening for a crew of 6.\" / \"Ran store closing for the same crew of 6.\" The source fact is one line: \"ran opening and closing for a crew of 6\". The bullets gaps file admits this (\"Real duties would give the shift lead job two distinct bullets instead of a split of one fact\"), and leaving the duties out is right, but filling the brief's bullet count with a mirrored pair looks like filler and undercuts the honesty the rest of the page earns. One bullet that states the real fact honestly beats two that pad it.",
+      "proposed_criterion": {
+        "id": "no-split-facts-to-meet-count",
+        "text": "Each bullet carries a distinct fact; when the facts can't fill the requested bullet count, write fewer bullets and list the missing detail as a gap rather than splitting one fact across two bullets."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "fit-map",
+      "severity": "note",
+      "issue": "The page nowhere connects her work to the posting's core analyst duties it can honestly touch, so the can't-do-the-job fear the fit map named as the main risk is answered only by job context, not by what she did with the data.",
+      "evidence": "The fit map calls can't-do-the-job \"the main risk\" and marks \"explaining findings\" and \"improving a process with data\" as partial, but its plan for answering that fear is only to \"lead with four years of logistics dispatch and the late-delivery sheet\". The assembled page says the sheet tracked causes and was used daily, then stops; it never says what tracking causes let dispatch see (which the gaps correctly leave open) and never pairs the daily use by managers with the posting's \"managers and drivers\" audience. The gaps are right to stay unclaimed, but the brief gave the writers no instruction for presenting a partial match, so the page reads as a dispatcher's resume sent to an analyst job. A practitioner would at least order and word the dispatch bullets around the data work (built, tracked, used by whom) rather than leading with scheduling.",
+      "proposed_criterion": {
+        "id": "partial-matches-get-a-plan",
+        "text": "For each requirement the fit map marks partial, it names the exact true fact and wording the page uses to show the partial match, and which part stays unclaimed as a gap, so the writers present the strongest honest version instead of the bare fact."
+      }
+    }
+  ]
+}

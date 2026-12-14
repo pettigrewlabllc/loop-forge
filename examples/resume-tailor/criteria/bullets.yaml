@@ -1,0 +1,31 @@
+type: bullets
+version: 1
+changelog:
+  - "v1 2026-12-13: first version, provisional."
+criteria:
+  - id: verb-object-result
+    kind: rubric
+    text: Each bullet says what she did, to what, and what came of it. Where the result isn't in the facts, the bullet ends at what she did rather than inventing one.
+  - id: own-part-only
+    kind: rubric
+    text: Each bullet claims only her own part, at the scope the facts give (14 trucks, 3 dispatchers, a crew of 6). No team or company results credited to her.
+  - id: numbers-from-facts
+    kind: rubric
+    text: Every number appears in the facts. No percentages, savings, counts or time saved that the facts don't state.
+  - id: posting-terms-earned
+    kind: rubric
+    text: A posting term appears only in a bullet that shows the work behind it. Nothing on the must-not-claim list appears at all.
+  - id: length
+    kind: check
+    check: { max_words: 260 }
+  - id: short-sentences
+    kind: check
+    check: { max_sentence_words: 30 }
+  - id: no-buzzwords
+    kind: check
+    check:
+      must_not_match: ["results-driven", "dynamic", "synerg", "passionate", "proven track record", "detail-oriented", "self-starter", "go-getter", "spearhead"]
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "criterion": "leads-with-closest-experience",
+      "severity": "block",
+      "issue": "The summary uses none of the posting's required terms that are true for Dana (Excel, logistics data, SQL as a course), so a keyword-ranking first cut and a 7-second recruiter scan both find no match to the requirements.",
+      "evidence": "The full text names 'logistics dispatch', 'drivers and routes', 'late-delivery sheet' and 'operations analysis', but never 'Excel', 'data', 'logistics data' or 'SQL'. The fit map told this node to use the posting's words ('logistics data', 'Excel') where true, and Excel with VLOOKUP and pivot tables is an allowed fact. The bullets don't carry Excel or SQL either, so nothing the hiring reader sees names them. The writer's gaps.md says they have 'nowhere to be backed', but that isn't a missing fact. 'Excel (VLOOKUP, pivot tables)' and 'finished an intro SQL course in 2024' are allowed claims that back themselves when stated at their real size. Leaving them out is an omission, not gap discipline. It hurts Dana most: required SQL and Excel are the likeliest filter terms (HBS 2021: 94% of system users rank or cut middle-skill applicants with software)."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The closing sentence is an objective statement that spends a third of the summary announcing she hasn't done the target job, which feeds the can't-do-the-job fear instead of answering it.",
+      "evidence": "'Looking to move from dispatch into operations analysis.' This tells the reader what Dana wants and frames her as a career changer. Those words could instead name what she brings to the posting: Excel pivot tables and VLOOKUP, a 2024 SQL course, tracking late deliveries by cause. The fit map lists can't-do-the-job as 'the main risk'.",
+      "proposed_criterion": {
+        "id": "summary-states-value-not-wish",
+        "text": "Every sentence of the summary states something the candidate brings to this posting; no sentence is spent on the candidate's goals or desired move unless the posting asks for it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The summary restates the dispatch bullets almost word for word, so the top of the resume adds nothing the reader won't see again two lines down.",
+      "evidence": "Summary: 'drivers and routes across a 14-truck fleet' and 'the late-delivery sheet that dispatch and both shift managers worked from every day'. Bullets: 'Scheduled drivers and routes for a 14-truck fleet' and 'Built a shared Google Sheet to track late deliveries... Dispatch and the two shift managers used this logistics data daily.' The allowed facts that appear nowhere else on the page (Excel skills, the SQL course, the associate degree in business) are exactly what's missing.",
+      "proposed_criterion": {
+        "id": "summary-adds-beyond-bullets",
+        "text": "The summary carries at least one true, posting-relevant fact that the experience bullets do not, rather than only restating them."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The summary drops the most analyst-like part of the real fact, that the sheet tracked the causes of late deliveries, and reduces it to 'the late-delivery sheet'.",
+      "evidence": "The fact is 'track late deliveries and their causes'. The summary says only 'Made the late-delivery sheet'. Cause tracking is her closest true proof for 'improving a process with data' and 'logistics data'. The definite article 'the' also presumes the reader already knows which sheet is meant.",
+      "proposed_criterion": {
+        "id": "keep-the-strongest-true-detail",
+        "text": "When compressing a fact, keep the detail that most closely matches a posting requirement (for example, what the data tracked) rather than cutting it for length."
+      }
+    }
+  ]
+}

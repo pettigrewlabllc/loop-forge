@@ -1,0 +1,21 @@
+type: integration
+version: 1
+changelog:
+  - "v1 2026-12-13: first version, provisional. Carries the window-repair lessons over: facts agree across parts, unknowns stay unknown."
+criteria:
+  - id: summary-matches-bullets
+    kind: rubric
+    text: Every claim in the summary is backed by a bullet. Nothing in the summary is stronger than the bullet behind it.
+  - id: facts-agree
+    kind: rubric
+    text: Dates, titles, numbers and tools are the same everywhere they appear.
+  - id: unknowns-stay-unknown
+    kind: rubric
+    text: Nothing a step listed in its gaps file is claimed anywhere in the resume.
+  - id: interview-safe
+    kind: rubric
+    text: "Read as a hiring manager about to interview her: every line is something she could explain in detail from her own facts. Name the step that owns any line she couldn't."
+  - id: no-gap-notes
+    kind: check
+    check:
+      must_not_match: ["(^|\\n)\\s*GAP:"]

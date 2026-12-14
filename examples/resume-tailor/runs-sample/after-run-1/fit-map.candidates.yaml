@@ -1,0 +1,27 @@
+type: fit-map
+candidates:
+  - id: dates-checked-for-gaps
+    kind: rubric
+    text: "The fit map reads the candidate's dates as a reader would: it names any
+      gap between jobs or since the last job ended, says whether the facts
+      explain it, and if they don't, the gap appears as a question in gaps.md
+      rather than being passed over."
+    why: '"job-hopper: not a risk. Three and four year tenures..." while the facts
+      end "2021 to 2025" with nothing after, and the knowledge file cites
+      employer filters that rank out gaps; neither the fit map nor gaps.md asks
+      what Dana has done since.'
+    seen: 1
+    sources:
+      - resume-tailor/fit-map
+  - id: verdict-on-every-row
+    kind: rubric
+    text: Every requirement row carries one verdict from a fixed scale (proven at
+      work, adjacent, course or learning only, no proof), and the proof cited
+      for 'proven' must itself be an instance of the requirement, not of a
+      neighbouring activity.
+    why: Rows mix "Course only:", "No proof.", "Partial." and bare fact lists
+      (Excel, logistics data) with no stated scale, so downstream steps cannot
+      tell proven from adjacent proof.
+    seen: 1
+    sources:
+      - resume-tailor/fit-map

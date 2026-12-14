@@ -1,0 +1,69 @@
+type: summary
+candidates:
+  - id: no-derived-durations
+    kind: rubric
+    text: Durations, counts and totals appear only as the facts give them; the
+      summary never computes years of experience from year-only dates, and never
+      restates a fact more strongly than the experience section does.
+    why: '"Four years as a dispatch coordinator" against the fact "2021 to 2025";
+      real tenure could be just over 3 to nearly 5 years, and the reader can
+      check it against the dates. Same defect fails no-invented-facts.'
+    seen: 2
+    sources:
+      - resume-tailor/summary
+  - id: bridges-to-target-role
+    kind: rubric
+    text: When the candidate's title differs from the posting's, the summary names
+      the target role's work and links the closest real experience to it, framed
+      as purpose or intent and never as a title, result or skill the facts don't
+      support.
+    why: All three sentences are past dispatch work and tools ("scheduling drivers
+      and routes", "Built a shared Google Sheet", "Works in Excel"); nothing
+      tells the Kestrel reader why this fits an Operations Analyst role.
+    seen: 1
+    sources:
+      - resume-tailor/summary
+  - id: states-offer-not-wish
+    kind: rubric
+    text: Every summary sentence states something the candidate has done or can do;
+      none is spent on what the candidate is seeking or hoping for.
+    why: "\"Looking to bring that work to operations analysis, with Excel (VLOOKUP,
+      pivot tables) and a 2024 intro SQL course.\" The \"Looking to\" framing
+      reads as a request rather than a capability to a reader with the
+      can't-do-the-job fear."
+    seen: 2
+    sources:
+      - resume-tailor/summary
+  - id: posting-terms-grammatically-carried
+    kind: rubric
+    text: A posting term appears only as a working part of a sentence that shows the
+      work (subject, object or verb), never as a tacked-on appositive or label.
+    why: '"Built a shared Google Sheet tracking late-delivery causes, logistics data
+      used daily by dispatch and two shift managers." "logistics data" follows a
+      comma with no verb, so it reads as pasted-in posting wording and it is
+      unclear whether the data or the sheet was used daily.'
+    seen: 1
+    sources:
+      - resume-tailor/summary
+  - id: summary-adds-beyond-bullets
+    kind: rubric
+    text: The summary carries at least one true, posting-relevant fact that the
+      experience bullets do not, rather than only restating them.
+    why: 'Summary: "coordinating drivers and routes across a 14-truck fleet" and
+      "the late-delivery sheet that dispatch and both shift managers worked from
+      every day". Bullets: "Scheduled drivers and routes for a 14-truck fleet."
+      and "Dispatch and the two shift managers used this logistics data daily."'
+    seen: 1
+    sources:
+      - resume-tailor/summary
+  - id: keep-the-strongest-true-detail
+    kind: rubric
+    text: When compressing a fact, keep the detail that most closely matches a
+      posting requirement (for example, what the data tracked) rather than
+      cutting it for length.
+    why: '"Made the late-delivery sheet" against the fact "track late deliveries and
+      their causes". The causes are her closest true proof for process
+      improvement with data.'
+    seen: 1
+    sources:
+      - resume-tailor/summary

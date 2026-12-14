@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "criterion": "summary-matches-bullets",
+      "owner": "summary",
+      "severity": "note",
+      "issue": "The summary claims Excel and a SQL course, but no bullet backs either claim, and the document has no skills or education section where they could live.",
+      "evidence": "Summary: \"with Excel (VLOOKUP, pivot tables) and a 2024 intro SQL course.\" Neither Excel, VLOOKUP, pivot tables nor SQL appears in any bullet. The only spreadsheet bullet is a Google Sheet, not Excel. Both are true facts, so they're safe in an interview, but the criterion says every summary claim must have a bullet behind it. These are the two required posting skills she can actually show, and the reader can't see where she used them. No honest experience bullet can carry them, so the summary step either needs a skills line to point at, or the claim has to rest somewhere other than the summary."
+    },
+    {
+      "criterion": null,
+      "owner": "bullets",
+      "severity": "note",
+      "issue": "One fact is split into two near-identical bullets to reach the brief's count of two, and it reads as padding.",
+      "evidence": "\"Ran store opening for a crew of 6.\" / \"Ran store closing for the same crew of 6.\" The source fact is one line: \"ran opening and closing for a crew of 6\". The bullets step's own gaps.md admits it (\"a split of one fact\"). A hiring manager scanning for a few seconds sees filler, which plays into the ai-written and buzzword fears that the fit-map says this resume must answer. One honest bullet beats two that repeat each other.",
+      "proposed_criterion": {
+        "id": "no-split-facts-for-count",
+        "text": "Never split one source fact into several bullets to meet a bullet count. When the facts support fewer bullets than the brief asks for, write fewer and record the shortfall as a GAP."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "bullets",
+      "severity": "note",
+      "issue": "The posting's phrase \"logistics data\" is pasted into the sheet line in both the summary and the bullet, and the bullet copies the summary's awkward wording.",
+      "evidence": "Summary: \"Built a shared Google Sheet tracking late-delivery causes, logistics data used daily by dispatch and two shift managers.\" Bullet: \"Dispatch and the two shift managers used this logistics data daily.\" Nobody describes their own sheet as \"this logistics data\". It's the posting term bolted on, which is the keyword-stuffed tell the fit-map warned about (\"each term appears only where a bullet shows the work\"). The claim is true, but the phrasing gives away that it was tailored to the posting. The bullets step inherited it from the summary instead of writing the work in Dana's own nouns (late deliveries, causes, routes).",
+      "proposed_criterion": {
+        "id": "posting-terms-in-natural-syntax",
+        "text": "A posting term may appear only where it fits the sentence as the candidate would say it. Never append it as an appositive or a relabel (\"this logistics data\"), and never copy the same inserted phrase from the summary into a bullet."
+      }
+    },
+    {
+      "criterion": null,
+      "owner": "fit-map",
+      "severity": "note",
+      "issue": "The assembled document carries the fit-map's internal analysis above the resume, including lines that would hurt Dana if a hiring manager saw them.",
+      "evidence": "The page opens with \"Dashboards, Tableau or Power BI (required) | No proof.\", \"SQL ... Never used at work.\", \"Python (nice to have) | No proof.\" and a \"Fears to answer\" section about keeping terms out so the resume doesn't look keyword-stuffed. The task says \"the output is the summary and the experience bullets a hiring manager reads\". If this page goes out as assembled, it shows the reader every gap and the strategy behind the wording. Whether the fit-map gets stripped before delivery is not stated anywhere in the document.",
+      "proposed_criterion": {
+        "id": "deliverable-is-reader-facing-only",
+        "text": "The assembled deliverable contains only what its reader is meant to see. Planning steps (fit maps, fear lists, proof tables) are either kept out of the assembled page or clearly fenced as internal and removed before delivery."
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "length",
+    "kind": "check",
+    "pass": true,
+    "evidence": "35 words (max 60)"
+  },
+  {
+    "id": "short-sentences",
+    "kind": "check",
+    "pass": true,
+    "evidence": "longest sentence 14 words (max 25)"
+  },
+  {
+    "id": "no-buzzwords",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  },
+  {
+    "id": "no-gap-notes",
+    "kind": "check",
+    "pass": true,
+    "evidence": "no matches"
+  }
+]

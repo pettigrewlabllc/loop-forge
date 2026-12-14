@@ -1,0 +1,38 @@
+type: integration
+candidates:
+  - id: summary-frames-not-repeats
+    kind: rubric
+    text: The summary may rest on the same facts as the bullets but must not repeat
+      a bullet's wording; it states the fit to the posting that no single bullet
+      states, and every word of it is still backed by the bullets.
+    why: 'Summary: "scheduling drivers and routes for a 14-truck fleet. Built a
+      shared Google Sheet tracking late-delivery causes" vs bullets "Scheduled
+      drivers and routes for a 14-truck fleet." and "Built a shared Google Sheet
+      to track late deliveries and their causes."'
+    seen: 1
+    sources:
+      - resume-tailor/integration
+  - id: posting-terms-fit-the-sentence
+    kind: rubric
+    text: A posting term is used only where it is the natural noun for the
+      candidate's own work in that sentence; it is never added as a label or
+      appositive to an existing fact, and the same inserted phrase does not
+      appear in both the summary and a bullet.
+    why: "Summary: \"late-delivery causes, logistics data used daily\"; bullet:
+      \"Dispatch and the two shift managers used this logistics data daily.\"
+      The fit map told writers to use the posting's words (\"logistics data\",
+      \"Excel\") where true."
+    seen: 1
+    sources:
+      - resume-tailor/integration
+  - id: no-split-facts-to-meet-count
+    kind: rubric
+    text: Each bullet carries a distinct fact; when the facts can't fill the
+      requested bullet count, write fewer bullets and list the missing detail as
+      a gap rather than splitting one fact across two bullets.
+    why: '"Ran store opening for a crew of 6." / "Ran store closing for the same
+      crew of 6." from the single fact "ran opening and closing for a crew of
+      6"; bullets gaps admit the duties are unknown.'
+    seen: 1
+    sources:
+      - resume-tailor/integration

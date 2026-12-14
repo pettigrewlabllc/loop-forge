@@ -1,0 +1,6 @@
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"length","pass":true}
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"written-to-win","pass":true}
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"every-unsupported-claim-asked","pass":false}
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"candidate-can-answer","pass":true}
+{"ts":"2026-12-14T00:33:15.040Z","task":"resume-tailor","run":"2026-12-14T00-22-16-842Z","node":"rival","version":1,"rounds":2,"criterion":"tags-are-honest","pass":false}

@@ -1,0 +1,23 @@
+{
+  "criteria": [
+    {"id": "verb-object-result", "pass": true, "evidence": "\"Scheduled drivers and routes for a 14-truck fleet.\" and \"Built a shared Google Sheet to track late deliveries and their causes.\" each give verb and object, and none invents a result; the missing outcome is logged in gaps.md."},
+    {"id": "own-part-only", "pass": true, "evidence": "\"Trained 3 new dispatchers on the scheduling process.\" and \"Ran store opening for a crew of 6.\" claim only her own part at the stated scope; \"Dispatch and the two shift managers used this logistics data daily.\" credits no team result to her."},
+    {"id": "numbers-from-facts", "pass": true, "evidence": "The numbers are \"14-truck\", \"3 new dispatchers\", \"crew of 6\" and \"two shift managers\", and all appear in the facts."},
+    {"id": "posting-terms-earned", "pass": true, "evidence": "\"logistics data\" appears in the bullet that shows the work: \"Built a shared Google Sheet to track late deliveries and their causes.\" No Tableau, Power BI, Python, dashboard or work SQL appears anywhere."}
+  ],
+  "rejected_findings": [],
+  "confirmed_findings": [
+    {
+      "title": "One fact split into two near-identical bullets",
+      "block": false,
+      "evidence": "\"Ran store opening for a crew of 6.\" and \"Ran store closing for the same crew of 6.\" restate the single fact \"ran opening and closing for a crew of 6\" to reach the requested count.",
+      "proposed_criterion": {"id": "no-split-facts", "text": "No two bullets restate the same fact. When the facts cannot fill the requested bullet count, write fewer distinct bullets and log a GAP, rather than splitting one fact into several."}
+    },
+    {
+      "title": "Posting term attached as a label",
+      "block": false,
+      "evidence": "\"Dispatch and the two shift managers used this logistics data daily.\" The demonstrative \"this logistics data\" is there to echo the posting; the work behind the term is real.",
+      "proposed_criterion": {"id": "terms-read-natural", "text": "A posting term sits where a person describing the work would naturally put it (as the object of the action), never appended as a label or demonstrative (\"this X data\") whose only job is to match the posting."}
+    }
+  ]
+}

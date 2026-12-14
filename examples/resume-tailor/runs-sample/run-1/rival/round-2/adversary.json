@@ -1,0 +1,49 @@
+{
+  "findings": [
+    {
+      "criterion": "tags-are-honest",
+      "severity": "block",
+      "issue": "No tag in gaps.md names a posting requirement, only fears, so 10 of 14 gaps carry the same bare [answers: can't-do-the-job] and the owner can't rank them.",
+      "evidence": "The criterion asks for 'the posting requirements or reader fears its line speaks to, using the fit map's short names'. The dashboard-charts gap (\"Built a late-delivery dashboard in Google Sheets, with charts...\") speaks directly to the Dashboards requirement. The four presenting/briefing gaps (\"Presented on-time findings to both shift managers\", \"Explained the findings to drivers directly\") speak to Explaining findings to managers and drivers. The 18% and route-change gaps speak to Improving a process with data. The pivot-table/monthly-report gaps speak to Excel. All of them are tagged only [answers: can't-do-the-job]. The tags decide question order, so the questions that close required-skill gaps (dashboards, explaining findings) sink into a tie with grocery shrink tracking.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "tags-are-honest",
+      "severity": "note",
+      "issue": "Two tags are wrong: the title gap names the fear its line would raise, and the waste gap leaves out the requirement its line speaks to.",
+      "evidence": "The title gap (\"Dispatch Coordinator and Operations Analyst\") is tagged [answers: inflated]. A bigger title is the move the 'inflated' fear guards against. It doesn't answer that fear, and if true the line would speak to can't-do-the-job. The gap for \"cut waste 10% in a year\" is tagged [answers: none], but a waste cut from her own Excel tracking is exactly the posting's 'improving a process with data' requirement.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "every-unsupported-claim-asked",
+      "severity": "block",
+      "issue": "Two claims have no GAP line that settles them: drivers were briefed weekly, and the fixes 'stuck on the road'.",
+      "evidence": "The summary says \"briefed managers and drivers weekly\". The weekly-frequency gap asks only about \"those meetings with the shift managers\", and the drivers gap asks whether she ever explained findings to drivers, not how often. So a yes to both still doesn't back 'drivers weekly'. The bullet \"Explained the findings to drivers directly, so fixes stuck on the road\" claims a result. Its gap only asks whether she explained findings to drivers, while quoting the whole line, so a yes would unlock an outcome nobody asked about.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "candidate-can-answer",
+      "severity": "note",
+      "issue": "The 18% gap asks whether late deliveries fell, not whether Dana made the changes, yet the line credits the cut to her.",
+      "evidence": "The line is \"Used it to find the top causes of late deliveries and cut them 18% in the first year.\" The gap asks whether the sheet shows deliveries falling \"after changes made because of what it showed\". A yes is consistent with managers making every change. The empty-miles and waste gaps both say \"changes Dana made\"; this one, the headline number repeated in the summary, doesn't. Credit beyond her real role is what the knowledge file says readers check hardest (section 3, fear 1).",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": "written-to-win",
+      "severity": "note",
+      "issue": "The rival leaves out two moves a typical tailoring tool makes on this posting: a dollar saving and an outcome for the training.",
+      "evidence": "The only results are percentages (12%, 18%, 10%) and a route count. A typical tool would turn \"cutting empty miles 12%\" into a fuel or cost figure in dollars, and \"Trained 3 new dispatchers\" into a ramp-up time. With neither tested, the owner never learns whether Dana can back a money figure, which is the claim a hiring manager probes first.",
+      "proposed_criterion": null
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "When a GAP quotes a line holding several claims (a frequency, an audience, a result), it asks about only one of them, so a yes unlocks claims nobody asked about.",
+      "evidence": "The drivers gap quotes \"Explained the findings to drivers directly, so fixes stuck on the road\" but asks only whether she explained them. The presenting gap quotes \"Presented on-time findings to both shift managers\" while the claims 'every week' and 'leading to changes on 3 routes' depend on other gaps. The summary sentence \"briefed managers and drivers weekly\" takes pieces from three gaps and is fully backed by none.",
+      "proposed_criterion": {
+        "id": "gap-quotes-only-what-it-settles",
+        "text": "Each GAP quotes only the words its answer would back. A line that makes several claims (audience, frequency, result, credit) gets one GAP per claim, and a summary sentence assembled from several bullets is checked to make sure every part of it is backed by some GAP."
+      }
+    }
+  ]
+}

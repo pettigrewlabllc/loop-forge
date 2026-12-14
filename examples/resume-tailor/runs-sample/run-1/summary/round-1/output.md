@@ -1,0 +1,1 @@
+Four years as a dispatch coordinator in logistics, scheduling drivers and routes for a 14-truck fleet. Built a shared Google Sheet tracking late deliveries and their causes, used daily by dispatch and two shift managers. Works in Excel with VLOOKUP and pivot tables; completed an intro SQL course in 2024.

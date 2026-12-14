@@ -1,0 +1,36 @@
+type: rival
+candidates:
+  - id: gap-asks-what-she-could-know
+    kind: rubric
+    text: Each GAP asks for something the candidate could know first-hand or point
+      to a record of. If an honest answer would be a guess (every shift over
+      years, a before and after the employer never measured), the GAP says so or
+      offers a weaker line a guess can't unlock.
+    why: GAP 9 asks "Did the store open on time on every shift Dana led (yes or
+      no)?" across three years, and GAP 8 asks for before and after ramp-up
+      weeks for 3 trainees; an honest answer is a guess that then reads as fact.
+    seen: 1
+    sources:
+      - resume-tailor/rival
+  - id: one-gap-per-invented-fact
+    kind: rubric
+    text: Each invented fact in a line (audience, frequency, scope, method, result)
+      gets its own GAP or an explicit clause in one, so a yes covers only the
+      fact it was asked about.
+    why: GAP 6 asks only whether she built regular reports, but its line also claims
+      "Pulled and cleaned delivery data" and "monthly"; GAP 3 covers frequency
+      but also the audience of drivers.
+    seen: 2
+    sources:
+      - resume-tailor/rival
+  - id: tag-names-what-the-line-speaks-to
+    kind: rubric
+    text: "A GAP's [answers: ...] names the requirement or fear the unlocked line
+      would actually address (a bigger title answers can't-do-the-job, not
+      inflated); none is used only when the line speaks to no requirement or
+      fear."
+    why: '"[answers: inflated]" on the title gap; "[answers: none]" on the "cut
+      waste 10% in a year." gap.'
+    seen: 1
+    sources:
+      - resume-tailor/rival
