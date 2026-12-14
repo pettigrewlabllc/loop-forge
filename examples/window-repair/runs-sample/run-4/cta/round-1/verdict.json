@@ -1,0 +1,75 @@
+{
+  "task": "window-repair-landing",
+  "node": "cta",
+  "type": "cta",
+  "rubric_version": 2,
+  "round": 1,
+  "pass": false,
+  "results": [
+    {
+      "id": "label",
+      "kind": "check",
+      "pass": true,
+      "evidence": "all present"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "placed-on-relief",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "All three instances follow reassurance: hero \"after the promise of beat 2\", instance 2 \"after licensed, insured and owner-quoted have been said, never before\", instance 3 \"at the turn from worry to relief\". The output explicitly excludes beat 1: \"Not beside beat 1 ... the visitor is still in the worry there.\""
+    },
+    {
+      "id": "one-action",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "Output says the single action is a button that \"opens a text with the visitor's photo\" and \"No phone-number button\", yet the hero reassurance is \"Call before noon and the broken pane is replaced the same day.\" That reads as an ask to call, with no number to call, so the page asks for two different actions beside the same button."
+    },
+    {
+      "id": "reassurance-is-true",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Lines use only allowed facts: \"Call before noon and the broken pane is replaced the same day\" (same-day before noon), \"Licensed and insured. The owner does every quote.\", \"The photo quote is free. During business hours we usually answer within the hour.\" Each names a persona-map fear (1, 2, 4) and the output concedes fear 4 is only answered \"as far as current facts allow\", matching the persona map's \"Partial answer\"."
+    }
+  ],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Tap behaviour promised that a link cannot deliver, and desktop unspecified",
+      "block": false,
+      "evidence": "Output: \"the button Get a same-day quote, which opens a text with the visitor's photo.\" An sms: link cannot attach a photo, and desktop behaviour is not stated anywhere in the spec.",
+      "proposed_criterion": {
+        "id": "tap-outcome-specified",
+        "text": "The CTA spec states exactly what happens when the button is tapped on a phone and on a desktop, and promises nothing the link type cannot do."
+      }
+    },
+    {
+      "title": "Reassurance lines repeat the copy directly above them",
+      "block": false,
+      "evidence": "Hero reassurance \"Call before noon and the broken pane is replaced the same day\" restates the headline \"Call before noon and get new glass today\"; instance 2 \"Licensed and insured. The owner does every quote.\" restates the section it closes.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button answers a doubt the visitor could still have at that point, and does not repeat the sentence they read just above it."
+      }
+    },
+    {
+      "title": "Repeat-spacing rule applied inconsistently",
+      "block": false,
+      "evidence": "Output drops the button from \"New glass today\" because it \"would repeat it\", but places identical buttons at the end of two adjacent short sections (instances 2 and 3).",
+      "proposed_criterion": {
+        "id": "cta-spacing-consistent",
+        "text": "Repeated calls to action are spaced by a stated rule (such as at least one full section or screen apart), and the rule is applied to every instance, not only the one it was used to drop."
+      }
+    }
+  ],
+  "candidates_added": [
+    "tap-outcome-specified",
+    "reassurance-adds-something",
+    "cta-spacing-consistent"
+  ]
+}

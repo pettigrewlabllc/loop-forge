@@ -19,7 +19,8 @@ const USAGE = `loopforge <command> [args]
   gate <task.yaml> <node> <output-file> (--judge <judge.json> | --checks-only) [--round N] [--out verdict.json]
                                                merge checks + judge rulings into a verdict; exit 1 on fail.
                                                --checks-only: the round failed the script checks, so rubric
-                                               rules are marked not-judged and the ledger skips them
+                                               rules are marked not-judged and the ledger skips them;
+                                               add --carry <earlier verdict.json> to keep that round's rulings
   record <task.yaml> <verdict.json> --run <run-id>
                                                append a finished node's verdict to the ledger
   band <task.yaml> [--json] [--window 10] [--min 5] [--high 0.95] [--low 0.1]
@@ -115,7 +116,8 @@ try {
       if (!f.judge && !f['checks-only']) throw new SpecError('gate needs --judge <judge.json>, or --checks-only for a round that failed the script checks');
       const spec = loadSpec(pos[0]);
       const judge = f.judge ? JSON.parse(readFileSync(f.judge, 'utf8')) : null;
-      const v = gate(spec, pos[1], { outputFile: resolve(pos[2]), judge, round: Number(f.round ?? 1) });
+      const carry = f.carry ? JSON.parse(readFileSync(f.carry, 'utf8')) : null;
+      const v = gate(spec, pos[1], { outputFile: resolve(pos[2]), judge, round: Number(f.round ?? 1), carry });
       if (v.confirmed_findings.length) {
         v.candidates_added = addCandidates(spec, v.type, v.confirmed_findings, { source: `${spec.task}/${pos[1]}` });
       }

@@ -1,0 +1,50 @@
+{
+  "findings": [
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Fear 3 is marked wholly unanswerable although the allowed service list partly answers it, so later nodes will drop the foggy visitor's strongest hook.",
+      "evidence": "\"Do I need all new windows, or just the glass?\" (B) Unanswerable with current facts.\" The task goal lists the services as \"Same-day pane replacement, foggy double-pane fixes, screen repair\", none of which is whole-window replacement. That supports a partial answer (they fix panes and foggy double-panes) without promising never to recommend full replacement. The gap in gaps.md is the guarantee, not the service. Marking it unanswerable tells narrative and copy to avoid the one thing visitor B came for, which is a no-upsell signal."
+    },
+    {
+      "criterion": "belief-to-act",
+      "severity": "note",
+      "issue": "The scam-fear belief rests on the bare words 'licensed and insured', which the knowledge file says visitors check rather than take on trust.",
+      "evidence": "\"A, B: 'These are accountable people.' Proof: licensed and insured; the owner does every quote.\" The knowledge file (FTC source) says people confirm the license \"with state or county, and proof of insurance\". The page cannot prove that with the allowed facts, because it has no license number and no insurer. A storm-chaser can say \"licensed and insured\" too. The map should label this as asserted, not proven, and gaps.md should list the license number. It lists neither."
+    },
+    {
+      "criterion": "offer-limits-mapped-to-visitor",
+      "severity": "note",
+      "issue": "The after-hours broken-pane visitor gets a belief ('texting is free') that gives no reason to act now, and the map never says what they need tonight.",
+      "evidence": "\"Anyone after business hours: ... They must believe texting the photo now is free. No time can be promised.\" The knowledge file says a visitor with a broken pane needs to \"secure the opening\" right away. That visitor is the one with the plywood problem. \"Free\" is just as true tomorrow, and a 24/7 emergency competitor (the knowledge file lists \"emergency window repair\" as a likely query) wins tonight. The map should name the real reason to tap now, such as being first in the morning queue if the facts allow it. If they don't, it should say plainly that this visitor is likely lost."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never checks the fixed button label against the visitors it says fall outside the offer, and 'Get a same-day quote' over-promises to after-hours visitors.",
+      "evidence": "The goal fixes the CTA as \"Get a same-day quote\". The map itself says that after hours \"the hour-long answer does not apply... No time can be promised.\" A visitor who taps at 10pm on a button promising a same-day quote is set up for the broken promise that feeds the scam and no-show fears. The map is the only node that knows who falls outside the limits, and it never flags the conflict for the CTA node.",
+      "proposed_criterion": {
+        "id": "cta-checked-against-limits",
+        "text": "When the task fixes a CTA label, the map tests that label against every visitor it places outside the offer's limits, and names any visitor the label would over-promise to."
+      }
+    },
+    {
+      "criterion": "fear-answer-map",
+      "severity": "note",
+      "issue": "Fear 1 is answered with same-day service, but storm days are exactly when two vans run out of capacity, so the answer overstates what the facts support.",
+      "evidence": "\"'Will I get stuck behind everyone's storm work?' (A) Answer: same-day pane replacement when the call comes in before noon.\" Belief A also cites \"two vans\" as proof. The knowledge file says repairs \"get queued behind other storm work\" after storms, which is when visitor A arrives in numbers. Two vans is a capacity limit, not proof of capacity. Labelled honestly, the answer is \"same-day when the call is in before noon, subject to capacity\". As written, it invites copy that promises same-day glass during a storm surge."
+    },
+    {
+      "criterion": "thin-evidence-stays-labelled",
+      "severity": "note",
+      "issue": "Two claims the knowledge file marks inferred or unsourced lose their label: visitor C's low urgency, and the primary/secondary ranking of visitors.",
+      "evidence": "The knowledge file says that foggy seal and torn screen being low urgency is \"inferred from This Old House's framing\". The map tags B's urgency \"(inferred)\" but writes C's flatly: \"Low urgency.\" No source ranks visitor share, yet the map asserts \"A. Broken pane (primary, urgent)\" and \"B. Foggy seal (secondary)\" as fact. Later nodes will weight the page toward A on a ranking the map made up."
+    },
+    {
+      "criterion": "beliefs-per-visitor",
+      "severity": "note",
+      "issue": "Visitor B's tagged belief that 'These are accountable people' doesn't fit B's actual threat, which is an upselling salesperson, not a storm-chaser scam.",
+      "evidence": "Fear 2, \"Is this a storm-chaser scam?\", is tagged \"(A, B)\". B's trigger is fog plus \"a salesperson saying every window has to go\". The owner doing the quote is also a seller, so being licensed and accountable doesn't separate Northpane from the salesperson B already distrusts. B is left with only \"Asking costs nothing\", and no proven belief addresses B's real fear."
+    }
+  ]
+}

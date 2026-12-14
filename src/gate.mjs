@@ -7,7 +7,7 @@ import { loadCriteria, candidatesPath } from './spec.mjs';
 import { runChecks } from './checks.mjs';
 
 // judge === null means a checks-only verdict (the round never reached the judge).
-export function gate(spec, nodeId, { outputFile, judge, round = 1 }) {
+export function gate(spec, nodeId, { outputFile, judge, round = 1, carry = null }) {
   const node = spec.nodes[nodeId];
   if (!node) throw new Error(`unknown node ${nodeId}`);
   const criteria = loadCriteria(spec, node.type);
@@ -19,7 +19,10 @@ export function gate(spec, nodeId, { outputFile, judge, round = 1 }) {
     .filter((c) => c.kind === 'rubric')
     .map((c) => {
       if (judge === null) {
-        // Script checks failed first, so nobody judged this round. Not a fail of the rule.
+        // Script checks failed first, so nobody judged this round. If an earlier round was
+        // judged, carry its ruling so the ledger still learns from it; otherwise skip.
+        const prev = carry?.results?.find((r) => r.id === c.id && r.kind === 'rubric' && !r.skipped);
+        if (prev) return { id: c.id, kind: 'rubric', pass: prev.pass, carried_from_round: carry.round, evidence: prev.evidence };
         return { id: c.id, kind: 'rubric', pass: false, skipped: true, evidence: 'not judged: script checks failed first' };
       }
       const r = rulings.get(c.id);

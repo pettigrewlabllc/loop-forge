@@ -1,0 +1,5 @@
+{"ts":"2026-12-13T21:48:10.702Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"narrative","version":2,"rounds":1,"criterion":"length","pass":true}
+{"ts":"2026-12-13T21:48:10.702Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"narrative","version":2,"rounds":1,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T21:48:10.702Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"narrative","version":2,"rounds":1,"criterion":"beat-count","pass":true}
+{"ts":"2026-12-13T21:48:10.702Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"narrative","version":2,"rounds":1,"criterion":"starts-in-the-moment","pass":true}
+{"ts":"2026-12-13T21:48:10.702Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"narrative","version":2,"rounds":1,"criterion":"peak-before-ask","pass":true}

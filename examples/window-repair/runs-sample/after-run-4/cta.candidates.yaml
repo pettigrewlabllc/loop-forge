@@ -1,0 +1,47 @@
+type: cta
+candidates:
+  - id: tap-outcome-specified
+    kind: rubric
+    text: The CTA spec states exactly what happens when the button is tapped on a
+      phone and on a desktop, and promises nothing the link type cannot do.
+    why: "Output: \"the button Get a same-day quote, which opens a text with the
+      visitor's photo.\" An sms: link cannot attach a photo, and desktop
+      behaviour is not stated anywhere in the spec."
+    seen: 2
+    sources:
+      - window-repair-landing/cta
+  - id: reassurance-adds-something
+    kind: rubric
+    text: Each reassurance line beside a button answers a doubt the visitor could
+      still have at that point, and does not repeat the sentence they read just
+      above it.
+    why: Hero reassurance "Call before noon and the broken pane is replaced the same
+      day" restates the headline "Call before noon and get new glass today";
+      instance 2 "Licensed and insured. The owner does every quote." restates
+      the section it closes.
+    seen: 2
+    sources:
+      - window-repair-landing/cta
+  - id: cta-spacing-consistent
+    kind: rubric
+    text: Repeated calls to action are spaced by a stated rule (such as at least one
+      full section or screen apart), and the rule is applied to every instance,
+      not only the one it was used to drop.
+    why: Output drops the button from "New glass today" because it "would repeat
+      it", but places identical buttons at the end of two adjacent short
+      sections (instances 2 and 3).
+    seen: 1
+    sources:
+      - window-repair-landing/cta
+  - id: action-verb-matches-button
+    kind: rubric
+    text: The action the page's copy tells the visitor to take (call, text, tap)
+      matches the one action the CTA offers, or the CTA spec states how the two
+      reconcile.
+    why: Upstream headline "Call before noon and get new glass today" versus CTA "No
+      phone-number button ... opens a text"; writer's own gaps.md admits it is
+      unknown whether a texted photo counts toward the noon cutoff. The wording
+      is upstream (hero-copy), so this node does not fail one-action for it.
+    seen: 1
+    sources:
+      - window-repair-landing/cta

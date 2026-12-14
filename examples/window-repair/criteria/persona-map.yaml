@@ -1,5 +1,5 @@
 type: persona-map
-version: 3
+version: 4
 changelog:
   - "v2 2026-12-13: added no-gap-notes. Missing facts go in gaps.md beside the
     output, not in it (first run: gap notes pushed the persona map over its word
@@ -7,6 +7,7 @@ changelog:
   - "v3 2026-12-13: added offer-limits-mapped-to-visitor (seen 4x),
     beliefs-per-visitor (seen 3x), fear-answer-map (seen 3x),
     thin-evidence-stays-labelled (seen 2x) from adversary findings"
+  - "v4 2026-12-13: length 400 -> 500. The limit was set for 4 rules; with 8, run 3 failed length after fixing everything else (373 -> 423 words)."
 criteria:
   - id: trigger-moment
     kind: rubric
@@ -27,7 +28,7 @@ criteria:
   - id: length
     kind: check
     check:
-      max_words: 400
+      max_words: 500
   - id: no-gap-notes
     kind: check
     check:

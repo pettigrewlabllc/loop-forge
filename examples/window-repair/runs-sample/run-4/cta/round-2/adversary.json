@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "criterion": "one-action",
+      "severity": "block",
+      "issue": "The CTA plan removes every phone option, but the hero copy it sits under tells the visitor to call, so the page makes two asks and gives no way to complete one of them.",
+      "evidence": "CTA: \"One action everywhere: the button Get a same-day quote, which opens a text with the visitor's photo. No phone-number button ... competes with it.\" Hero headline directly above instance 1: \"Broken window? Call before noon and get new glass today.\" and the 'New glass today' section: \"Call before noon and we replace the broken pane the same day.\" The urgent broken-pane visitor (A) reads that same-day glass depends on a call, looks for a number, finds only a text button, and cannot tell whether texting earns the same-day slot (the writer's own gaps.md admits this is unknown). The plan neither reconciles the 'call' wording nor flags it, so the competing ask stands on the page."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The plan describes the tap as something a button cannot do and never says what happens on a device that cannot send texts.",
+      "evidence": "\"the button Get a same-day quote, which opens a text with the visitor's photo.\" An sms: link opens the messaging app with no photo attached; the visitor still has to find and attach it. On a desktop or laptop the link may do nothing at all, and with the phone number deliberately hidden, that visitor has no way to act. Whoever builds the page from this spec will build the wrong thing or a dead button.",
+      "proposed_criterion": {
+        "id": "tap-behaviour-specified",
+        "text": "The CTA plan states exactly what the tap does on a phone and on a desktop, and every visitor on any device has a working way to complete the one action (for a text-based action, the number must be visible or copyable as a fallback)."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Two of the three reassurance slots answer the same fear (cost) while the primary visitor's top fear, being stuck waiting, gets no line beside any button even though an allowed fact partly answers it.",
+      "evidence": "Instance 1: \"Fear it removes: 'What will this cost?' (fear 4, all visitors)\"; instance 3: \"Fear it removes: 'What will this cost?' (fear 4, all visitors)\". Persona fear 1 for visitor A is \"Will I get stuck behind everyone's storm work?\". The allowed fact \"usually answered within the hour during business hours\" speaks to speed of response and could sit beside the hero button, where visitor A taps first; instead it only appears at the bottom, and the hero reassurance repeats 'free' which instance 3 says again.",
+      "proposed_criterion": {
+        "id": "reassurance-covers-distinct-fears",
+        "text": "No two CTA instances spend their reassurance on the same fear while a primary visitor's fear that an allowed fact can answer goes unaddressed; the first instance answers the primary visitor's most urgent answerable fear."
+      }
+    },
+    {
+      "criterion": "placed-on-relief",
+      "severity": "note",
+      "issue": "The hero instance sits beside beat 1 (the named problem), which the plan itself says the CTA must not do, and the plan justifies the spot with a supporting line that does not say what it claims.",
+      "evidence": "Placement rule in the output: \"Not beside beat 1 (the broken or foggy glass named on its own), because the visitor is still in the worry there.\" Yet instance 1 sits under the headline \"Broken window? ...\" and \"once the page has already said glass can go in today\" — the only same-day promise there is half of the headline, which is conditioned on calling; the supporting line between headline and button is about licensing and foggy/screen work. A foggy-seal or screen visitor reading the hero gets a 'same-day' button under a broken-window headline with nothing yet said to their worry."
+    }
+  ]
+}

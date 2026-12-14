@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "criterion": "one-action",
+      "severity": "block",
+      "issue": "The hero reassurance asks the visitor to call, while the button beside it opens a text, so the page has two actions and leaves unclear whether tapping counts toward the same-day cutoff.",
+      "evidence": "Hero reassurance: \"Call before noon and the broken pane is replaced the same day.\" The output itself says the button \"opens a text with the visitor's photo\" and \"No phone-number button ... competes with it.\" A broken-pane visitor at 11:40 whose deciding fear is fear 1 (stuck behind storm work) now has to guess: do I call (there is no number) or text, and does a texted photo answered at 12:30 still count as 'the call came in before noon'? The reassurance meant to remove fear 1 reintroduces it at the button."
+    },
+    {
+      "criterion": "placed-on-relief",
+      "severity": "note",
+      "issue": "For the after-noon broken-pane visitor the persona map flags, the hero instance sits on a disappointment, and the final instance dropped the after-noon line the narrative gave beat 4.",
+      "evidence": "Persona map, 'A after noon: same-day is off. They must believe a photo sent now gets the owner's answer.' The hero reassurance (\"Call before noon...\") tells that visitor, right at the button, that they missed it. Narrative beat 4 says \"after noon, that photo still gets the owner looking at the job\", but instance 3's reassurance keeps only \"free\" and \"within the hour during business hours\", so no reassurance line anywhere speaks to the late visitor. At 3 pm, every button sits next to a worry and none next to a relief."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The spec promises a tap behaviour that cannot be built as described and says nothing about desktop visitors.",
+      "evidence": "\"the button Get a same-day quote, which opens a text with the visitor's photo.\" An sms: link can open the messages app with a number and body, but it cannot attach a photo, and on a desktop browser it often does nothing at all. Whoever builds the page has to invent the real flow, and a visitor on a laptop who taps the only call to action on the page may get no response.",
+      "proposed_criterion": {
+        "id": "tap-outcome-specified",
+        "text": "The CTA spec states exactly what happens when the button is tapped on a phone and on a desktop, and promises nothing the link type cannot do."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Reassurance lines repeat the copy directly above them word for word, so the line beside the button adds no new reason to tap.",
+      "evidence": "Hero reassurance \"Call before noon and the broken pane is replaced the same day\" restates the headline \"Call before noon and get new glass today\". Instance 2's \"Licensed and insured. The owner does every quote.\" restates the 'Real people you can check' section it sits under (\"licensed and insured. The owner does every quote\"). A visitor who hesitates at the button reads the same claim a second time instead of something that answers what is still stopping them.",
+      "proposed_criterion": {
+        "id": "reassurance-adds-something",
+        "text": "Each reassurance line beside a button answers a doubt the visitor could still have at that point, and does not repeat the sentence they read just above it."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Instances 2 and 3 sit back to back in adjacent short sections, which breaks the output's own rule against repeating a button too soon.",
+      "evidence": "The output drops the button from 'New glass today' because it \"sits right under the hero button and would repeat it\", but then places identical buttons at the end of 'Real people you can check' and again at the end of 'Asking costs nothing', two sections of about 40 words each. On a phone that is two identical buttons almost one screen apart, so the 'last and largest' main tap loses the weight it is meant to have.",
+      "proposed_criterion": {
+        "id": "cta-spacing-consistent",
+        "text": "Repeated calls to action are spaced by a stated rule (such as at least one full section or screen apart), and the rule is applied to every instance, not only the one it was used to drop."
+      }
+    }
+  ]
+}
