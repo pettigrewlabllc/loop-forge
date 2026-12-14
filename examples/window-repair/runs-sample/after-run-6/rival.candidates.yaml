@@ -1,0 +1,69 @@
+type: rival
+candidates:
+  - id: conditions-travel-with-promises
+    kind: rubric
+    text: Wherever a conditional promise appears (headline, button, section title),
+      its condition appears in the same element. A headline never states a
+      promise more broadly than the offer allows.
+    why: '"Broken pane or foggy glass? Fixed today, with no sales pitch." drops the
+      noon condition, and the last section says "Send a photo after noon and you
+      get the first slot the next morning."'
+    seen: 2
+    sources:
+      - window-repair-landing/rival
+  - id: gap-covers-whole-line
+    kind: rubric
+    text: Each GAP's yes must make the entire quoted line true. An outcome clause
+      that depends on someone other than the business (insurer, customer,
+      weather) is cut or asked about separately, and the quoted line uses the
+      same wording the question asks about.
+    why: "\"We'll photograph the damage and write it up so your insurance claim goes
+      smoothly\" is unlocked only by a question about photos and a report; and
+      \"the owner answers it first thing tomorrow\" is unlocked by a question
+      about the \"next business morning\"."
+    seen: 1
+    sources:
+      - window-repair-landing/rival
+  - id: rival-claims-consistent
+    kind: rubric
+    text: No two claims on the rival page may promise different outcomes to the same
+      visitor in the same situation; when two GAPs cannot both be yes, gaps.md
+      says so and asks them as one question.
+    why: "\"Text a photo and we'll board it up tonight.\" versus \"Sent tonight? The
+      owner answers it first thing the next business morning.\" Both address a
+      visitor texting at night; the two GAPs behind them cannot both be yes."
+    seen: 2
+    sources:
+      - window-repair-landing/rival
+  - id: rival-covers-every-sourced-red-flag
+    kind: rubric
+    text: For each red flag or check the knowledge file names under a fear the
+      persona map uses, the rival page either answers it with a line (with a GAP
+      if unsupported) or gaps.md notes why it was left out.
+    why: Knowledge file lists "asks you to sign over an insurance check" as a fear-2
+      red flag and the page talks to "your adjuster", yet no GAP asks how
+      insurance payment works.
+    seen: 1
+    sources:
+      - window-repair-landing/rival
+  - id: rival-serves-urgent-visitor-at-worst-hour
+    kind: rubric
+    text: The rival page answers the most urgent visitor at the worst time they
+      could arrive (after hours, weekend), and gaps.md asks the owner whatever
+      would make that answer stronger.
+    why: "\"Texted after we close? Nights and weekends, you get a reply with a quote
+      first thing the next business morning.\" while the persona says for A
+      \"weather and security can't wait\"."
+    seen: 1
+    sources:
+      - window-repair-landing/rival
+  - id: rival-speaks-to-each-trigger
+    kind: rubric
+    text: Every visitor's trigger in the persona map (not only their fears) gets at
+      least one rival line aimed at it, or gaps.md says why none could be
+      written.
+    why: Persona trigger "a room that stays cold"; the page says only "We put in a
+      new sealed unit instead." with nothing about the room warming back up.
+    seen: 1
+    sources:
+      - window-repair-landing/rival

@@ -396,7 +396,7 @@ test('a node that passed against older task facts is reported stale', () => {
 test('questions merge GAP lines across steps and rank by how many steps they block', async () => {
   const { questions, parseGaps, questionsMarkdown } = await import('../src/questions.mjs');
   assert.deepEqual(parseGaps('GAP: Business hours. With it, X can plan.\nnot a gap\nGAP: Prices'), [
-    { ask: 'Business hours', unlocks: 'X can plan.' }, { ask: 'Prices', unlocks: '' }]);
+    { ask: 'Business hours', unlocks: 'X can plan.', answers: [] }, { ask: 'Prices', unlocks: '', answers: [] }]);
   const { dir, spec } = exampleCopy();
   const put = (id, r, text) => { mkdirSync(join(dir, 'run', id, `round-${r}`), { recursive: true }); writeFileSync(join(dir, 'run', id, `round-${r}`, 'gaps.md'), text); };
   put('persona', 1, 'GAP: Stale question. With it, nothing.');
@@ -456,10 +456,36 @@ test("the rival's questions come after the page's, unless a page step needs the 
 
 test("a step's own questions never merge with each other, only across steps", async () => {
   const { questions, parseGaps } = await import('../src/questions.mjs');
-  assert.deepEqual(parseGaps('GAP: How many days does it take? With a number, the page could say "3 days."'), [{ ask: 'How many days does it take?', unlocks: 'the page could say "3 days."' }]);
+  assert.deepEqual(parseGaps('GAP: How many days does it take? With a number, the page could say "3 days."'), [{ ask: 'How many days does it take?', unlocks: 'the page could say "3 days."', answers: [] }]);
   const { dir, spec } = exampleCopy();
   mkdirSync(join(dir, 'run', 'rival', 'round-1'), { recursive: true });
   writeFileSync(join(dir, 'run', 'rival', 'round-1', 'gaps.md'), 'GAP: Does Northpane take payment only after the work is done? With it, A.\nGAP: Does Northpane take payment by card? With it, B.');
   const qs = questions(spec, join(dir, 'run'));
   assert.equal(qs.length, 2, 'the rival split these on purpose');
+});
+
+test('rival questions rank by fears answered, and only the top N show in full', async () => {
+  const { questions, questionsMarkdown, parseGaps } = await import('../src/questions.mjs');
+  assert.deepEqual(parseGaps('GAP: Do you vacuum? With it, X. [answers: mess, None]')[0], { ask: 'Do you vacuum?', unlocks: 'X.', answers: ['mess'] });
+  const { dir, spec } = exampleCopy();
+  mkdirSync(join(dir, 'run', 'rival', 'round-1'), { recursive: true });
+  writeFileSync(join(dir, 'run', 'rival', 'round-1', 'gaps.md'), [
+    'GAP: Do you offer pet mesh? With it, A. [answers: none]',
+    'GAP: Do you never ask for a deposit? With it, B. [answers: pressure, overcharged]',
+    'GAP: Do you text when the van leaves? With it, C. [answers: no-show]',
+  ].join('\n'));
+  const qs = questions(spec, join(dir, 'run'));
+  assert.deepEqual(qs.map((q) => q.ask), ['Do you never ask for a deposit?', 'Do you text when the van leaves?', 'Do you offer pet mesh?']);
+  const md = questionsMarkdown(qs, { top: 2 });
+  assert.match(md, /1\. \*\*Do you never ask for a deposit\?\*\* \(answers: pressure, overcharged\)\n   - B\./);
+  assert.match(md, /1 more, lower ranked[\s\S]*3\. Do you offer pet mesh\?\n$/);
+  assert.doesNotMatch(md, /- A\./);
+  assert.match(questionsMarkdown(qs, { top: Infinity }), /- A\./);
+});
+
+test('rival questions rank to cover different fears before repeating one', async () => {
+  const { coverFirst } = await import('../src/questions.mjs');
+  const q = (ask, ...answers) => ({ ask, answers });
+  const order = coverFirst([q('scam 1', 'scam'), q('scam 2', 'scam'), q('mess', 'mess'), q('scam+price', 'scam', 'price'), q('none')]).map((x) => x.ask);
+  assert.deepEqual(order, ['scam+price', 'mess', 'scam 1', 'scam 2', 'none']);
 });

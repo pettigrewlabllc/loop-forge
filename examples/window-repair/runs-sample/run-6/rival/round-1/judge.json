@@ -1,0 +1,25 @@
+{
+  "criteria": [
+    { "id": "written-to-win", "pass": true, "evidence": "Uses competitor moves aimed at mapped fears: \"Some outfits \"defog\" it, and it comes back.\" and \"we don't sell whole windows at all, so there's nothing to talk you into.\" (upsell, scam, board-up, no-show)." },
+    { "id": "every-unsupported-claim-asked", "pass": false, "evidence": "\"No \"sign today\" discount, nothing up front.\" The only GAP quoting it asks about deposits (\"Does Northpane take no deposit or payment before the work is done?\"); the no-sign-today-discount claim has no question." },
+    { "id": "owner-can-answer", "pass": false, "evidence": "\"Does Northpane accept payment by card or check?\" is two methods in one yes/no, and \"does Northpane secure the opening that same day and install the glass the next morning?\" bundles two commitments, so a partial yes puts a false line on the page." },
+    { "id": "tags-are-honest", "pass": false, "evidence": "The owner-on-every-job line (\"the person who quoted you is the person in your driveway\") is tagged [answers: scam, pressure], and the pay-after-looking line is tagged [answers: scam, overcharge]; neither speaks to the padded fear (pressure; price when paying later does not change what you pay)." },
+    { "id": "no-fabricated-proof", "pass": true, "evidence": "No prices, star ratings, review counts or named customers appear; the closest are \"a two-hour arrival window\" and \"30 minutes out\", which are process claims, not proof." }
+  ],
+  "rejected_findings": [
+    { "issue": "Rival page omits \"free\" and a reply time (rival-keeps-table-stakes)", "why": "The rival may invent freely and the owner's facts are not required on it; it does not stop the owner from answering any question." },
+    { "issue": "Three missing competitor moves (all-new-windows quote review, no-refog guarantee, insurer billing)", "why": "written-to-win is satisfied by the moves present; omissions of other moves do not make the page a mere restatement of facts." },
+    { "issue": "Padded tags with proposed criterion answers-tag-is-honest", "why": "Already covered by existing criterion tags-are-honest, which fails; no new candidate needed." }
+  ],
+  "confirmed_findings": [
+    {
+      "title": "Page promises contradict each other for a visitor who texts at night",
+      "block": false,
+      "evidence": "\"Missed noon? We'll secure the opening today and put the glass in tomorrow morning.\" versus \"Texts sent after hours or on weekends get a reply first thing the next morning, with a quote.\" A 9pm text gets both a same-day securing and a next-morning first reply.",
+      "proposed_criterion": {
+        "id": "rival-claims-consistent",
+        "text": "No two claims on the rival page may promise different outcomes to the same visitor in the same situation; when two GAPs cannot both be yes, gaps.md says so and asks them as one question."
+      }
+    }
+  ]
+}

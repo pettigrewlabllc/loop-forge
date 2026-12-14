@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "criterion": "offer-limits-mapped-to-visitor",
+      "severity": "note",
+      "issue": "The map puts the foggy and torn-screen visitors inside the same-day offer, but the task only grants same-day to pane replacement and lists foggy double-pane fixes and screen repair as separate services.",
+      "evidence": "\"B and C sit inside the offer either way; noon barely matters to them.\" The goal reads \"Same-day pane replacement, foggy double-pane fixes, screen repair\" and the offer is \"Same-day pane replacement when a texted photo or a call comes in before noon\". Nothing says a failed sealed unit or a screen is done same day. Saying B and C are inside the offer invites the copy nodes to promise a same-day foggy fix, which hurts the B visitor who books expecting it, and the owner who has to walk it back."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map never tests the page's fixed button label, \"Get a same-day quote\", against the visitors it says fall outside the offer.",
+      "evidence": "The map warns that for \"A after noon\" the page \"must not imply\" same-day replacement, and that after-hours replies are only \"usually answered within the hour during business hours\". But the goal's button says \"same-day quote\": an after-noon broken-pane visitor can read it as a same-day fix, and a visitor texting at 10 pm may not get a quote the same day at all. Downstream nodes get the warning and the contradicting label with no ruling on which wins.",
+      "proposed_criterion": {
+        "id": "fixed-cta-checked-against-edge-visitors",
+        "text": "When the task fixes the wording of the call to action, the map checks that wording against every visitor who falls outside the offer and says whether it overpromises to them, and what reassurance must sit beside it if it does."
+      }
+    },
+    {
+      "criterion": "offer-limits-mapped-to-visitor",
+      "severity": "note",
+      "issue": "The after-hours belief is one the allowed facts cannot prove.",
+      "evidence": "\"Anyone after business hours ... They need to believe a photo sent now costs nothing and will be answered.\" \"Costs nothing\" is provable (free photo quote), but \"will be answered\" has no fact behind it after hours. The only timing fact is \"usually answered within the hour during business hours\", and gaps.md admits business hours are unknown. A belief the page can't prove pushes the copy node to invent one (\"we'll get back to you first thing\")."
+    },
+    {
+      "criterion": "thin-evidence-stays-labelled",
+      "severity": "note",
+      "issue": "Visitor A's urgency reason is stated as fact, though the knowledge file says it is implied.",
+      "evidence": "Output: \"Urgent: weather and security can't wait.\" Knowledge file: \"Weather and security are implied by the board-up context.\" Only \"broken glass is urgent\" is sourced; the weather and security reasons are an inference and lose their label here, while Visitor B's matching inference keeps \"(inferred)\"."
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Two fear tags reach past their source: overcharging is pinned on every visitor, and the free photo quote is said to show a number before any visit.",
+      "evidence": "Fear 3 is tagged \"(all)\", but the only overcharging source is about sealed-unit replacement (Visitor B); nothing covers screen buyers. Its answer, \"they see a number before anyone comes out\", assumes the photo quote is a firm price with no site visit, which the context (\"free photo quote by text\") does not say. If the owner sometimes needs to see the opening first, copy built on this line breaks the promise to the A visitor most worried about pricing."
+    }
+  ]
+}

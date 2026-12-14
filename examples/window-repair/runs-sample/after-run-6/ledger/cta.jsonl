@@ -1,0 +1,15 @@
+{"ts":"2026-12-13T21:54:29.773Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":2,"criterion":"label","pass":true}
+{"ts":"2026-12-13T21:54:29.773Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":2,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T21:54:29.773Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":2,"criterion":"placed-on-relief","pass":true}
+{"ts":"2026-12-13T21:54:29.773Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":2,"criterion":"one-action","pass":true}
+{"ts":"2026-12-13T21:54:29.773Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":2,"criterion":"reassurance-is-true","pass":true}
+{"ts":"2026-12-13T22:29:12.956Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":3,"criterion":"label","pass":true}
+{"ts":"2026-12-13T22:29:12.956Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":3,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T22:29:12.956Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":3,"criterion":"placed-on-relief","pass":true}
+{"ts":"2026-12-13T22:29:12.956Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":3,"criterion":"one-action","pass":true}
+{"ts":"2026-12-13T22:29:12.956Z","task":"window-repair-landing","run":"2026-12-13T21-39-49-635Z","node":"cta","version":2,"rounds":3,"criterion":"reassurance-is-true","pass":true}
+{"ts":"2026-12-13T23:14:44.854Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"cta","version":2,"rounds":1,"criterion":"label","pass":true}
+{"ts":"2026-12-13T23:14:44.854Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"cta","version":2,"rounds":1,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T23:14:44.854Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"cta","version":2,"rounds":1,"criterion":"placed-on-relief","pass":true}
+{"ts":"2026-12-13T23:14:44.854Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"cta","version":2,"rounds":1,"criterion":"one-action","pass":true}
+{"ts":"2026-12-13T23:14:44.854Z","task":"window-repair-landing","run":"2026-12-13T23-03-54-953Z","node":"cta","version":2,"rounds":1,"criterion":"reassurance-is-true","pass":true}

@@ -17,7 +17,7 @@ const USAGE = `loopforge <command> [args]
   new-run <task.yaml>                          create a run folder, print its path
   criteria <task.yaml> <node> [--json]         print the node's current criteria (for the judge)
   check <task.yaml> <node> <output-file>       run executable criteria only; exit 1 on any fail
-  questions <task.yaml> <run-dir> [--out f.md] [--json]
+  questions <task.yaml> <run-dir> [--out f.md] [--json] [--top N|all]
                                                merge every step's GAP lines into questions for the owner
   assemble <task.yaml> <run-dir> [--out page.md]
                                                join every node's final.md (in plan order) for the integration step
@@ -154,7 +154,9 @@ try {
     case 'questions': {
       const spec = loadSpec(resolve(pos[0]));
       const qs = questions(spec, resolve(pos[1]));
-      const text = f.json ? JSON.stringify(qs, null, 2) + '\n' : questionsMarkdown(qs);
+      const top = f.top === undefined ? 5 : f.top === 'all' ? Infinity : Number(f.top);
+      if (!(top === Infinity || (Number.isInteger(top) && top >= 0))) throw new SpecError('--top: a whole number or "all"');
+      const text = f.json ? JSON.stringify(qs, null, 2) + '\n' : questionsMarkdown(qs, { top });
       if (f.out) { writeFileSync(f.out, text); console.log(f.out); } else process.stdout.write(text);
       break;
     }

@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "criterion": "tags-are-honest",
+      "severity": "note",
+      "issue": "The only two-tag question (so the one that ranks first) counts fear 2 for a line that speaks to the upsell fear, which is fear 1, and its fear 2 label differs from the one used elsewhere.",
+      "evidence": "\"Does Northpane never sell or install whole windows? ... 'we don't sell whole windows at all, so there's nothing to talk you into.' [answers: fear 1 whole window, fear 2 pressure]\". The persona's fear 2 is scam and pressure tactics after a storm (sign-now discounts, payment up front). The FTC red flags it rests on say nothing about selling a bigger job. 'Nothing to talk you into' is the upsell fear, which is fear 1 again. Other questions label the same fear 'fear 2 scam', so a ranker matching on the whole string could count two fears where the persona has one. That pushes this question to the top of the owner's list on a doubled tag."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page never makes the most direct anti-scam promise a storm-area competitor makes: we never ask you to sign over your insurance check.",
+      "evidence": "The knowledge file lists 'asks you to sign over an insurance check' among the FTC red flags for fear 2, and Visitor A 'may have an insurance claim in play'. The rival speaks to the adjuster ('send the photos straight to your adjuster') but asks nothing about who gets paid by insurance, or whether Northpane bills the insurer directly. That leaves the highest-value fear-2 question out of the owner's list.",
+      "proposed_criterion": { "id": "rival-covers-every-sourced-red-flag", "text": "For each red flag or check the knowledge file names under a fear the persona map uses, the rival page either answers it with a line (with a GAP if unsupported) or gaps.md notes why it was left out." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The urgent primary visitor (Visitor A, broken pane at night after a break-in or storm) gets the weakest answer on the page, a reply next morning, and the owner is never asked about emergency securing after hours.",
+      "evidence": "\"Texted after we close? Nights and weekends, you get a reply with a quote first thing the next business morning.\" The persona says for A 'weather and security can't wait'. Emergency after-hours board-up or securing is what a real glass competitor leads with, and a yes/no question ('Will you secure a broken opening on nights or weekends?') would let the owner say whether that is on the table.",
+      "proposed_criterion": { "id": "rival-serves-urgent-visitor-at-worst-hour", "text": "The rival page answers the most urgent visitor at the worst time they could arrive (after hours, weekend), and gaps.md asks the owner whatever would make that answer stronger." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "Visitor B's trigger, a room that stays cold, gets no line, so the competitor move of promising restored insulation from a new sealed unit is missing and never asked.",
+      "evidence": "The persona's Visitor B trigger is 'Fog between the panes, a room that stays cold', and the knowledge file says IGU replacement 'restores clarity and insulation'. The fog section only says 'We put in a new sealed unit instead.' A competitor would add a line such as 'the room warms back up', or ask whether replacement units are Low-E or gas-filled. Neither the page nor gaps.md touches the cold room.",
+      "proposed_criterion": { "id": "rival-speaks-to-each-trigger", "text": "Every visitor's trigger in the persona map (not only their fears) gets at least one rival line aimed at it, or gaps.md says why none could be written." }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The page offers no proof of past work, and the owner is never asked about it, though competitors routinely offer it and the knowledge file says visitors check reviews before hiring.",
+      "evidence": "The knowledge file's 'What they check' starts with online reviews and searching the contractor's name with 'scam'. Ratings and counts are banned, but 'before-and-after photos of recent jobs on request' or 'references on request' are claims the owner could settle with yes or no. The 'Proof at the door' section covers only license and insurance.",
+      "proposed_criterion": { "id": "rival-asks-about-allowed-proof", "text": "When fabricated proof (ratings, reviews) is banned, the rival still offers the proof forms that are not banned (photos of past jobs, references, a name and license lookup) and asks the owner about each." }
+    },
+    {
+      "criterion": "owner-can-answer",
+      "severity": "note",
+      "issue": "Two questions bundle conditions, so an owner whose true answer is 'mostly' has to answer no and loses the whole line, or yes and over-promise.",
+      "evidence": "\"Does the crew vacuum up broken glass both inside and outside the house on every job?\" and \"Is payment collected only after the glass is in and the customer has looked at it?\" each join two or three conditions. gaps.md already splits the after-noon promise 'so a partial yes is possible' but does not do the same for these, so the owner's answer can't be mapped back to which part of the line survives."
+    }
+  ]
+}

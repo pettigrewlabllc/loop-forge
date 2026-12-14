@@ -1,0 +1,68 @@
+{
+  "task": "window-repair-landing",
+  "node": "rival",
+  "type": "rival",
+  "rubric_version": 2,
+  "round": 1,
+  "output_name": "output.md",
+  "context_hash": "a69d1be328ff",
+  "pass": false,
+  "results": [
+    {
+      "id": "length",
+      "kind": "check",
+      "pass": true,
+      "evidence": "320 words (max 400)"
+    },
+    {
+      "id": "no-gap-notes",
+      "kind": "check",
+      "pass": true,
+      "evidence": "no matches"
+    },
+    {
+      "id": "written-to-win",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "Uses competitor moves aimed at mapped fears: \"Some outfits \"defog\" it, and it comes back.\" and \"we don't sell whole windows at all, so there's nothing to talk you into.\" (upsell, scam, board-up, no-show)."
+    },
+    {
+      "id": "every-unsupported-claim-asked",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"No \"sign today\" discount, nothing up front.\" The only GAP quoting it asks about deposits (\"Does Northpane take no deposit or payment before the work is done?\"); the no-sign-today-discount claim has no question."
+    },
+    {
+      "id": "owner-can-answer",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "\"Does Northpane accept payment by card or check?\" is two methods in one yes/no, and \"does Northpane secure the opening that same day and install the glass the next morning?\" bundles two commitments, so a partial yes puts a false line on the page."
+    },
+    {
+      "id": "tags-are-honest",
+      "kind": "rubric",
+      "pass": false,
+      "evidence": "The owner-on-every-job line (\"the person who quoted you is the person in your driveway\") is tagged [answers: scam, pressure], and the pay-after-looking line is tagged [answers: scam, overcharge]; neither speaks to the padded fear (pressure; price when paying later does not change what you pay)."
+    },
+    {
+      "id": "no-fabricated-proof",
+      "kind": "rubric",
+      "pass": true,
+      "evidence": "No prices, star ratings, review counts or named customers appear; the closest are \"a two-hour arrival window\" and \"30 minutes out\", which are process claims, not proof."
+    }
+  ],
+  "flips": [],
+  "ignored_rulings": [],
+  "confirmed_findings": [
+    {
+      "title": "Page promises contradict each other for a visitor who texts at night",
+      "block": false,
+      "evidence": "\"Missed noon? We'll secure the opening today and put the glass in tomorrow morning.\" versus \"Texts sent after hours or on weekends get a reply first thing the next morning, with a quote.\" A 9pm text gets both a same-day securing and a next-morning first reply.",
+      "proposed_criterion": {
+        "id": "rival-claims-consistent",
+        "text": "No two claims on the rival page may promise different outcomes to the same visitor in the same situation; when two GAPs cannot both be yes, gaps.md says so and asks them as one question."
+      }
+    }
+  ],
+  "candidates_added": []
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": [
+    {"id":"trigger-moment","pass":true,"evidence":"\"A storm, a break-in or an impact just broke a pane. The opening needs securing now\" names the event and its effect."},
+    {"id":"fears-are-specific","pass":true,"evidence":"Five fears, e.g. \"They'll say the whole window has to go.\" and \"The board-up wrecked my frame and my insurance claim.\"; labelled \"paraphrased from articles... (thin)\"."},
+    {"id":"belief-to-act","pass":true,"evidence":"\"If I text a photo before noon, the pane gets replaced today.\" The offer proves it."},
+    {"id":"grounded","pass":true,"evidence":"Claims trace to the knowledge file or task context, e.g. \"Pets, kids or weather tore a screen\". \"(all)\" on the overcharging fear and \"they see a number before anyone comes out\" are inferences from the free photo quote, hedged by \"Partly answered\"; not invented facts."},
+    {"id":"offer-limits-mapped-to-visitor","pass":false,"evidence":"\"B and C sit inside the offer either way; noon barely matters to them.\" The offer is \"Same-day pane replacement\" only; foggy-unit and screen work are not granted same-day, so B and C fall outside it and the map says they do not. Also the after-hours belief \"will be answered\" has no allowed fact behind it after hours."},
+    {"id":"beliefs-per-visitor","pass":true,"evidence":"Beliefs tagged \"**A:**\", \"**B:**\", \"**C:**\", each with its own provable fact."},
+    {"id":"fear-answer-map","pass":true,"evidence":"Each fear carries \"Answer:\", \"Partly answered:\" or \"Unanswerable with current facts.\""},
+    {"id":"thin-evidence-stays-labelled","pass":true,"evidence":"\"Wording is paraphrased from articles, not quoted from customers (thin).\", \"Visitor C (thin evidence)\", \"Not urgent (inferred)\". The A urgency line follows the source's \"Broken glass is urgent\"."}
+  ],
+  "rejected_findings": [
+    {"issue":"Visitor A's weather/security urgency stated as fact","why":"Source says broken glass is urgent; \"implied\" is not a thin/inferred label, and the reader is not harmed."},
+    {"issue":"grounded: fear 3 tagged (all) and photo quote shows a number","why":"Overcharging is a general fear in the knowledge file, and a quote by photo reasonably gives a number; hedged as \"Partly answered\"."}
+  ],
+  "confirmed_findings": [
+    {"title":"Fixed button label \"same-day quote\" never checked against visitors outside the offer","block":false,"evidence":"The map says for \"A after noon\" the page \"must not imply\" same-day replacement, but the task's button reads \"Get a same-day quote\" and the map never rules on it for after-noon or after-hours visitors.","proposed_criterion":{"id":"cta-label-checked-per-visitor","text":"The map reads the page's fixed CTA label as each named visitor would and flags any visitor for whom the label's wording promises something the offer makes conditional."}}
+  ]
+}
