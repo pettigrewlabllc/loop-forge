@@ -51,7 +51,7 @@ export function runCheck(check, text, { file } = {}) {
       const hits = [];
       for (const pattern of arg) {
         const m = plain.match(new RegExp(pattern, 'i'));
-        if (m) hits.push(`/${pattern}/ matched "${m[0]}"`);
+        if (m) hits.push(`/${pattern}/ matched "${m[0].trim()}"`);
       }
       return { pass: hits.length === 0, evidence: hits.length ? hits.join('; ') : 'no matches' };
     }

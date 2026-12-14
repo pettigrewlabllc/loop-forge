@@ -1,0 +1,62 @@
+{
+  "findings": [
+    {
+      "criterion": "belief-to-act",
+      "severity": "block",
+      "issue": "Belief 1 includes a promise the allowed facts cannot prove and that edges into the forbidden warranty claim.",
+      "evidence": "\"This company is licensed, insured, and the owner stands behind the quote.\" The allowed fact is only \"owner does every quote\". \"Stands behind\" implies a guarantee that the quote holds or the work is backed, which amounts to a warranty, and task.yaml forbids inventing warranties. The map's own last section says not to claim warranties, but hero-copy and cta will lift this belief as written."
+    },
+    {
+      "criterion": "trigger-moment",
+      "severity": "note",
+      "issue": "The trigger never says when the visitor lands, yet the main offer depends on the time of day.",
+      "evidence": "The primary visitor's window \"just cracked or shattered\", with no time given. The offer is same-day \"when the call comes in before noon\", and photo quotes are answered \"during business hours\". Storms and break-ins often happen in the evening or overnight, and those visitors get neither. Belief 2 (\"won't take long\") and the claim that \"Belief 2 answers fear 1 directly\" assume a morning visitor, which leaves downstream copy free to over-promise to everyone else."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The map says the photo quote answers the upsell fear, but nothing in the facts says the quote is for the glass only.",
+      "evidence": "\"A photo quote from the owner, before anyone shows up, is the page's best answer to fears 2 and 4.\" Fear 2 is \"Are they going to tell me everything has to go?\". A fast quote can still be a quote for replacing the whole window. gaps.md even lists \"Whether Northpane replaces only the glass\" as unknown. The map claims a proof it has already admitted it lacks.",
+      "proposed_criterion": {
+        "id": "fear-answer-mapping-is-honest",
+        "text": "When the map says a belief or fact answers a fear, the fact on its own must dispel that fear. Fears the allowed facts cannot answer are marked unanswered, not linked to a nearby fact."
+      }
+    },
+    {
+      "criterion": "fears-are-specific",
+      "severity": "note",
+      "issue": "Two of the five fears can't be answered with the allowed facts, and the map doesn't say so.",
+      "evidence": "Fear 5, \"Will a sloppy board-up wreck my frame?\", runs into the map's own rule \"Promise frame protection... none of those are facts we have.\" Fear 3 (storm-chaser) is mostly about being an out-of-town crew, and the map bans saying \"local\". The map then says \"Belief 1 answers fear 3\" as if licensed-and-insured settles it. Downstream nodes get fears with no usable answer and no warning."
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The broken-pane visitor's most immediate fear (the house is open tonight to weather and intruders) is missing. Every fear assumes the opening is already boarded.",
+      "evidence": "Fear 1 is \"How long am I stuck with plywood over this?\". A break-in or storm visitor arriving with \"a hole\" (the map's own words) first fears rain and security tonight. The knowledge file says \"The immediate need is to secure the opening\" and \"Weather and security are implied\". No fear captures that, even though it is exactly what the before-noon same-day offer speaks to.",
+      "proposed_criterion": {
+        "id": "first-fear-matches-trigger",
+        "text": "The first fear listed for each visitor type is the one their trigger moment creates right now, before any later-stage worries like queues, price or upsell."
+      }
+    },
+    {
+      "criterion": "grounded",
+      "severity": "note",
+      "issue": "Customer voice and search behaviour are stated as fact, but the knowledge file marks them thin or inferred.",
+      "evidence": "The header \"What they fear, in their words\" presents five quotes the writer made up. The knowledge file says its phrasings are \"paraphrased from the article framing and are not from opened forum threads (thin)\". \"Searching: 'broken window repair near me', 'emergency window repair'\" drops the source's \"Likely queries (thin)\" tag. \"They know storm work queues up\" turns a fact about the market into a belief the visitor holds. \"Usually a pet\" overstates a thin source that lists pets, kids and weather. The map tags the screen persona as thin but not these.",
+      "proposed_criterion": {
+        "id": "thin-evidence-stays-labelled",
+        "text": "Any claim the knowledge file marks thin, inferred or paraphrased keeps that label in the output, and quotes are presented as the writer's paraphrase, not as customers' own words."
+      }
+    },
+    {
+      "criterion": null,
+      "severity": "note",
+      "issue": "The foggy-pane visitor gets a trigger and one quote but no beliefs. Both beliefs and their proofs are written for the broken-pane emergency.",
+      "evidence": "Belief 2's proof leads with \"same-day pane replacement when they call before noon\", which means nothing to someone the map itself calls \"a 'fix soon' problem, not an emergency\". What the foggy visitor needs to believe (that a cheap glass-only fix is possible and that this company won't push full replacement) has no entry, and no note says the page can't prove it.",
+      "proposed_criterion": {
+        "id": "beliefs-per-visitor-type",
+        "text": "Every visitor type the map names as primary or secondary gets its own belief-to-act line, or an explicit note that the page cannot win them with the allowed facts."
+      }
+    }
+  ]
+}

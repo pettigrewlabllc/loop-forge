@@ -27,7 +27,7 @@ cd loop-forge
 node bin/loopforge.mjs plan examples/window-repair/task.yaml
 ```
 
-That's the landing page copy for Northpane Glass, a made-up window repair company, as four steps: persona, narrative, hero copy, call to action. The plan stops on purpose because the persona step needs a knowledge file. Our first real run is in [examples/window-repair/runs-sample](examples/window-repair/runs-sample). It stopped at step 1 of 4, and I think it's the best demo we have: the script caught a word count the writer got wrong, the judge failed two rules with quotes as evidence, and the attacker produced three new rules nobody had written yet. The [report](examples/window-repair/runs-sample/report.md) walks through it.
+That's the landing page copy for Northpane Glass, a made-up window repair company, as four steps: persona, narrative, hero copy, call to action. The plan stops on purpose because the persona step needs a knowledge file. Our first two real runs are in [examples/window-repair/runs-sample](examples/window-repair/runs-sample). Both stopped at step 1 of 4, and I think they're the best demo we have. In [run 1](examples/window-repair/runs-sample/run-1/report.md) the script caught a word count the writer got wrong, and the attacker came up with three new rules nobody had written yet. In [run 2](examples/window-repair/runs-sample/run-2/report.md) those rules kept coming back, and the judge ruled two different ways on the same paragraph. That's the clearest case we have for why a vague rule has to get more specific over time.
 
 In Claude Code:
 

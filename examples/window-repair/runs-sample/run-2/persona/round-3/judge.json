@@ -1,0 +1,18 @@
+{
+  "criteria": [
+    {"id":"trigger-moment","pass":true,"evidence":"\"A storm, a break-in or an impact just cracked or shattered a window. There's a hole or plywood where glass should be. Their day is now about closing that opening.\" Names the event and its effect on the day."},
+    {"id":"fears-are-specific","pass":true,"evidence":"Five fears, each answerable on a page: \"Are they going to tell me everything has to go?\", \"Is this a real company or a storm-chaser?\", \"Will a sloppy board-up wreck my frame?\" etc."},
+    {"id":"belief-to-act","pass":true,"evidence":"Belief 1 \"They're licensed and insured, and the owner does every quote\" and Belief 2 \"I can text a photo and get a free quote, usually answered within the hour during business hours\" both map to allowed facts, quoted in 'Proof the page has'."},
+    {"id":"grounded","pass":false,"evidence":"Heading \"What they fear, in their words\" presents writer-made phrasings as customer voice, while the knowledge file says its phrasings are \"paraphrased... not from opened forum threads (thin)\"; \"storm-chaser\" appears nowhere in the knowledge file; \"Primary\" / \"Secondary\" ranking of visitor types has no source (the file only ranks urgency)."}
+  ],
+  "rejected_findings": [
+    {"issue":"Belief 2 conflates fast quote with fast repair / text with call","why":"Belief 2 itself is provable with allowed facts, which is all belief-to-act asks; the map states the noon-call condition on the link line. The linkage is loose but would not stop the reader acting."},
+    {"issue":"FTC advice restated as visitor behaviour (\"They plan to get several bids\")","why":"Knowledge file lists several bids under 'What they check before calling or hiring', so it traces. The Primary/Secondary half of this finding is counted under grounded."}
+  ],
+  "confirmed_findings": [
+    {"title":"Second visitor type has no belief of its own","block":false,"evidence":"Foggy visitor 'arrives suspicious' about full replacement, but Belief 1 answers fear 3 and Belief 2 answers fear 1; neither serves the upsell fear.","proposed_criterion":{"id":"beliefs-per-visitor","text":"When the map names more than one visitor, each belief is tagged to the visitor it serves, and every named visitor has at least one belief the page can prove for them."}},
+    {"title":"Unanswerable fears not marked","block":false,"evidence":"Fears 2, 4 and 5 have no matching belief and the must-not-do section rules out their obvious answers; only gaps.md reveals this.","proposed_criterion":{"id":"fear-answer-map","text":"Each listed fear names the allowed fact that answers it, or is marked 'unanswerable with current facts' so later nodes neither invent an answer nor build a beat around it."}},
+    {"title":"Writer-made quotes presented as customers' words","block":false,"evidence":"Header \"What they fear, in their words\" over paraphrased/invented phrasings such as \"storm-chaser\"; knowledge marks phrasings thin.","proposed_criterion":{"id":"thin-evidence-stays-labelled","text":"Any claim the knowledge file marks thin, inferred or paraphrased keeps that label in the output, and quotes are presented as paraphrase, not as customers' own words."}},
+    {"title":"Offer condition not carried to visitors outside it","block":false,"evidence":"\"Belief 2 answers fear 1 for visitors who call before noon.\" Nothing says what an after-noon or after-hours visitor needs to believe, or that copy must not imply same-day for all.","proposed_criterion":{"id":"offer-limits-mapped-to-visitor","text":"If the offer has conditions (time cutoffs, hours, service area), the map says which visitors fall outside them and what those visitors need to believe to act anyway."}}
+  ]
+}

@@ -39,7 +39,7 @@ For each node in `plan` order, rounds 1..`max_rounds` (default 3). Paths: `$RUN/
 1. **Generate.** Dispatch `lf-generator` with: goal + context from the spec, the node brief, the paths of every upstream `final.md`, `LF criteria <task.yaml> <node>`, the output path `$RUN/<node>/round-<r>/output.md`, and on r>1 the previous output, `verdict.json` and `adversary.json`.
 2. **Cheap gate first.** `LF check <task.yaml> <node> <output> > checks.json`. If it exits 1, skip the adversary and judge this round and go to the next round with `checks.json`. Tell the generator the script's count is the one that counts: generators misjudge their own word counts.
 3. **Attack.** Dispatch `lf-adversary` with the same context, the criteria and the output; it writes `adversary.json`. Do not show it the generator's reply.
-4. **Judge.** Dispatch `lf-judge` with the criteria, the output, the upstream outputs, the context and `adversary.json`; it writes `judge.json`. Do not show it the generator's reply or your opinion.
+4. **Judge.** Dispatch `lf-judge` with the criteria, the node type's candidates file if one exists, the output, the upstream outputs, the context and `adversary.json`; it writes `judge.json`. Do not show it the generator's reply or your opinion.
 5. **Gate.** `LF gate <task.yaml> <node> <output> --judge judge.json --round <r> --out verdict.json`. Exit 0 = pass. Confirmed adversary findings are added to `criteria/<type>.candidates.yaml` automatically.
 6. **Pass:** copy the output to `$RUN/<node>/final.md`, then `LF record <task.yaml> verdict.json --run <run-id>`. Next node.
    **Fail:** next round. **Out of rounds:** record the last verdict anyway (if the last round failed the script checks, make it with `LF gate ... --checks-only` so unjudged rubric rules are not logged as fails) (failures are what the band rule learns from), stop — downstream nodes depend on this one — and report which criteria never passed.
@@ -52,7 +52,7 @@ Dispatch subagents in the foreground, one at a time: each round depends on the l
 LF band <task.yaml>
 ```
 
-Write `$RUN/report.md`: per node, rounds taken and final verdict; the candidate criteria added this run (from `criteria/*.candidates.yaml`), each with the finding that produced it; and the band table.
+Write `$RUN/report.md`: per node, rounds taken and final verdict; the gaps from each node's final round (`gaps.md`), merged and deduplicated, as questions for whoever owns the facts; the candidate criteria added this run (from `criteria/*.candidates.yaml`), each with the finding that produced it; and the band table.
 
 Then put two lists to the user, because both change what every future run is judged on and that is their call:
 

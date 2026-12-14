@@ -1,0 +1,7 @@
+{"ts":"2026-12-13T21:14:52.742Z","task":"window-repair-landing","run":"2026-12-13T21-11-41-811Z","node":"persona","version":1,"rounds":3,"criterion":"length","pass":false}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"length","pass":true}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"no-gap-notes","pass":true}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"trigger-moment","pass":true}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"fears-are-specific","pass":true}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"belief-to-act","pass":true}
+{"ts":"2026-12-13T21:26:58.226Z","task":"window-repair-landing","run":"2026-12-13T21-20-43-317Z","node":"persona","version":2,"rounds":3,"criterion":"grounded","pass":false}
