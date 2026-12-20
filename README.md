@@ -97,6 +97,32 @@ criteria:
 | `assemble <task.yaml> <run-dir>` | Joins the page steps' final output, in order, for the whole-page review. Warns if the task's facts changed since the run started |
 | `questions <task.yaml> <run-dir>` | Every step's gaps as one ranked list of questions for the owner. `--top N` shows the rival's best few in full |
 
+## Loops and the workbench
+
+A run writes something once. A loop makes one thing better over a week: a check, a prompt, a rubric, a script. Each loop is a folder with a promise (`contract.yaml`), an exam you label, the current best version, and the challengers trying to beat it.
+
+```
+my-loop/
+  contract.yaml     what goes in, what comes out, how a case is checked
+  exam/cases/       one folder per case, with its input
+  exam/train.yaml   labels anyone improving the loop can read
+  exam/holdout.yaml labels only the scorer reads
+  champion/         the current best version
+  challengers/      versions trying to beat it
+  steer.md          your standing instructions, read every round
+  decisions.md      questions only you can answer, each with a default
+```
+
+We kept three rules from a training loop that taught us the hard way. A challenger is scored on cases it never saw, and the scorer refuses one whose files name a held-out case. A win has to be bigger than chance (a sign test across the cases where the two versions disagree). And after three challengers have looked at one holdout, it has to be refreshed, because a test you keep retaking stops telling you anything.
+
+The workbench is where you weigh in without reading every run:
+
+```bash
+node bin/loopforge.mjs workbench path/to/loops --lan
+```
+
+It shows blind pairs (two outputs, sides shuffled, pick the one you'd ship), the open decisions, each loop's steer file and the morning brief. With `--lan` it prints a link with a token for your phone on the same network. Your pair picks are the ground truth: when a model judge does the same pairs, the tally tells you how often it agreed with you.
+
 ## Tests
 
 ```bash

@@ -1,6 +1,6 @@
 ---
 name: loop-forge
-description: Use when a writing task that has to stay true to someone's facts (a resume, a service page, a store listing, a bid, a set of copy) should be broken into steps, each drafted, reviewed by a hostile expert and revised once, ending with a list of questions only the owner of the facts can answer. Triggers - "run it through loop forge", "forge this", a task.yaml in a loop-forge spec folder, or "what would we need to know to say more?"
+description: Use when a writing task that has to stay true to someone's facts (a resume, a service page, a store listing, a bid, a set of copy) should be broken into steps, each drafted, reviewed by a hostile expert and revised once, ending with a list of questions only the owner of the facts can answer. Triggers - "run it through loop forge", "forge this", a task.yaml in a loop-forge spec folder, or "what would we need to know to say more?". Also use for loop folders (a contract.yaml with exam/, champion/, steer.md): "run a round on <loop>", "score the challenger", "make blind pairs", "morning brief", "open the workbench".
 ---
 
 # Loop Forge: draft, one hostile review, revise
@@ -77,3 +77,21 @@ The **questions** are the most valuable thing the run makes: the facts that woul
 - One review per step. A second review round invites the writer to chase the reviewer instead of the reader.
 - A script's count is final. Writers misjudge their own word counts.
 - An answer the owner gives goes into `task.yaml`'s facts, and the next run starts from there. That is how the page gets better: from better facts, not from stricter rules.
+
+## Loops: making one thing better against an exam
+
+A loop folder holds one promise (`contract.yaml`), an exam the owner labelled, the current `champion/`, any `challengers/<name>/`, and the three files the owner steers with: `steer.md`, `decisions.md` and blind pair picks. `LF loop-new <dir>` makes one.
+
+The exam is split on disk. `exam/train.yaml` is what you and every subagent may read while improving the loop. `exam/holdout.yaml` is read only by `LF loop-score`. Never open it, never pass it to a subagent, and never name a holdout case in a challenger: `loop-score` refuses a challenger whose files name one. After 3 challengers have been scored on one holdout, `loop-score` refuses a fourth until the owner refreshes the holdout, because a holdout looked at that often stops measuring anything.
+
+A round:
+
+1. Read `steer.md` and `decisions.md`. Answered decisions are instructions. For unanswered ones, run on the default, and say so in the round report.
+2. Need something only the owner can decide? Add a block to `decisions.md` (`## D<n>: question`, then `- options:`, `- default:`, `- answer:`) and carry on with the default. Never stop the round to ask.
+3. Propose one change, as `challengers/<name>/`, using train cases and past runs. One lesson per challenger, so a result traces back to its cause.
+4. Run it: `LF loop-run <dir> <version> train` prints a run folder and the agent-call cost. Dispatch subagents to answer each case into `out/<case>.<ext>`, then `LF loop-score <dir> <run-id>`. Only a train result that beats the champion goes on to holdout.
+5. Holdout: run both champion and challenger on holdout (the champion's run is reused while the exam is unchanged), score, then `LF loop-compare <dir> <challenger>`. It needs more wins than losses and a sign test p < 0.05.
+6. For outputs a person judges by taste (copy, layouts, art), `LF pairs-make <dir> <run-a> <run-b> --n 10`. Write a separate judge subagent's picks for the same pairs to `pairs/<batch>/judge.jsonl` (`{"pair":"p1","pick":"left"}` per line), without ever seeing which version is which. The owner picks on the workbench. `LF pairs-tally` unblinds both and reports how often the judge agreed with the owner. Below 80%, fix the judge before trusting it on anything else.
+7. Never promote on your own. `LF loop-promote <dir> <challenger>` checks the gate, and only `--yes` after the owner says yes in chat or answers a decision for it.
+
+`LF brief <root>` writes the morning brief across every loop. `LF workbench <root> --lan` serves the owner's page (pairs, decisions, steer, brief) to a phone on the same network. Its link carries a token, so share it only with the owner.

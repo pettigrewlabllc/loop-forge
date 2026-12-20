@@ -8,6 +8,7 @@ import { loadSpec, loadCriteria, SpecError, pageNodes, builtNodes, contextHash, 
 import { runChecks } from '../src/checks.mjs';
 import { plan } from '../src/readiness.mjs';
 import { questions, questionsMarkdown } from '../src/questions.mjs';
+import * as L from '../src/loops.mjs';
 
 const USAGE = `loopforge <command> [args]
 
@@ -20,6 +21,23 @@ const USAGE = `loopforge <command> [args]
                                                merge every step's GAP lines into questions for the owner
   assemble <task.yaml> <run-dir> [--out page.md]
                                                join every page step's final.md (in plan order) for the integration review
+
+Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisions.md):
+  loop-new <dir> [--kind script|checked|judgment] [--purpose "..."]
+                                               scaffold a loop folder
+  loop-status <loop-dir> [--json]              exam health, standings, holdout looks
+  loop-run <loop-dir> <champion|challenger> <train|holdout>
+                                               make a run folder; the controller writes out/<case>.* into it
+  loop-score <loop-dir> <run-id> [--force-look]
+                                               score a run against its split's labels
+  loop-compare <loop-dir> <challenger>         challenger vs champion on holdout, with a sign test
+  loop-promote <loop-dir> <challenger> [--yes] promote only if it wins on holdout and the owner said yes
+  decide <loop-dir> <id> <answer...>           answer a decision in decisions.md
+  pairs-make <loop-dir> <run-a> <run-b> [--n 10]
+                                               blind pairs from two runs, sides shuffled
+  pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
+  brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
+  workbench <loops-root> [--port 3098] [--lan] the page for pairs, decisions, steer and the brief
 `;
 
 function flags(argv) {
@@ -138,6 +156,84 @@ try {
       if (!(top === Infinity || (Number.isInteger(top) && top >= 0))) throw new SpecError('--top: a whole number or "all"');
       const text = f.json ? JSON.stringify(qs, null, 2) + '\n' : questionsMarkdown(qs, { top });
       if (f.out) { writeFileSync(f.out, text); console.log(f.out); } else process.stdout.write(text);
+      break;
+    }
+    case 'loop-new': {
+      need(pos, 1, 'dir');
+      console.log(L.scaffold(pos[0], { kind: f.kind ?? 'checked', purpose: typeof f.purpose === 'string' ? f.purpose : undefined }));
+      break;
+    }
+    case 'loop-status': {
+      need(pos, 1, 'loop-dir');
+      const loop = L.loadLoop(pos[0]);
+      const st = L.standings(loop);
+      const probs = L.examProblems(loop);
+      const counts = Object.fromEntries(L.SPLITS.map((s) => [s, Object.keys(L.loadLabels(loop, s)).length]));
+      if (f.json) { console.log(JSON.stringify({ loop: loop.name, exam: st.exam, counts, problems: probs, standings: st.versions, looks: st.looks }, null, 2)); break; }
+      console.log(`${loop.name} (${loop.kind}): exam ${st.exam}, ${counts.train} train + ${counts.holdout} holdout cases, holdout looks ${st.looks}/${L.MAX_HOLDOUT_LOOKS}`);
+      for (const p of probs) console.log(`  problem: ${p}`);
+      for (const [v, s] of Object.entries(st.versions)) console.log(`  ${v}: ${L.SPLITS.map((sp) => (s[sp] ? `${sp} ${s[sp].correct}/${s[sp].total}` : `${sp} n/a`)).join(', ')}`);
+      process.exit(probs.length ? 2 : 0);
+    }
+    case 'loop-run': {
+      need(pos, 3, 'loop-dir version split');
+      const loop = L.loadLoop(pos[0]);
+      const r = L.newRun(loop, pos[1], pos[2]);
+      console.error(`${r.cases.length} cases, about ${r.planned_calls} agent calls. Write each answer to out/<case>.<ext>`);
+      console.log(r.dir);
+      break;
+    }
+    case 'loop-score': {
+      need(pos, 2, 'loop-dir run-id');
+      const r = L.scoreRun(L.loadLoop(pos[0]), pos[1], { forceLook: !!f['force-look'] });
+      console.log(JSON.stringify(r, null, 2));
+      process.exit(r.complete ? 0 : 1);
+    }
+    case 'loop-compare': {
+      need(pos, 2, 'loop-dir challenger');
+      const c = L.compareOnHoldout(L.loadLoop(pos[0]), pos[1]);
+      console.log(JSON.stringify(c, null, 2));
+      process.exit(c.ready && c.better ? 0 : 1);
+    }
+    case 'loop-promote': {
+      need(pos, 2, 'loop-dir challenger');
+      const r = L.promote(L.loadLoop(pos[0]), pos[1], { yes: !!f.yes });
+      console.log(JSON.stringify(r, null, 2));
+      break;
+    }
+    case 'decide': {
+      need(pos, 3, 'loop-dir id answer');
+      L.answerDecision(L.loadLoop(pos[0]), pos[1], pos.slice(2).join(' '));
+      console.log(`answered ${pos[1]}`);
+      break;
+    }
+    case 'pairs-make': {
+      need(pos, 3, 'loop-dir run-a run-b');
+      const r = L.makePairs(L.loadLoop(pos[0]), pos[1], pos[2], { n: f.n ? Number(f.n) : 10, batch: typeof f.batch === 'string' ? f.batch : undefined });
+      console.log(`${r.count} pairs in ${r.dir}`);
+      break;
+    }
+    case 'pairs-tally': {
+      need(pos, 2, 'loop-dir batch');
+      const t = L.tally(L.loadLoop(pos[0]), pos[1]);
+      if (f.json) console.log(JSON.stringify(t, null, 2));
+      else {
+        console.log(`${t.picked}/${t.of} picked, ${t.ties} ties`);
+        for (const [v, n] of Object.entries(t.wins)) console.log(`  ${v}: preferred ${n} times`);
+        if (t.judge_agreement !== null) console.log(`  judge agreed on ${Math.round(t.judge_agreement * 100)}% of ${t.judge_compared}`);
+      }
+      break;
+    }
+    case 'brief': {
+      need(pos, 1, 'loops-root');
+      const text = L.brief(pos[0], { sinceHours: f.since ? Number(f.since) : 24 });
+      if (f.out) { writeFileSync(f.out, text); console.log(f.out); } else process.stdout.write(text);
+      break;
+    }
+    case 'workbench': {
+      need(pos, 1, 'loops-root');
+      const { serve } = await import('../src/workbench.mjs');
+      await serve(pos[0], { port: f.port ? Number(f.port) : 3098, lan: !!f.lan });
       break;
     }
     case undefined:
