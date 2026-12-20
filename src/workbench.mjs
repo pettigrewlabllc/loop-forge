@@ -35,7 +35,7 @@ export function pairFile(root, loopName, batch, pair, side) {
   return p && existsSync(p[side].file) ? p[side].file : null;
 }
 
-export function handler(root, { token } = {}) {
+export function handler(root, { token, catalog = null } = {}) {
   const loopNamed = (n) => { const l = L.listLoops(root).find((x) => x.name === n); if (!l) throw new Error(`no loop ${n}`); return l; };
   return async (req, res) => {
     const url = new URL(req.url, 'http://x');
@@ -44,6 +44,10 @@ export function handler(root, { token } = {}) {
     try {
       if (req.method === 'GET' && url.pathname === '/') return send(200, PAGE, 'text/html; charset=utf-8');
       if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state(root));
+      if (req.method === 'GET' && url.pathname === '/api/catalog') {
+        if (!catalog || !existsSync(catalog)) return send(200, { missing: true });
+        return send(200, readFileSync(catalog, 'utf8'));
+      }
       if (req.method === 'GET' && url.pathname === '/api/file') {
         const q = (k) => url.searchParams.get(k);
         const f = pairFile(root, q('loop'), q('batch'), q('pair'), q('side'));
@@ -68,10 +72,10 @@ export function handler(root, { token } = {}) {
   };
 }
 
-export async function serve(root, { port = 3098, lan = false } = {}) {
+export async function serve(root, { port = 3098, lan = false, catalog = null } = {}) {
   L.listLoops(root); // fail fast on a bad root
   const token = lan ? randomBytes(9).toString('base64url') : null;
-  const server = createServer(handler(root, { token }));
+  const server = createServer(handler(root, { token, catalog }));
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', ok); });
   console.log(`workbench: http://127.0.0.1:${port}/${token ? `?t=${token}` : ''}`);
   if (lan) {
@@ -104,10 +108,11 @@ textarea,input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid 
 textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
 .status{margin-left:10px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
-<button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button>
+<button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
 </nav></header>
 <main id=main></main>
 <script>
@@ -161,9 +166,44 @@ async function render() {
       const r = await post('/api/steer', { loop: S.loops[i].name, text: document.getElementById('s' + i).value });
       document.getElementById('st' + i).textContent = r.error ? r.error : r.changed ? 'Saved' : 'No changes';
     });
+  } else if (tab === 'system') {
+    await renderSystem(m);
   } else {
     m.innerHTML = '<div class=card><pre id=brief>' + esc(S.brief) + '</pre></div>';
   }
+}
+let C = null, F = { kind: '', q: '', unused: false };
+async function renderSystem(m) {
+  C = await fetch(q('/api/catalog')).then((r) => r.json());
+  if (C.missing) { m.innerHTML = '<div class=card><p>No inventory yet. Run <code>loopforge inventory &lt;inventory.yaml&gt;</code>, then start the workbench with <code>--catalog</code> pointing at its catalog.json.</p></div>'; return; }
+  const items = C.items, used30 = items.filter((i) => i.d30 > 0).length, never = items.filter((i) => !i.total).length;
+  const ch = C.changes ? '<p class=muted>Since ' + esc(C.changes.since) + ': ' + C.changes.added.length + ' added, ' + C.changes.removed.length + ' removed.' + (C.changes.added.length ? ' New: ' + C.changes.added.map(esc).join(', ') : '') + '</p>' : '';
+  const kinds = [...new Set(items.map((i) => i.kind))];
+  m.innerHTML = '<div class=card><div class=stats>'
+    + '<div><strong>' + items.length + '</strong>in the inventory</div>'
+    + '<div><strong>' + used30 + '</strong>used in the last 30 days</div>'
+    + '<div><strong>' + never + '</strong>never used</div>'
+    + '<div><strong>' + C.coverage.filter((c) => c.status === 'none').length + '</strong>areas with nothing</div></div>'
+    + '<p class=muted>Built ' + esc(C.built.slice(0, 16).replace('T', ' ')) + ' from ' + C.transcripts.files + ' session files.</p>' + ch + '</div>'
+    + '<div class=card><p><strong>Coverage</strong> <span class=muted>what we have for each kind of work, and whether it gets used</span></p><div class=scroll><table><tr><th>Area</th><th>Status</th><th>What covers it (uses in 30 days)</th></tr>'
+    + C.coverage.map((c) => '<tr><td>' + esc(c.area) + '</td><td><span class="tag ' + c.status + '">' + ({ none: 'nothing', idle: 'not used', used: 'in use' })[c.status] + '</span></td><td>'
+      + (c.items.length ? c.items.map((i) => i.missing ? '<s>' + esc(i.name) + '</s>' : esc(i.name) + ' (' + i.d30 + ')').join(', ') : '<span class=muted>nothing yet</span>') + '</td></tr>').join('')
+    + '</table></div></div>'
+    + '<div class=card><p><strong>Everything</strong></p><div class=filters>'
+    + '<select id=fk aria-label="Kind"><option value="">All kinds</option>' + kinds.map((k) => '<option' + (F.kind === k ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select>'
+    + '<input id=fq type=text aria-label="Search" placeholder="Search names and descriptions" value="' + esc(F.q) + '">'
+    + '<label><input id=fu type=checkbox' + (F.unused ? ' checked' : '') + '> Never used only</label></div><div class=scroll id=tbl></div></div>'
+    + (C.unknown.length ? '<div class=card><p><strong>Used but not in the inventory</strong> <span class=muted>renamed, uninstalled, or missing from the config</span></p><p>' + C.unknown.map((u) => esc(u.key) + ' (' + u.d30 + ')').join(', ') + '</p></div>' : '');
+  const draw = () => {
+    const rows = items.filter((i) => (!F.kind || i.kind === F.kind) && (!F.unused || !i.total) && (!F.q || (i.name + ' ' + (i.description || '')).toLowerCase().includes(F.q.toLowerCase())));
+    document.getElementById('tbl').innerHTML = '<table><tr><th>Name</th><th>Kind</th><th class=n>30d</th><th class=n>7d</th><th class=n>All</th><th>Last used</th><th class=n>Open obs</th></tr>'
+      + rows.map((i) => '<tr><td><strong>' + esc(i.name) + '</strong><br><span class=muted>' + esc(i.description || '') + '</span></td><td>' + esc(i.loop_kind ? 'loop, ' + i.loop_kind : i.kind) + '</td><td class=n>' + i.d30 + '</td><td class=n>' + i.d7 + '</td><td class=n>' + i.total + '</td><td>' + esc(i.last_used || 'never') + '</td><td class=n>' + (i.observations_open || '') + '</td></tr>').join('')
+      + '</table><p class=muted>' + rows.length + ' shown</p>';
+  };
+  document.getElementById('fk').onchange = (e) => { F.kind = e.target.value; draw(); };
+  document.getElementById('fq').oninput = (e) => { F.q = e.target.value; draw(); };
+  document.getElementById('fu').onchange = (e) => { F.unused = e.target.checked; draw(); };
+  draw();
 }
 async function pick(l, b, p, choice) { const r = await post('/api/pick', { loop: l.name, batch: b.batch, pair: p.pair, pick: choice }); if (r.error) alert(r.error); load(); }
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; load(); });

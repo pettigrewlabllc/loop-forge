@@ -37,7 +37,11 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
                                                blind pairs from two runs, sides shuffled
   pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
-  workbench <loops-root> [--port 3098] [--lan] the page for pairs, decisions, steer and the brief
+  workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json]
+                                               the page for pairs, decisions, steer, the brief and the system view
+
+Inventory:
+  inventory <inventory.yaml> [--md out.md]     catalog every skill, agent, loop and tool, with usage mined from transcripts
 `;
 
 function flags(argv) {
@@ -233,7 +237,17 @@ try {
     case 'workbench': {
       need(pos, 1, 'loops-root');
       const { serve } = await import('../src/workbench.mjs');
-      await serve(pos[0], { port: f.port ? Number(f.port) : 3098, lan: !!f.lan });
+      await serve(pos[0], { port: f.port ? Number(f.port) : 3098, lan: !!f.lan, catalog: typeof f.catalog === 'string' ? resolve(f.catalog) : null });
+      break;
+    }
+    case 'inventory': {
+      need(pos, 1, 'inventory.yaml');
+      const { loadConfig, buildCatalog, writeCatalog, catalogMarkdown } = await import('../src/inventory.mjs');
+      const cfg = loadConfig(pos[0]);
+      const cat = await buildCatalog(cfg, { onProgress: (n, of) => console.error(`  scanned ${n} of ${of} session files`) });
+      const out = writeCatalog(cfg, cat);
+      if (f.md) writeFileSync(f.md, catalogMarkdown(cat));
+      console.log(`${out}: ${Object.entries(cat.counts).map(([k, n]) => `${n} ${k}`).join(', ')}; ${cat.transcripts.files} session files (${cat.transcripts.rescanned} read this time)`);
       break;
     }
     case undefined:
