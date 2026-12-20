@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as L from '../src/loops.mjs';
+import { SpecError } from '../src/spec.mjs';
 import { handler, pairFile } from '../src/workbench.mjs';
 import { createServer } from 'node:http';
 
@@ -42,6 +43,12 @@ test('scaffold makes a loop that loads, with an empty exam', () => {
   assert.equal(loop.calls_per_case, 0);
   for (const f of ['steer.md', 'decisions.md', 'exam/train.yaml', 'exam/holdout.yaml', 'champion/README.md']) assert.ok(existsSync(join(dir, f)), f);
   assert.throws(() => L.scaffold(dir, {}), /already has/);
+});
+
+test('a contract that is not valid YAML names the file instead of crashing', () => {
+  const { dir } = fixture();
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8') + 'output: out/<id>.md, "headline: x"\n');
+  assert.throws(() => L.loadLoop(dir), (e) => e instanceof SpecError && /contract\.yaml: not valid YAML/.test(e.message));
 });
 
 test('exam problems: a case in both splits, a label without a folder, a folder without a label', () => {

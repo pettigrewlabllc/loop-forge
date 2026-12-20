@@ -15,7 +15,12 @@ export const SPLITS = ['train', 'holdout'];
 // score no longer means what it says: the exam has been looked at too often.
 export const MAX_HOLDOUT_LOOKS = 3;
 
-const readYaml = (p) => YAML.parse(readFileSync(p, 'utf8')) ?? {};
+const readYaml = (p) => {
+  try { return YAML.parse(readFileSync(p, 'utf8')) ?? {}; } catch (e) {
+    if (e.name === 'YAMLParseError') throw new SpecError(`${p}: not valid YAML: ${e.message.split('\n')[0]}`);
+    throw e;
+  }
+};
 const readJsonl = (p) => (existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const dirs = (p) => (existsSync(p) ? readdirSync(p).filter((d) => !d.startsWith('.') && statSync(join(p, d)).isDirectory()).sort() : []);
 
@@ -408,7 +413,9 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
     const count = (ev) => recent.filter((e) => e.event === ev).length;
     lines.push(`- Last ${sinceHours}h: ${n(count('score'), 'scored run', 'scored runs')}, about ${n(spent, 'agent call', 'agent calls')}, ${n(count('promote'), 'promotion', 'promotions')}, ${n(count('steer'), 'steer edit', 'steer edits')}`);
     const probs = examProblems(l);
-    if (probs.length) lines.push(`- Exam problems: ${probs.join('; ')}`);
+    const unlabelled = probs.filter((p) => / has no label /.test(p)).length;
+    if (unlabelled) lines.push(`- ${n(unlabelled, 'exam case needs', 'exam cases need')} a label before anything can be scored`);
+    for (const p of probs.filter((p) => !/ has no label /.test(p))) lines.push(`- Exam problem: ${p}`);
     const batches = listBatches(l);
     const pending = batches.reduce((s, b) => s + b.pending.length, 0);
     if (pending) lines.push(`- Blind pairs waiting: ${pending}`);
