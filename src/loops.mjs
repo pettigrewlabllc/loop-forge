@@ -10,6 +10,9 @@ import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
 
 export const KINDS = ['script', 'checked', 'judgment', 'outcome'];
+// A loop enters as a candidate, is admitted once it beats having no skill on an
+// exam it didn't write, and leaves as retired (or merged into another).
+export const STATUSES = ['candidate', 'active', 'retired'];
 // What a parent does with its children's verdicts for one case.
 export const ROLLUPS = ['all', 'any'];
 export const SPLITS = ['train', 'holdout'];
@@ -39,6 +42,8 @@ export function loadLoop(dir) {
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
+  if (c.status !== undefined && !STATUSES.includes(c.status)) errors.push(`status: one of ${STATUSES.join(', ')}`);
+  if (c.exam_author !== undefined && !['owner', 'tool', 'system'].includes(c.exam_author)) errors.push('exam_author: owner, tool or system');
   if (c.uses !== undefined && !(Array.isArray(c.uses) && c.uses.every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push('uses: a list of loop names this outcome rolls up');
   if (c.uses !== undefined && c.kind !== 'outcome') errors.push('uses: only an outcome node lists the loops it uses');
   if (c.parent !== undefined && c.parent !== null && !(typeof c.parent === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(c.parent))) errors.push('parent: the name of another loop in this root, or none');
@@ -51,7 +56,7 @@ export function loadLoop(dir) {
   if (c.holdout_cases !== undefined && !Array.isArray(c.holdout_cases)) errors.push('holdout_cases: a list of case ids');
   if (errors.length) throw new SpecError(`${cpath}:\n  ${errors.join('\n  ')}`);
   const parent = c.parent && c.parent !== 'none' ? c.parent : null;
-  return { ...c, root, name: c.loop, calls_per_case: c.calls_per_case ?? 0, parent, uses: c.uses ?? [], needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
+  return { ...c, root, name: c.loop, status: c.status ?? 'active', calls_per_case: c.calls_per_case ?? 0, parent, uses: c.uses ?? [], needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
 }
 
 export function listLoops(root) {
@@ -128,7 +133,9 @@ export function labelCase(loop, id, expect, split) {
 // what it does (prompt, rubric, script). A run is one version answering a split.
 
 export function versionDir(loop, version) {
-  return version === 'champion' ? join(loop.root, 'champion') : join(loop.root, 'challengers', version);
+  // baseline/ is "no skill": what the task gets without this loop. Admission and
+  // retirement compare the champion against it.
+  return version === 'champion' ? join(loop.root, 'champion') : version === 'baseline' ? join(loop.root, 'baseline') : join(loop.root, 'challengers', version);
 }
 
 // A version's identity is the hash of its files, so a score belongs to exactly the
@@ -281,13 +288,16 @@ export function ledger(loop) {
 export function logEvent(loop, e) {
   const at = new Date().toISOString();
   appendFileSync(join(loop.root, 'ledger.jsonl'), JSON.stringify({ at, ...e }) + '\n');
-  const kind = { score: 'scored', 'score-error': 'error', promote: 'promoted', decision: 'decided', steer: 'steered', label: 'labelled' }[e.event] ?? e.event;
+  const kind = { score: 'scored', 'score-error': 'error', promote: 'promoted', decision: 'decided', steer: 'steered', label: 'labelled', admit: 'admitted', retire: 'retired' }[e.event] ?? e.event;
   const detail = e.event === 'score' ? `${e.version} ${e.split} ${e.correct}/${e.total}`
     : e.event === 'score-error' ? `${e.version} ${e.split}: ${e.errors} case(s) errored, run incomplete`
     : e.event === 'promote' ? `${e.version} replaced the champion (won ${e.wins}, lost ${e.losses})`
     : e.event === 'decision' ? `${e.id} answered: ${e.answer}`
     : e.event === 'label' ? `${e.case} → ${e.expect} (${e.split})`
-    : e.event === 'steer' ? 'steer.md edited' : '';
+    : e.event === 'steer' ? 'steer.md edited'
+    : e.event === 'exam-approved' ? `exam ${e.exam} approved by ${e.by}`
+    : e.event === 'admit' ? `admitted: ${e.why}`
+    : e.event === 'retire' ? `retired${e.merged_into ? ` into ${e.merged_into}` : ''}: ${e.reason}` : '';
   recordEvent(dirname(loop.root), { ts: at, kind, subject: `loop:${loop.name}`, detail, internal: true });
 }
 
@@ -297,7 +307,7 @@ export function logEvent(loop, e) {
 // resolved. It lives in <root>/../system/events.jsonl when that folder exists
 // (loops/ and system/ side by side), else in <root>/events.jsonl.
 
-export const EVENT_KINDS = ['used', 'researched', 'created', 'changed', 'scored', 'error', 'promoted', 'decided', 'steered', 'labelled', 'needs-joel', 'resolved'];
+export const EVENT_KINDS = ['used', 'researched', 'created', 'changed', 'scored', 'error', 'promoted', 'decided', 'steered', 'labelled', 'needs-joel', 'resolved', 'exam-approved', 'admitted', 'retired'];
 
 export function eventsPath(root) {
   const r = resolve(root);
@@ -367,16 +377,16 @@ export function signTestP(wins, losses) {
 }
 function choose(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; }
 
-export function compareOnHoldout(loop, challenger) {
+export function compareOnHoldout(loop, challenger, base = 'champion') {
   const exam = examVersion(loop);
   const latest = (v) => {
     const h = versionHash(loop, v);
     const e = [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === v && x.hash === h);
     return e ? JSON.parse(readFileSync(join(loop.root, 'runs', e.run, 'score.json'), 'utf8')) : null;
   };
-  const a = latest('champion');
+  const a = latest(base);
   const b = latest(challenger);
-  if (!a || !b) return { ready: false, why: `${!a ? 'champion' : challenger} has no complete holdout score on exam ${exam} for its current files` };
+  if (!a || !b) return { ready: false, why: `${!a ? base : challenger} has no complete holdout score on exam ${exam} for its current files` };
   const pa = Object.fromEntries(a.cases.map((c) => [c.case, c.status === 'pass']));
   let wins = 0, losses = 0;
   for (const c of b.cases) { const bp = c.status === 'pass'; if (bp && !pa[c.case]) wins++; if (!bp && pa[c.case]) losses++; }
@@ -446,6 +456,93 @@ export function promote(loop, challenger, { yes = false } = {}) {
   cpSync(versionDir(loop, challenger), join(loop.root, 'champion'), { recursive: true });
   logEvent(loop, { event: 'promote', version: challenger, retired: `history/v${n}`, exam: cmp.exam, wins: cmp.wins, losses: cmp.losses, p: cmp.p });
   return { promoted: true, cmp };
+}
+
+// ---------- getting in and out ----------
+
+function setContractField(loop, key, value) {
+  const p = join(loop.root, 'contract.yaml');
+  let t = readFileSync(p, 'utf8');
+  const line = `${key}: ${value}`;
+  const re = new RegExp(`^${key}:.*$`, 'm');
+  t = re.test(t) ? t.replace(re, line) : t.replace(/\n?$/, '\n') + line + '\n';
+  writeFileSync(p, t);
+}
+
+// The exam has to come from someone other than the agent that wrote the skill.
+// An owner- or tool-written exam counts as is; a system-written one needs the
+// owner's approval of this exact exam version.
+export function examApproved(loop) {
+  if (loop.exam_author === 'owner' || loop.exam_author === 'tool') return true;
+  const exam = examVersion(loop);
+  return ledger(loop).some((e) => e.event === 'exam-approved' && e.exam === exam);
+}
+
+export function approveExam(loop, { by = 'owner' } = {}) {
+  const exam = examVersion(loop);
+  logEvent(loop, { event: 'exam-approved', exam, by });
+  return exam;
+}
+
+// Champion vs no skill on holdout. With a baseline/ folder, the champion must pass
+// more holdout cases than the baseline and break none it passes. Without one, the
+// baseline is "nothing", which passes no case, so the champion must pass them all.
+export function vsBaseline(loop) {
+  if (existsSync(versionDir(loop, 'baseline'))) {
+    const c = compareOnHoldout(loop, 'champion', 'baseline');
+    if (!c.ready) return { ready: false, why: c.why };
+    return { ready: true, better: c.wins >= 1 && c.losses === 0, line: `champion ${c.challenger}/${c.total} vs no skill ${c.champion}/${c.total} on holdout (fixes ${c.wins}, breaks ${c.losses})` };
+  }
+  const exam = examVersion(loop);
+  const h = versionHash(loop, 'champion');
+  const e = [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === 'champion' && x.hash === h);
+  if (!e) return { ready: false, why: `champion has no complete holdout score on exam ${exam} for its current files` };
+  return { ready: true, better: e.total > 0 && e.correct === e.total, line: `champion ${e.correct}/${e.total} on holdout, no baseline folder` };
+}
+
+export function admissionVerdict(loop) {
+  const blockers = [];
+  if (loop.status !== 'candidate') blockers.push(`status is ${loop.status}, not candidate`);
+  if (!examApproved(loop)) blockers.push('the exam was written by the system and is not approved yet (loopforge loop-approve-exam)');
+  const holdout = readYaml(join(loop.root, 'exam', 'holdout.yaml'))?.cases ?? {};
+  if (Object.keys(holdout).length < 5) blockers.push(`holdout has ${Object.keys(holdout).length} labelled cases, at least 5 needed`);
+  const b = vsBaseline(loop);
+  if (!b.ready) blockers.push(b.why);
+  else if (!b.better) blockers.push(`does not beat no skill: ${b.line}`);
+  return { ok: !blockers.length, blockers, line: b.line ?? null };
+}
+
+export function admit(loop) {
+  const v = admissionVerdict(loop);
+  if (!v.ok) throw new SpecError(`not admitted: ${v.blockers.join('; ')}`);
+  setContractField(loop, 'status', 'active');
+  logEvent(loop, { event: 'admit', why: v.line });
+  return v;
+}
+
+export function retire(loop, { reason, mergedInto = null } = {}) {
+  if (!reason) throw new SpecError('retire: say why (--reason)');
+  setContractField(loop, 'status', 'retired');
+  if (mergedInto) setContractField(loop, 'merged_into', mergedInto);
+  logEvent(loop, { event: 'retire', reason, merged_into: mergedInto });
+}
+
+// Words that carry meaning in a name or purpose line.
+const STOP = new Set('a an and the of to for on in is it its this that with from by or as at be are whether says say each one page pages loop skill'.split(' '));
+const words = (t) => new Set(String(t ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length > 2 && !STOP.has(w)));
+
+// Before making something new, what already does nearly the same job: loops in
+// this root and, given a catalog.json, every skill, agent and tool.
+export function similar(root, text, { catalog = null, min = 0.3 } = {}) {
+  const want = words(text);
+  const pool = listLoops(root).filter((l) => l.status !== 'retired').map((l) => ({ name: `loop:${l.name}`, text: `${l.name} ${l.purpose ?? ''}` }));
+  if (catalog && existsSync(catalog)) for (const i of JSON.parse(readFileSync(catalog, 'utf8')).items ?? []) if (!pool.some((p) => p.name === `${i.kind}:${i.name}`)) pool.push({ name: `${i.kind}:${i.name}`, text: `${i.name} ${i.description ?? ''}` });
+  return pool.map((p) => {
+    const have = words(p.text);
+    const both = [...want].filter((w) => have.has(w)).length;
+    const score = both / Math.max(1, Math.min(want.size, have.size));
+    return { name: p.name, score: Math.round(score * 100) / 100 };
+  }).filter((x) => x.score >= min).sort((a, b) => b.score - a.score).slice(0, 5);
 }
 
 // ---------- decisions ----------
@@ -631,7 +728,8 @@ function rollupCase(rule, statuses) {
 }
 
 export function tree(root) {
-  const loops = listLoops(root);
+  // Retired loops leave the tree; their history stays in their folder and ledger.
+  const loops = listLoops(root).filter((l) => l.status !== 'retired');
   const by = Object.fromEntries(loops.map((l) => [l.name, l]));
   const problems = [];
   for (const l of loops) {
@@ -674,7 +772,7 @@ export function tree(root) {
     } else {
       const v = championVerdicts(l);
       const archetypes = Object.fromEntries(examCases(l).map((id) => [id, caseArchetype(l, id)]));
-      n = { name: l.name, kind: l.kind, purpose: l.purpose, applies_to: l.applies_to, needs: l.needs, children: [], cases: v.verdicts, trust: v.judged ? { correct: v.correct, of: v.judged } : null, scored: v.scored, stale: v.stale, archetypes };
+      n = { name: l.name, kind: l.kind, status: l.status, purpose: l.purpose, applies_to: l.applies_to, needs: l.needs, children: [], cases: v.verdicts, trust: v.judged ? { correct: v.correct, of: v.judged } : null, scored: v.scored, stale: v.stale, archetypes };
     }
     const vals = Object.values(n.cases);
     n.pass = vals.filter((x) => x === 'pass').length;
@@ -715,7 +813,7 @@ export function treeText(t) {
 const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
 
 export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
-  const loops = listLoops(root);
+  const loops = listLoops(root).filter((l) => l.status !== 'retired');
   const since = new Date(now.getTime() - sinceHours * 3600e3);
   const { events, bad } = readEvents(root);
   const recent = events.filter((e) => new Date(e.ts) >= since && new Date(e.ts) <= now);
@@ -726,6 +824,14 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
   const needs = [];
   for (const l of loops) {
     for (const d of loadDecisions(l).filter((d) => !d.answer)) needs.push(`**${l.name} ${d.id}:** ${d.question} Options: ${d.options.join(' / ') || 'open'}. Running on: ${d.default || 'nothing yet'}.`);
+    if (l.status === 'candidate') {
+      if (!examApproved(l)) needs.push(`**${l.name}:** new skill, exam written by the system. Approve the exam before it counts? (\`loopforge loop-approve-exam ${l.name}\`)`);
+      else if (admissionVerdict(l).ok) needs.push(`**${l.name}:** new skill beats having no skill (${admissionVerdict(l).line}). Admit it? (\`loopforge loop-admit ${l.name}\`)`);
+    }
+    if (l.status === 'active' && existsSync(versionDir(l, 'baseline'))) {
+      const b = vsBaseline(l);
+      if (b.ready && !b.better) needs.push(`**${l.name}:** no longer beats having no skill (${b.line}). Retire it? (\`loopforge loop-retire ${l.name} --reason ...\`)`);
+    }
     const unlabelled = examProblems(l).filter((p) => / has no label /.test(p)).length;
     if (unlabelled) needs.push(`**${l.name}:** ${n(unlabelled, 'exam case needs', 'exam cases need')} a label before anything can be scored.`);
     const pending = listBatches(l).reduce((s, b) => s + b.pending.length, 0);
@@ -798,7 +904,7 @@ export function scaffold(dir, { name, kind = 'checked', purpose = 'One line: wha
   const root = resolve(dir);
   if (existsSync(join(root, 'contract.yaml'))) throw new SpecError(`${root} already has a contract.yaml`);
   for (const d of ['exam/cases', 'champion', 'challengers', 'runs', 'pairs', 'profile']) mkdirSync(join(root, d), { recursive: true });
-  writeFileSync(join(root, 'contract.yaml'), YAML.stringify({ loop: name ?? basename(root), version: 1, kind, purpose, input: 'what one exam case gives the loop', output: 'what the loop hands back for one case', calls_per_case: kind === 'script' ? 0 : 3 }));
+  writeFileSync(join(root, 'contract.yaml'), YAML.stringify({ loop: name ?? basename(root), version: 1, kind, status: 'candidate', exam_author: 'system', purpose, input: 'what one exam case gives the loop', output: 'what the loop hands back for one case', calls_per_case: kind === 'script' ? 0 : 3 }));
   writeFileSync(join(root, 'exam', 'train.yaml'), 'cases: {}\n');
   writeFileSync(join(root, 'exam', 'holdout.yaml'), 'cases: {}\n');
   writeFileSync(join(root, 'steer.md'), '# Steer\n\nStanding instructions from the owner. Every round reads this first.\n');

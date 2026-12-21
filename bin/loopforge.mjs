@@ -3,7 +3,7 @@
 // skill's subagents, and this tool only plans, runs the script checks, assembles
 // the page and gathers the questions for the owner.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, basename } from 'node:path';
 import { loadSpec, loadCriteria, SpecError, pageNodes, builtNodes, contextHash, INTEGRATION } from '../src/spec.mjs';
 import { runChecks } from '../src/checks.mjs';
 import { plan } from '../src/readiness.mjs';
@@ -23,7 +23,7 @@ const USAGE = `loopforge <command> [args]
                                                join every page step's final.md (in plan order) for the integration review
 
 Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisions.md):
-  loop-new <dir> [--kind script|checked|judgment] [--purpose "..."]
+  loop-new <dir> [--kind script|checked|judgment] [--purpose "..."] [--catalog c.json] [--force]
                                                scaffold a loop folder
   loop-status <loop-dir> [--json]              exam health, standings, holdout looks
   loop-run <loop-dir> <champion|challenger> <train|holdout>
@@ -31,6 +31,10 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   loop-score <loop-dir> <run-id> [--force-look]
                                                score a run against its split's labels
   loop-compare <loop-dir> <challenger>         challenger vs champion on holdout, with a sign test
+  loop-approve-exam <loop-dir>                 the owner approves a system-written exam (needed before admission)
+  loop-admit <loop-dir>                        candidate → active, once it beats no skill on an approved exam
+  loop-retire <loop-dir> --reason .. [--merged-into name]
+  similar <loops-root> "what it does" [--catalog catalog.json]   what already does nearly this job
   loop-promote <loop-dir> <challenger> [--yes] promote only if it wins on holdout and the owner said yes
   decide <loop-dir> <id> <answer...>           answer a decision in decisions.md
   pairs-make <loop-dir> <run-a> <run-b> [--n 10]
@@ -178,6 +182,12 @@ try {
     }
     case 'loop-new': {
       need(pos, 1, 'dir');
+      // No copies: something that already does nearly this job stops a new loop
+      // unless --force says why not to reuse it.
+      if (typeof f.purpose === 'string' && !f.force) {
+        const hits = L.similar(dirname(resolve(pos[0])), `${basename(pos[0])} ${f.purpose}`, { catalog: typeof f.catalog === 'string' ? f.catalog : null, min: 0.6 });
+        if (hits.length) throw new SpecError(`something already does nearly this: ${hits.map((h) => `${h.name} (${h.score})`).join(', ')}. Reuse it, or pass --force`);
+      }
       console.log(L.scaffold(pos[0], { kind: f.kind ?? 'checked', purpose: typeof f.purpose === 'string' ? f.purpose : undefined }));
       break;
     }
@@ -212,6 +222,29 @@ try {
       const c = L.compareOnHoldout(L.loadLoop(pos[0]), pos[1]);
       console.log(JSON.stringify(c, null, 2));
       process.exit(c.ready && c.better ? 0 : 1);
+    }
+    case 'loop-approve-exam': {
+      need(pos, 1, 'loop-dir');
+      console.log(`exam ${L.approveExam(L.loadLoop(pos[0]))} approved`);
+      break;
+    }
+    case 'loop-admit': {
+      need(pos, 1, 'loop-dir');
+      const v = L.admit(L.loadLoop(pos[0]));
+      console.log(`admitted: ${v.line}`);
+      break;
+    }
+    case 'loop-retire': {
+      need(pos, 1, 'loop-dir');
+      L.retire(L.loadLoop(pos[0]), { reason: typeof f.reason === 'string' ? f.reason : '', mergedInto: typeof f['merged-into'] === 'string' ? f['merged-into'] : null });
+      console.log('retired');
+      break;
+    }
+    case 'similar': {
+      need(pos, 2, 'loops-root "what it does"');
+      const hits = L.similar(pos[0], pos.slice(1).join(' '), { catalog: typeof f.catalog === 'string' ? f.catalog : null });
+      console.log(hits.length ? hits.map((h) => `${h.score.toFixed(2)}  ${h.name}`).join('\n') : 'nothing similar');
+      break;
     }
     case 'loop-promote': {
       need(pos, 2, 'loop-dir challenger');

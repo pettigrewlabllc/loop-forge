@@ -447,3 +447,52 @@ test('tree: an outcome lists what it uses, so one check sits under two outcomes'
   writeFileSync(join(loops, 'listing', 'contract.yaml'), 'loop: listing\nversion: 1\nkind: outcome\npurpose: x\nuses: [nope]\n');
   assert.ok(L.tree(loops).problems.some((p) => /uses nope/.test(p)));
 });
+
+test('admission: a new skill needs an approved exam and must beat having no skill', () => {
+  const { root, dir } = fixture({ holdout: 5 });
+  let loop = L.loadLoop(dir);
+  assert.equal(loop.status, 'candidate');
+  // Champion 5/5 on holdout, but the system wrote the exam.
+  L.scoreRun(loop, answer(loop, 'champion', 'holdout').run);
+  assert.match(L.admissionVerdict(loop).blockers.join(), /not approved/);
+  assert.match(L.brief(root), /Approve the exam/);
+  assert.throws(() => L.admit(loop), /not admitted/);
+  L.approveExam(loop);
+  // A no-skill baseline that already gets 4/5: the champion fixes one, breaks none.
+  mkdirSync(join(dir, 'baseline'), { recursive: true });
+  writeFileSync(join(dir, 'baseline', 'README.md'), 'no skill');
+  L.scoreRun(loop, answer(loop, 'baseline', 'holdout', ['h1']).run);
+  assert.ok(L.admissionVerdict(loop).ok);
+  assert.match(L.brief(root), /beats having no skill.*Admit it/);
+  L.admit(loop);
+  loop = L.loadLoop(dir);
+  assert.equal(loop.status, 'active');
+  // Relabelling changes the exam version, so the approval no longer covers it.
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('status: active', 'status: candidate'));
+  L.labelCase(L.loadLoop(dir), 'h1', 'fail');
+  assert.equal(L.examApproved(L.loadLoop(dir)), false);
+});
+
+test('retirement: an active loop that no longer beats no skill is flagged, and retiring takes it off the tree', () => {
+  const { root, dir } = fixture({ holdout: 5 });
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('status: candidate', 'status: active'));
+  const loop = L.loadLoop(dir);
+  mkdirSync(join(dir, 'baseline'), { recursive: true });
+  writeFileSync(join(dir, 'baseline', 'README.md'), 'no skill');
+  L.scoreRun(loop, answer(loop, 'champion', 'holdout').run);
+  L.scoreRun(loop, answer(loop, 'baseline', 'holdout').run);
+  assert.match(L.brief(root), /no longer beats having no skill.*Retire it/);
+  assert.throws(() => L.retire(loop, {}), /say why/);
+  L.retire(loop, { reason: 'the model does this unaided now' });
+  assert.equal(L.loadLoop(dir).status, 'retired');
+  assert.ok(!L.tree(root).all.some((n) => n.name === 'cta-check'));
+  assert.doesNotMatch(L.brief(root), /cta-check/);
+});
+
+test('similar: a near-copy of an existing loop is found before it is made', () => {
+  const { root } = fixture();
+  const hits = L.similar(root, 'cta-first-screen whether the CTA is in the first viewport');
+  assert.equal(hits[0].name, 'loop:cta-check');
+  assert.ok(hits[0].score >= 0.6);
+  assert.deepEqual(L.similar(root, 'balance constants for a tower defense game'), []);
+});
