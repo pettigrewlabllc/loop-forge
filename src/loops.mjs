@@ -42,6 +42,7 @@ export function loadLoop(dir) {
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
+  for (const k of ['consumes', 'produces']) if (c[k] !== undefined && !(Array.isArray(c[k]) && c[k].every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push(`${k}: a list of named things, like [page-url, cta-box]`);
   if (c.pick_plan !== undefined && !(Number.isInteger(c.pick_plan) && c.pick_plan >= 5)) errors.push('pick_plan: how many blind picks decide a judgment challenger, a whole number of 5 or more, fixed before the first pick');
   if (c.auto_promote !== undefined && typeof c.auto_promote !== 'boolean') errors.push('auto_promote: true or false');
   if (c.status !== undefined && !STATUSES.includes(c.status)) errors.push(`status: one of ${STATUSES.join(', ')}`);
@@ -58,7 +59,7 @@ export function loadLoop(dir) {
   if (c.holdout_cases !== undefined && !Array.isArray(c.holdout_cases)) errors.push('holdout_cases: a list of case ids');
   if (errors.length) throw new SpecError(`${cpath}:\n  ${errors.join('\n  ')}`);
   const parent = c.parent && c.parent !== 'none' ? c.parent : null;
-  return { ...c, root, name: c.loop, status: c.status ?? 'active', calls_per_case: c.calls_per_case ?? 0, parent, uses: c.uses ?? [], needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
+  return { ...c, root, name: c.loop, status: c.status ?? 'active', calls_per_case: c.calls_per_case ?? 0, parent, uses: c.uses ?? [], needs: c.needs ?? [], consumes: c.consumes ?? [], produces: c.produces ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
 }
 
 export function listLoops(root) {
@@ -824,7 +825,15 @@ export function tree(root) {
   const all = loops.map(node);
   // A predecessor is finished when every page it checked passed, on its current files.
   const finished = (n) => (n.kind === 'outcome' ? n.state === 'done' : n.scored && !n.stale && n.total > 0 && n.pass === n.total);
-  for (const n of all) n.waits_on = n.needs.filter((x) => memo[x] && !finished(memo[x]));
+  // Predecessors also come from data flow: a loop that consumes what another
+  // produces comes after it (GraSP, Graph of Skills). needs: is only for order
+  // that data flow doesn't say.
+  for (const n of all) {
+    const l = by[n.name];
+    const derived = loops.filter((o) => o.name !== l.name && o.produces.some((x) => l.consumes.includes(x))).map((o) => o.name);
+    n.after = [...new Set([...l.needs, ...derived])];
+    n.waits_on = n.after.filter((x) => memo[x] && !finished(memo[x]));
+  }
   for (const n of all) n.used_by = parentsOf(n.name);
   return { roots: all.filter((n) => !n.used_by.length), all, problems };
 }

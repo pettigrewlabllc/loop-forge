@@ -543,3 +543,13 @@ test('outcome: the owner labels whole pages, and a roll-up that disagrees is fla
   assert.equal(page.state, 'wrong on some');
   assert.match(L.brief(loops), /the checks say p2 passes, you said it fails\. A check is missing or too loose/);
 });
+
+test('tree: a loop that consumes what another produces comes after it', () => {
+  const { loops } = treeFixture();
+  writeFileSync(join(loops, 'cta', 'contract.yaml'), readFileSync(join(loops, 'cta', 'contract.yaml'), 'utf8') + 'produces: [cta-box]\n');
+  writeFileSync(join(loops, 'page', 'contract.yaml'), readFileSync(join(loops, 'page', 'contract.yaml'), 'utf8').replace('rollup: all', 'rollup: all\nconsumes: [cta-box]'));
+  const t = L.tree(loops);
+  const page = t.all.find((n) => n.name === 'page');
+  assert.deepEqual(page.after, ['cta']);
+  assert.deepEqual(page.waits_on, ['cta']);
+});

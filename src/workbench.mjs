@@ -30,7 +30,7 @@ export function state(root) {
   }));
   let tree = null;
   try { tree = L.tree(root); } catch (e) { tree = { error: e.message }; }
-  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, status: n.status ?? null, disagree: n.disagree ?? [], used_by: n.used_by ?? [], applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
+  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, status: n.status ?? null, disagree: n.disagree ?? [], used_by: n.used_by ?? [], applies_to: n.applies_to, needs: n.after ?? n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
   return { loops, brief: L.brief(root), tree: tree.error ? tree : { roots: tree.roots.map(strip), problems: tree.problems } };
 }
 
