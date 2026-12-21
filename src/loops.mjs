@@ -800,7 +800,8 @@ export function treeText(t) {
     const score = (n.total ? ` (pages ${n.pass}/${n.total} pass` : '') + (n.trust ? `${n.total ? ', ' : ' ('}right ${n.trust.correct}/${n.trust.of}` : '') + (n.total || n.trust ? ')' : '');
     const waits = n.waits_on.length ? `, waits on ${n.waits_on.join(', ')}` : '';
     const scope = n.applies_to.length ? ` [${n.applies_to.join(', ')}]` : '';
-    L.push(`${'  '.repeat(depth)}- ${n.kind === 'outcome' ? '**' + n.name + '**' : n.name}${scope}: ${label[n.state]}${score}${waits}`);
+    const cand = n.status === 'candidate' ? ' (candidate, not admitted)' : '';
+    L.push(`${'  '.repeat(depth)}- ${n.kind === 'outcome' ? '**' + n.name + '**' : n.name}${cand}${scope}: ${label[n.state]}${score}${waits}`);
     for (const k of n.children) line(k, depth + 1);
   };
   for (const r of t.roots) line(r, 0);

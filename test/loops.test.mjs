@@ -239,7 +239,7 @@ function treeFixture() {
   const loops = join(root, 'loops');
   const mk = (name, kind, extra = '') => {
     const d = L.scaffold(join(loops, name), { kind });
-    writeFileSync(join(d, 'contract.yaml'), readFileSync(join(d, 'contract.yaml'), 'utf8') + extra);
+    writeFileSync(join(d, 'contract.yaml'), readFileSync(join(d, 'contract.yaml'), 'utf8').replace('status: candidate', 'status: active') + extra);
     for (const [id, arch] of [['p1', 'download'], ['p2', 'learning']]) {
       mkdirSync(join(d, 'exam/cases', id), { recursive: true });
       writeFileSync(join(d, 'exam/cases', id, 'page.yaml'), `archetype: ${arch}\n`);
