@@ -49,7 +49,7 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   tree <loops-root> [--json]                   the parent/child tree with roll-ups and predecessors
   label <loop-dir> <case> pass|fail [--split]  label one exam case
   unlabel <loop-dir> <case...> [--reason]     take labels back so the cases ask again
-  workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json]
+  workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json] [--design design.json]
                                                the page for pairs, decisions, steer, the brief and the system view
 
 Inventory:
@@ -340,7 +340,7 @@ try {
     case 'workbench': {
       need(pos, 1, 'loops-root');
       const { serve } = await import('../src/workbench.mjs');
-      await serve(pos[0], { port: f.port ? Number(f.port) : 3098, lan: !!f.lan, catalog: typeof f.catalog === 'string' ? resolve(f.catalog) : null });
+      await serve(pos[0], { port: f.port ? Number(f.port) : 3098, lan: !!f.lan, catalog: typeof f.catalog === 'string' ? resolve(f.catalog) : null, design: typeof f.design === 'string' ? resolve(f.design) : null });
       break;
     }
     case 'inventory': {

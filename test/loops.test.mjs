@@ -591,3 +591,19 @@ test('a loop can carry a plain question, and a label can be taken back with the 
   assert.deepEqual([last.event, last.case, last.was, last.reason], ['unlabel', 'h1', 'fail', 'question was unclear']);
   assert.equal(L.unlabelCase(loop, 'h1'), null);
 });
+
+test('workbench: the design tab reads design.json beside the inventory and refuses a bad shape', async () => {
+  const W = await import('../src/workbench.mjs');
+  const d = mkdtempSync(join(tmpdir(), 'lf-design-'));
+  mkdirSync(join(d, 'out'), { recursive: true });
+  const cat = join(d, 'out', 'catalog.json');
+  assert.equal(W.designPath(cat), join(d, 'design.json'));
+  assert.equal(W.designPath(cat, '/x/d.json'), '/x/d.json');
+  assert.deepEqual(W.readDesign(join(d, 'design.json')), { missing: true });
+  writeFileSync(join(d, 'design.json'), JSON.stringify({ version: 1, title: 't', directions: [{ id: 'task-in', stages: [{ id: 'a', name: 'A' }] }], coverage: [] }));
+  assert.equal(W.readDesign(join(d, 'design.json')).directions[0].stages[0].name, 'A');
+  writeFileSync(join(d, 'design.json'), JSON.stringify({ directions: [{ id: 'x' }], coverage: {} }));
+  const bad = W.readDesign(join(d, 'design.json'));
+  assert.equal(bad.missing, true);
+  assert.equal(bad.problems.length, 2);
+});

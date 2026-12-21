@@ -78,7 +78,26 @@ export function pairFile(root, loopName, batch, pair, side) {
   return p && existsSync(p[side].file) ? p[side].file : null;
 }
 
-export function handler(root, { token, catalog = null } = {}) {
+// design.json: the skills system's own design (ingress and egress), drawn by the
+// Design tab. It lives beside the inventory unless --design names it. Only the
+// top-level shape is checked; the tab escapes every string it shows.
+export function designPath(catalog, design) {
+  if (design) return design;
+  return catalog ? join(dirname(dirname(catalog)), 'design.json') : null;
+}
+export function readDesign(path) {
+  if (!path || !existsSync(path)) return { missing: true };
+  const d = JSON.parse(readFileSync(path, 'utf8'));
+  const problems = [];
+  if (!Array.isArray(d.directions)) problems.push('directions: a list');
+  for (const dir of d.directions ?? []) if (!Array.isArray(dir.stages)) problems.push(`directions.${dir.id}: stages must be a list`);
+  for (const k of ['artifacts', 'gates', 'coverage', 'failure_modes', 'decisions', 'build_order']) if (d[k] !== undefined && !Array.isArray(d[k])) problems.push(`${k}: a list`);
+  if (problems.length) return { missing: true, problems };
+  return d;
+}
+
+export function handler(root, { token, catalog = null, design = null } = {}) {
+  const designFile = designPath(catalog, design);
   const loopNamed = (n) => { const l = L.listLoops(root).find((x) => x.name === n); if (!l) throw new Error(`no loop ${n}`); return l; };
   return async (req, res) => {
     const url = new URL(req.url, 'http://x');
@@ -88,6 +107,7 @@ export function handler(root, { token, catalog = null } = {}) {
       if (req.method === 'GET' && url.pathname === '/') return send(200, PAGE, 'text/html; charset=utf-8');
       if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state(root));
       if (req.method === 'GET' && url.pathname === '/api/runs') return send(200, runsState(root, catalog));
+      if (req.method === 'GET' && url.pathname === '/api/design') return send(200, readDesign(designFile));
       if (req.method === 'GET' && url.pathname === '/api/catalog') {
         if (!catalog || !existsSync(catalog)) return send(200, { missing: true });
         return send(200, readFileSync(catalog, 'utf8'));
@@ -135,10 +155,10 @@ export function stableToken(file = process.env.LOOPFORGE_TOKEN_FILE ?? join(home
   return t;
 }
 
-export async function serve(root, { port = 3098, lan = false, catalog = null } = {}) {
+export async function serve(root, { port = 3098, lan = false, catalog = null, design = null } = {}) {
   L.listLoops(root); // fail fast on a bad root
   const token = lan ? stableToken() : null;
-  const server = createServer(handler(root, { token, catalog }));
+  const server = createServer(handler(root, { token, catalog, design }));
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', ok); });
   console.log(`workbench: http://127.0.0.1:${port}/${token ? `?t=${token}` : ''}`);
   if (lan) {
@@ -178,10 +198,11 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
-<button data-tab=tree>Tree</button><button data-tab=runs>Runs</button><button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
+<button data-tab=tree>Tree</button><button data-tab=runs>Runs</button><button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button><button data-tab=design>Design</button>
 </nav></header>
 <main id=main></main>
 <script>
@@ -282,6 +303,8 @@ async function render() {
     await renderRuns(m);
   } else if (tab === 'system') {
     await renderSystem(m);
+  } else if (tab === 'design') {
+    await renderDesign(m);
   } else {
     m.innerHTML = '<div class=card><pre id=brief>' + esc(S.brief) + '</pre></div>';
   }
@@ -312,6 +335,50 @@ async function renderRuns(m) {
   m.innerHTML = (R.live.length ? '<div class=card><p><strong>Task runs</strong> <span class=muted>steps logged as they ran</span></p></div>' + R.live.slice(0, 15).map(chart).join('') : '')
     + '<div class=card><p><strong>Past sessions</strong> <span class=muted>' + (R.built ? 'from session history, built ' + esc(when(R.built)) : 'run loopforge inventory to fill this in') + '. Bars are agents; the rest is what each session used.</span></p></div>'
     + R.history.slice(0, 25).map(chart).join('');
+}
+// The skills system's own design, drawn from design.json: four directions of
+// stages (who runs each, what it borrows, whether it exists yet), coverage per
+// area with proposed skills, and the owner's open decisions.
+async function renderDesign(m) {
+  const D = await fetch(q('/api/design')).then((r) => r.json());
+  if (D.missing) { m.innerHTML = '<div class=card><p>No design yet. Put a design.json beside the inventory (or start the workbench with --design).</p></div>'; return; }
+  const arts = {}; (D.artifacts || []).forEach((a) => { arts[a.id] = a; });
+  const gatesAt = {}; (D.gates || []).forEach((g) => { (gatesAt[g.at] = gatesAt[g.at] || []).push(g); });
+  const chips = (xs, cls) => (xs || []).map((x) => '<span class="chip ' + (cls || '') + '">' + esc(x) + '</span>').join(' ');
+  const statusWord = { exists: 'built', partial: 'part built', 'new': 'to build' };
+  const artLine = (id) => { const a = arts[id]; return '<li><strong>' + esc(a ? a.name : id) + '</strong>' + (a ? ' <span class=chip>' + esc(a.where) + '</span> <span class=muted>' + esc(a.what) + '</span>' : '') + '</li>'; };
+  const stageDetail = (s) => '<div class=sdetail><p><strong>' + esc(s.name) + '</strong> <span class="chip ' + esc(s.status) + '">' + esc(statusWord[s.status] || s.status) + '</span> <span class=chip>' + esc(s.owner) + '</span></p><p>' + esc(s.does) + '</p>'
+    + ((s.inputs || []).length ? '<p class=muted>Takes in</p><ul>' + s.inputs.map(artLine).join('') + '</ul>' : '')
+    + ((s.outputs || []).length ? '<p class=muted>Puts out</p><ul>' + s.outputs.map(artLine).join('') + '</ul>' : '')
+    + ((s.borrows || []).length ? '<p class=muted>Borrowed from</p><ul>' + s.borrows.map((b) => '<li><span class="chip src">' + esc(b.from) + '</span> ' + esc(b.what) + '</li>').join('') + '</ul>' : '')
+    + ((gatesAt[s.id] || []).length ? '<p class=muted>Gate here</p><ul>' + gatesAt[s.id].map((g) => '<li><strong>' + esc(g.who) + ':</strong> ' + esc(g.rule) + '</li>').join('') + '</ul>' : '') + '</div>';
+  const lane = (d, di) => '<div class=card><p><strong>' + esc(d.name) + '</strong></p><p class=muted>' + esc(d.meaning) + '</p><div class=flow>'
+    + d.stages.map((s, si) => (si ? '<span class=arrow aria-hidden=true>&rarr;</span>' : '') + '<button class="stg ' + esc(s.status) + '" data-d=' + di + ' data-s=' + si + '><span class=sn>' + (si + 1) + '. ' + esc(s.name) + '</span><span class=so>' + esc(s.owner) + '</span>' + ((gatesAt[s.id] || []).length ? '<span class=gate>gate: ' + esc(gatesAt[s.id].map((g) => g.who).join(', ')) + '</span>' : '') + '</button>').join('')
+    + '</div><div id=sd' + di + '></div></div>';
+  const cov = (D.coverage || []).map((c) => '<div class="cov ' + esc(c.status) + '"><p><strong>' + esc(c.area) + '</strong> <span class="tag ' + esc(c.status) + '">' + esc(c.status) + '</span></p>'
+    + ((c.have || []).length ? '<p>' + chips(c.have) + '</p>' : '<p class=muted>Nothing yet.</p>') + (c.note ? '<p class=muted>' + esc(c.note) + '</p>' : '')
+    + ((c.proposed || []).length ? '<ul class=prop>' + c.proposed.map((p) => '<li>' + (p.creative ? '<span class="chip new">creative</span> ' : '') + '<strong>' + esc(p.name) + '</strong> <span class=muted>' + esc(p.kind) + '</span><br>' + esc(p.why) + (p.from ? '<br><span class=muted>Made by: ' + esc(p.from) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</div>').join('');
+  const counts = (D.directions || []).flatMap((d) => d.stages).reduce((a, s) => { a[s.status] = (a[s.status] || 0) + 1; return a; }, {});
+  const R = D.routing || {};
+  m.innerHTML = '<div class=card><p><strong>' + esc(D.title) + '</strong></p><p>' + esc(D.summary) + '</p>'
+    + '<p class=muted>' + Object.entries(counts).map(([k, n]) => n + ' ' + esc(statusWord[k] || k)).join(', ') + '. Tap a stage to see what it takes in, puts out and borrows.</p>'
+    + '<p class=legend><span class="stg exists">built</span> <span class="stg partial">part built</span> <span class="stg new">to build</span></p></div>'
+    + (D.directions || []).map(lane).join('')
+    + '<div class=card><p><strong>How a task finds its skills</strong></p><p>' + esc(R.how || '') + '</p>'
+    + ((R.signals || []).length ? '<div class=scroll><table><tr><th>Signal</th><th>Weight</th><th>From</th></tr>' + R.signals.map((s) => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.weight) + '</td><td>' + esc(s.from) + '</td></tr>').join('') + '</table></div>' : '')
+    + (R.no_match ? '<p><strong>When nothing matches:</strong> ' + esc(R.no_match) + '</p>' : '') + '</div>'
+    + '<div class=card><p><strong>What we have and what we are missing</strong></p><div class=covgrid>' + cov + '</div></div>'
+    + ((D.decisions || []).length ? '<div class=card><p><strong>Open decisions</strong></p>' + D.decisions.map((x) => '<div class=q><p><strong>' + esc(x.question) + '</strong></p>' + ((x.options || []).length ? '<p class=muted>' + x.options.map(esc).join(' / ') + '</p>' : '') + '<p>Recommended: ' + esc(x.recommend) + '</p><p class=muted>' + esc(x.why) + '</p></div>').join('') + '</div>' : '')
+    + ((D.failure_modes || []).length ? '<div class=card><p><strong>What could go wrong</strong></p><div class=scroll><table><tr><th>Risk</th><th>Caught by</th></tr>' + D.failure_modes.map((f) => '<tr><td>' + esc(f.risk) + '</td><td>' + esc(f.caught_by) + '</td></tr>').join('') + '</table></div></div>' : '')
+    + ((D.build_order || []).length ? '<div class=card><p><strong>Build order</strong></p><ol>' + D.build_order.map((b) => '<li>' + esc(b.what) + ((b.after || []).filter((x) => x).length ? ' <span class=muted>after ' + b.after.filter((x) => x).join(', ') + '</span>' : '') + ((b.touches || []).length ? '<br><span class=muted>' + b.touches.map(esc).join(', ') + '</span>' : '') + '</li>').join('') + '</ol></div>' : '');
+  m.querySelectorAll('.stg[data-d]').forEach((b) => b.onclick = () => {
+    const box = document.getElementById('sd' + b.dataset.d);
+    const s = D.directions[b.dataset.d].stages[b.dataset.s];
+    const open = b.classList.contains('on');
+    b.parentNode.querySelectorAll('.stg').forEach((x) => x.classList.remove('on'));
+    box.innerHTML = open ? '' : stageDetail(s);
+    if (!open) b.classList.add('on');
+  });
 }
 let C = null, F = { kind: '', q: '', unused: false };
 async function renderSystem(m) {
