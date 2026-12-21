@@ -247,7 +247,8 @@ function treeFixture() {
     writeFileSync(join(d, 'exam/train.yaml'), 'cases: {p1: {expect: pass}, p2: {expect: pass}}\n');
     return d;
   };
-  mk('page', 'outcome', 'rollup: all\n');
+  // The owner hasn't judged whole pages yet; tests that need it write page labels.
+  writeFileSync(join(mk('page', 'outcome', 'rollup: all\n'), 'exam/train.yaml'), 'cases: {}\n');
   mk('cta', 'script', 'parent: page\n');
   mk('store-badge', 'script', 'parent: page\napplies_to: [download]\nneeds: [cta]\n');
   return { root, loops };
@@ -530,4 +531,15 @@ test('similar: a near-copy of an existing loop is found before it is made', () =
   assert.equal(hits[0].name, 'loop:cta-check');
   assert.ok(hits[0].score >= 0.6);
   assert.deepEqual(L.similar(root, 'balance constants for a tower defense game'), []);
+});
+
+test('outcome: the owner labels whole pages, and a roll-up that disagrees is flagged', () => {
+  const { root, loops } = treeFixture();
+  // Every check passes p2, but Joel says the p2 page is bad.
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'pass' });
+  writeFileSync(join(loops, 'page', 'exam/train.yaml'), 'cases: {p1: {expect: pass}, p2: {expect: fail}}\n');
+  const page = L.tree(loops).all.find((n) => n.name === 'page');
+  assert.deepEqual(page.disagree, [{ case: 'p2', rollup: 'pass', owner: 'fail' }]);
+  assert.equal(page.state, 'wrong on some');
+  assert.match(L.brief(loops), /the checks say p2 passes, you said it fails\. A check is missing or too loose/);
 });

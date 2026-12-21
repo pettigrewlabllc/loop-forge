@@ -790,7 +790,21 @@ export function tree(root) {
         const applicable = kids.filter((k) => !k.applies_to.length || !arch || k.applies_to.includes(arch));
         cases[id] = rollupCase(l.rollup, applicable.map((k) => k.cases[id] ?? 'missing'));
       }
-      n = { name: l.name, kind: l.kind, purpose: l.purpose, rollup: l.rollup, applies_to: l.applies_to, needs: l.needs, children: kids, cases, archetypes: {} };
+      // The owner's own verdict on the whole page, from the outcome's train labels.
+      // Where the roll-up and he disagree, a child check is missing or wrong.
+      // Holdout labels stay with score, as everywhere.
+      let owner = {};
+      try { owner = loadLabels(l, 'train'); } catch { owner = {}; }
+      const disagree = [];
+      let agree = 0;
+      for (const [id, lab] of Object.entries(owner)) {
+        const want = String(lab?.expect ?? '').split(':')[0];
+        const got = cases[id];
+        if (!['pass', 'fail'].includes(want) || !['pass', 'fail'].includes(got)) continue;
+        if (want === got) agree++; else disagree.push({ case: id, rollup: got, owner: want });
+      }
+      const judged = agree + disagree.length;
+      n = { name: l.name, kind: l.kind, status: l.status, purpose: l.purpose, rollup: l.rollup, applies_to: l.applies_to, needs: l.needs, children: kids, cases, archetypes: {}, trust: judged ? { correct: agree, of: judged } : null, disagree };
     } else {
       const v = championVerdicts(l);
       const archetypes = Object.fromEntries(examCases(l).map((id) => [id, caseArchetype(l, id)]));
@@ -800,7 +814,7 @@ export function tree(root) {
     n.pass = vals.filter((x) => x === 'pass').length;
     n.total = vals.length;
     n.state = l.kind === 'outcome'
-      ? (!n.children.length ? 'empty' : !vals.length ? 'incomplete' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
+      ? (!n.children.length ? 'empty' : !vals.length ? 'incomplete' : n.disagree?.length ? 'wrong on some' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
       : n.stale ? 'stale' : !n.scored ? 'not started'
       : n.trust ? (n.trust.correct < n.trust.of ? 'wrong on some' : 'trusted')
       : n.pass === n.total ? 'done' : 'failing';
@@ -864,6 +878,9 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
       if (ready && l.kind === 'script' && l.auto_promote !== false) continue; // promotes itself on its next score
       if (ready) needs.push(`**${l.name}:** ${v} beat the champion. Promote it? (\`loopforge loop-promote ${l.name} ${v} --yes\`)`);
     }
+  }
+  for (const o of t.all.filter((x) => x.kind === 'outcome' && x.disagree?.length)) {
+    for (const d of o.disagree) needs.push(`**${o.name}:** the checks say ${d.case} ${d.rollup === 'pass' ? 'passes' : 'fails'}, you said it ${d.owner === 'pass' ? 'passes' : 'fails'}. ${d.owner === 'fail' ? 'A check is missing or too loose.' : 'A check is too strict.'} Which one?`);
   }
   for (const e of openNeeds(events)) needs.push(`**${e.subject}**${e.session ? ` (${e.session})` : ''}: ${e.detail ?? ''}`);
   L.push(`## Needs you (${needs.length})`, '');
