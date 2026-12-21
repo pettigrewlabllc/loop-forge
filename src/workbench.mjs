@@ -29,7 +29,7 @@ export function state(root) {
   }));
   let tree = null;
   try { tree = L.tree(root); } catch (e) { tree = { error: e.message }; }
-  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
+  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
   return { loops, brief: L.brief(root), tree: tree.error ? tree : { roots: tree.roots.map(strip), problems: tree.problems } };
 }
 
@@ -129,7 +129,7 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
 .status{margin-left:10px;color:var(--mute)}
 .node{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.node .nm{font-weight:600}.node.outcome .nm{color:var(--acc)}
-.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.st.done{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale{border-color:#b4532a;color:#b4532a}
+.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.st.done,.st.trusted{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale,.st.wrong-on-some{border-color:#b4532a;color:#b4532a}
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
@@ -170,14 +170,15 @@ async function render() {
   } else if (tab === 'tree') {
     const t = S.tree;
     if (!t || t.error) { m.innerHTML = '<div class=card><p>' + esc(t ? t.error : 'No tree yet.') + '</p></div>'; return; }
-    const names = { done: 'done', failing: 'failing', 'not started': 'not started', stale: 'changed since last score', incomplete: 'waiting on children', empty: 'no children yet' };
+    const names = { done: 'all pages pass', failing: 'some pages fail', trusted: 'agrees with your labels', 'wrong on some': 'disagrees with some labels', 'not started': 'not started', stale: 'changed since last score', incomplete: 'waiting on children', empty: 'no children yet' };
     const row = (n, d) => '<div class="node ' + esc(n.kind) + '" style="padding-left:' + (d * 18) + 'px"><span class=nm>' + esc(n.name) + '</span>'
-      + '<span class="st ' + esc(n.state.replace(' ', '-')) + '">' + esc(names[n.state] || n.state) + (n.total ? ' ' + n.pass + '/' + n.total : '') + '</span>'
+      + '<span class="st ' + esc(n.state.replace(/ /g, '-')) + '">' + esc(names[n.state] || n.state) + (n.trust ? ' ' + n.trust.correct + '/' + n.trust.of : '') + '</span>'
+      + (n.total ? '<span class=muted>' + n.pass + ' of ' + n.total + ' pages pass</span>' : '')
       + (n.applies_to.length ? '<span class=muted>' + n.applies_to.map(esc).join(', ') + ' only</span>' : '')
       + (n.waits_on.length ? '<span class=muted>waits on ' + n.waits_on.map(esc).join(', ') + '</span>' : n.needs.length ? '<span class=muted>after ' + n.needs.map(esc).join(', ') + '</span>' : '')
       + (Object.keys(n.cases).length ? '<div class=dots>' + Object.entries(n.cases).map(([c, v]) => '<span class="dot ' + esc(v) + '" title="' + esc(c + ': ' + v) + '"></span>').join('') + '</div>' : '')
       + '<div class=muted style="width:100%;font-size:14px">' + esc(n.purpose) + '</div></div>' + n.children.map((k) => row(k, d + 1)).join('');
-    m.innerHTML = '<div class=card><p class=muted>Each square is one exam page. Green passed, red failed, dashed not scored yet. A parent passes a page when its children do.</p>'
+    m.innerHTML = '<div class=card><p class=muted>Each square is one page. Green: the page passed this check. Red: it failed. Dashed: not checked yet. A parent passes a page when its children do. The number beside a check is how often it agreed with your labels.</p>'
       + t.roots.map((r) => row(r, 0)).join('') + (t.problems.length ? '<p>' + t.problems.map(esc).join('<br>') + '</p>' : '') + '</div>';
   } else if (tab === 'decisions') {
     const open = S.loops.flatMap((l) => l.decisions.filter((d) => !d.answer).map((d) => ({ l, d })));

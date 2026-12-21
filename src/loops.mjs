@@ -198,6 +198,17 @@ export function holdoutLeaks(loop, version) {
 
 // Default comparison when there is no verify command: the output's verdict (a JSON
 // {"verdict": ...} or the first line) must equal the label's expect.
+// What the loop said about the artifact: a JSON {"verdict": ...} or a first line
+// of pass/fail. null when the output carries no verdict (written copy, say).
+export function readVerdict(file) {
+  let text;
+  try { text = readFileSync(file, 'utf8').trim(); } catch { return null; }
+  let got;
+  try { const j = JSON.parse(text); got = j && typeof j === 'object' ? j.verdict : j; } catch { got = text.split('\n')[0].trim(); }
+  const v = String(got ?? '').toLowerCase();
+  return v === 'pass' || v === 'fail' ? v : null;
+}
+
 function defaultCompare(file, expect) {
   const text = readFileSync(file, 'utf8').trim();
   let got;
@@ -245,7 +256,9 @@ export function scoreRun(loop, runId, { forceLook = false } = {}) {
       status = r.status === 0 ? 'pass' : r.status === 1 ? 'fail' : 'error';
       if (status === 'error') { cases.push({ case: id, status, why: r.error ? String(r.error.code ?? r.error.message) : `exit ${r.status ?? r.signal}: ${String(r.stderr ?? '').trim().split('\n').pop()}` }); continue; }
     } else status = defaultCompare(file, lab.expect) ? 'pass' : 'fail';
-    cases.push({ case: id, status });
+    // status says whether the loop was right (matched the label); verdict says what
+    // it found about the artifact. The tree rolls up verdicts, never status.
+    cases.push({ case: id, status, verdict: readVerdict(file) });
   }
   const scored = cases.filter((c) => c.status === 'pass' || c.status === 'fail');
   const correct = cases.filter((c) => c.status === 'pass').length;
@@ -571,11 +584,15 @@ function caseArchetype(loop, id) {
   return null;
 }
 
-// Per case, the champion's latest verdict on its current files, from either split.
+// Per case, what the champion found about the artifact, from its latest score on its
+// current files (either split), plus how often it agreed with the owner's labels.
+// When the output has no pass/fail verdict (written copy), the verdict is whether it
+// met the label, which for a "must obey these limits" label is the same thing.
 export function championVerdicts(loop) {
   const exam = examVersion(loop);
   const h = versionHash(loop, 'champion');
   const out = {};
+  const right = {};
   let stale = false, scored = false;
   for (const e of ledger(loop)) {
     if (e.event !== 'score' || e.version !== 'champion' || e.exam !== exam) continue;
@@ -583,9 +600,14 @@ export function championVerdicts(loop) {
     const p = join(loop.root, 'runs', e.run, 'score.json');
     if (!existsSync(p)) continue;
     scored = true; stale = false;
-    for (const c of JSON.parse(readFileSync(p, 'utf8')).cases) if (c.status === 'pass' || c.status === 'fail') out[c.case] = c.status;
+    for (const c of JSON.parse(readFileSync(p, 'utf8')).cases) {
+      if (c.status !== 'pass' && c.status !== 'fail') continue;
+      right[c.case] = c.status === 'pass';
+      out[c.case] = c.verdict ?? c.status;
+    }
   }
-  return { verdicts: out, scored, stale: stale && !scored };
+  const r = Object.values(right);
+  return { verdicts: out, correct: r.filter(Boolean).length, judged: r.length, scored, stale: stale && !scored };
 }
 
 function rollupCase(rule, statuses) {
@@ -641,27 +663,29 @@ export function tree(root) {
     } else {
       const v = championVerdicts(l);
       const archetypes = Object.fromEntries(examCases(l).map((id) => [id, caseArchetype(l, id)]));
-      n = { name: l.name, kind: l.kind, purpose: l.purpose, applies_to: l.applies_to, needs: l.needs, children: [], cases: v.verdicts, scored: v.scored, stale: v.stale, archetypes };
+      n = { name: l.name, kind: l.kind, purpose: l.purpose, applies_to: l.applies_to, needs: l.needs, children: [], cases: v.verdicts, trust: v.judged ? { correct: v.correct, of: v.judged } : null, scored: v.scored, stale: v.stale, archetypes };
     }
     const vals = Object.values(n.cases);
     n.pass = vals.filter((x) => x === 'pass').length;
     n.total = vals.length;
     n.state = l.kind === 'outcome'
       ? (!n.children.length ? 'empty' : !vals.length ? 'incomplete' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
-      : n.stale ? 'stale' : !n.scored ? 'not started' : n.pass === n.total ? 'done' : 'failing';
+      : n.stale ? 'stale' : !n.scored ? 'not started' : n.trust && n.trust.correct < n.trust.of ? 'wrong on some' : 'trusted';
     memo[l.name] = n;
     return n;
   };
   const all = loops.map(node);
-  for (const n of all) n.waits_on = n.needs.filter((x) => memo[x] && memo[x].state !== 'done');
+  // A predecessor is finished when every page it checked passed, on its current files.
+  const finished = (n) => (n.kind === 'outcome' ? n.state === 'done' : n.scored && !n.stale && n.total > 0 && n.pass === n.total);
+  for (const n of all) n.waits_on = n.needs.filter((x) => memo[x] && !finished(memo[x]));
   return { roots: all.filter((n) => !by[n.name].parent || !by[by[n.name].parent]), all, problems };
 }
 
 export function treeText(t) {
   const L = [];
-  const label = { done: 'done', failing: 'failing', 'not started': 'not started', stale: 'changed since last score', incomplete: 'children not all scored', empty: 'no children yet' };
+  const label = { done: 'all pages pass', failing: 'some pages fail', trusted: 'agrees with your labels', 'wrong on some': 'disagrees with some labels', 'not started': 'not started', stale: 'changed since last score', incomplete: 'children not all scored', empty: 'no children yet' };
   const line = (n, depth) => {
-    const score = n.total ? ` ${n.pass}/${n.total}` : '';
+    const score = (n.total ? ` (pages ${n.pass}/${n.total} pass` : '') + (n.trust ? `${n.total ? ', ' : ' ('}right ${n.trust.correct}/${n.trust.of}` : '') + (n.total || n.trust ? ')' : '');
     const waits = n.waits_on.length ? `, waits on ${n.waits_on.join(', ')}` : '';
     const scope = n.applies_to.length ? ` [${n.applies_to.join(', ')}]` : '';
     L.push(`${'  '.repeat(depth)}- ${n.kind === 'outcome' ? '**' + n.name + '**' : n.name}${scope}: ${label[n.state]}${score}${waits}`);

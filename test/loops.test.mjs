@@ -277,7 +277,7 @@ test('tree: parents roll up applicable children per case, predecessors block', (
   t = L.tree(loops);
   assert.equal(page().state, 'done');
   assert.deepEqual(t.all.find((n) => n.name === 'store-badge').waits_on, []);
-  assert.match(L.treeText(t), /\*\*page\*\*: done 2\/2\n  - cta: done 2\/2\n  - store-badge \[download\]: failing 1\/2/);
+  assert.match(L.treeText(t), /\*\*page\*\*: all pages pass \(pages 2\/2 pass\)\n  - cta: agrees with your labels \(pages 2\/2 pass, right 2\/2\)\n  - store-badge \[download\]: disagrees with some labels \(pages 1\/2 pass, right 1\/2\)/);
 });
 
 test('tree: bad parents, missing predecessors and cycles are reported', () => {
@@ -398,4 +398,24 @@ test('workbench: stable token survives restarts; state carries the tree; label o
   assert.deepEqual(r, { ok: true, split: 'train' });
   assert.equal((await fetch(`${base}/api/state`)).status, 403);
   server.close();
+});
+
+test('tree: a correct check on a bad page shows the page failing, and the check trusted', () => {
+  const { loops } = treeFixture();
+  // Joel says p2 is a bad page; the check agrees and says fail.
+  writeFileSync(join(loops, 'cta', 'exam/train.yaml'), 'cases: {p1: {expect: pass}, p2: {expect: fail}}\n');
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'fail' });
+  const t = L.tree(loops);
+  const cta = t.all.find((n) => n.name === 'cta');
+  assert.deepEqual(cta.cases, { p1: 'pass', p2: 'fail' });
+  assert.deepEqual(cta.trust, { correct: 2, of: 2 });
+  assert.equal(cta.state, 'trusted');
+  assert.equal(t.all.find((n) => n.name === 'page').cases.p2, 'fail');
+  // A wrong check: it passes the bad page. The page shows pass (what the check
+  // said), and the check shows it disagreed with a label.
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'pass' });
+  const cta2 = L.tree(loops).all.find((n) => n.name === 'cta');
+  assert.equal(cta2.cases.p2, 'pass');
+  assert.deepEqual(cta2.trust, { correct: 1, of: 2 });
+  assert.equal(cta2.state, 'wrong on some');
 });
