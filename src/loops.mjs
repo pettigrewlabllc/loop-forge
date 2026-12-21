@@ -3,13 +3,15 @@
 // pair picks). Everything here is deterministic. Model work happens in the
 // controller's subagents; this module only scores, records and reports.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync, appendFileSync, cpSync, renameSync } from 'node:fs';
-import { join, resolve, basename, extname } from 'node:path';
+import { join, resolve, basename, extname, dirname } from 'node:path';
 import { createHash, randomInt } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
 
-export const KINDS = ['script', 'checked', 'judgment'];
+export const KINDS = ['script', 'checked', 'judgment', 'outcome'];
+// What a parent does with its children's verdicts for one case.
+export const ROLLUPS = ['all', 'any'];
 export const SPLITS = ['train', 'holdout'];
 // After this many challengers have been scored on one holdout version, a better
 // score no longer means what it says: the exam has been looked at too often.
@@ -37,8 +39,17 @@ export function loadLoop(dir) {
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
+  if (c.parent !== undefined && c.parent !== null && !(typeof c.parent === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(c.parent))) errors.push('parent: the name of another loop in this root, or none');
+  if (c.applies_to !== undefined && !(Array.isArray(c.applies_to) && c.applies_to.every((a) => typeof a === 'string'))) errors.push('applies_to: a list of archetypes, empty for all');
+  if (c.kind === 'outcome') {
+    const r = c.rollup ?? 'all';
+    if (!(ROLLUPS.includes(r) || (r && Number.isInteger(r.at_least) && r.at_least > 0))) errors.push(`rollup: one of ${ROLLUPS.join(', ')}, or { at_least: <n> }`);
+  }
+  if (c.needs !== undefined && !(Array.isArray(c.needs) && c.needs.every((x) => typeof x === 'string'))) errors.push('needs: a list of loop names that must pass first (predecessors)');
+  if (c.holdout_cases !== undefined && !Array.isArray(c.holdout_cases)) errors.push('holdout_cases: a list of case ids');
   if (errors.length) throw new SpecError(`${cpath}:\n  ${errors.join('\n  ')}`);
-  return { ...c, root, name: c.loop, calls_per_case: c.calls_per_case ?? 0 };
+  const parent = c.parent && c.parent !== 'none' ? c.parent : null;
+  return { ...c, root, name: c.loop, calls_per_case: c.calls_per_case ?? 0, parent, needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
 }
 
 export function listLoops(root) {
@@ -90,12 +101,50 @@ export function examProblems(loop) {
   return probs;
 }
 
+// Writes one label. The split comes from the contract's holdout_cases list when it
+// has one (the owner chose it), else train, unless given.
+export function labelCase(loop, id, expect, split) {
+  if (!examCases(loop).includes(id)) throw new SpecError(`no exam case ${id} in ${loop.name}`);
+  const sp = split ?? ((loop.holdout_cases ?? []).includes(id) ? 'holdout' : 'train');
+  if (!SPLITS.includes(sp)) throw new SpecError(`split: one of ${SPLITS.join(', ')}`);
+  const other = SPLITS.find((x) => x !== sp);
+  for (const s of [sp, other]) {
+    const p = join(loop.root, 'exam', `${s}.yaml`);
+    const doc = existsSync(p) ? readYaml(p) : {};
+    doc.cases = doc.cases ?? {};
+    if (s === sp) doc.cases[id] = { ...(doc.cases[id] ?? {}), expect };
+    else if (!(id in doc.cases)) continue;
+    else delete doc.cases[id];
+    writeFileSync(p, YAML.stringify(doc));
+  }
+  logEvent(loop, { event: 'label', case: id, expect, split: sp });
+  return sp;
+}
+
 // ---------- versions and runs ----------
 // A version is champion/ or challengers/<name>/: the files that make the loop do
 // what it does (prompt, rubric, script). A run is one version answering a split.
 
 export function versionDir(loop, version) {
   return version === 'champion' ? join(loop.root, 'champion') : join(loop.root, 'challengers', version);
+}
+
+// A version's identity is the hash of its files, so a score belongs to exactly the
+// code that produced it. Editing champion/ in place makes its old scores stale.
+export function versionHash(loop, version) {
+  const vd = versionDir(loop, version);
+  if (!existsSync(vd)) return null;
+  const h = createHash('sha256');
+  const walk = (d, rel) => {
+    for (const n of readdirSync(d).sort()) {
+      if (n.startsWith('.') || n === 'node_modules') continue;
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) walk(p, rel + n + '/');
+      else { h.update(rel + n + '\0'); h.update(readFileSync(p)); h.update('\0'); }
+    }
+  };
+  walk(vd, '');
+  return h.digest('hex').slice(0, 12);
 }
 
 export function newRun(loop, version, split) {
@@ -105,7 +154,7 @@ export function newRun(loop, version, split) {
   const dir = join(loop.root, 'runs', id);
   mkdirSync(join(dir, 'out'), { recursive: true });
   const cases = Object.keys(loadLabels(loop, split)).sort();
-  const run = { loop: loop.name, run: id, version, split, exam: examVersion(loop), cases, started: new Date().toISOString(), planned_calls: cases.length * loop.calls_per_case };
+  const run = { loop: loop.name, run: id, version, hash: versionHash(loop, version), split, exam: examVersion(loop), cases, started: new Date().toISOString(), planned_calls: cases.length * loop.calls_per_case };
   writeFileSync(join(dir, 'run.json'), JSON.stringify(run, null, 2));
   return { dir, ...run };
 }
@@ -164,6 +213,8 @@ export function scoreRun(loop, runId, { forceLook = false } = {}) {
   const run = loadRun(loop, runId);
   const exam = examVersion(loop);
   if (run.exam !== exam) throw new SpecError(`run ${runId} answered exam ${run.exam}, the exam is now ${exam}: start a new run`);
+  const hash = versionHash(loop, run.version);
+  if (run.hash && run.hash !== hash) throw new SpecError(`${run.version} changed since run ${runId} started (${run.hash} → ${hash}): start a new run`);
   const probs = examProblems(loop);
   if (probs.length) throw new SpecError(`exam problems:\n  ${probs.join('\n  ')}`);
   if (run.split === 'holdout') {
@@ -182,21 +233,27 @@ export function scoreRun(loop, runId, { forceLook = false } = {}) {
     const file = outputFor(run, id);
     if (!lab) { cases.push({ case: id, status: 'unlabelled' }); continue; }
     if (!file) { cases.push({ case: id, status: 'missing' }); continue; }
-    let pass;
+    let status;
     if (loop.verify) {
       const cmd = loop.verify
         .replaceAll('{output}', JSON.stringify(file))
         .replaceAll('{input}', JSON.stringify(join(loop.root, 'exam', 'cases', id)))
         .replaceAll('{expect}', JSON.stringify(String(lab.expect)));
-      pass = spawnSync('sh', ['-c', cmd], { cwd: loop.root, stdio: 'ignore', timeout: 120000 }).status === 0;
-    } else pass = defaultCompare(file, lab.expect);
-    cases.push({ case: id, status: pass ? 'pass' : 'fail' });
+      // Exit 0 is a pass and exit 1 a fail. Anything else (a missing tool, a crash,
+      // a timeout) is an error: the case was not judged, so the run is incomplete.
+      const r = spawnSync('sh', ['-c', cmd], { cwd: loop.root, stdio: ['ignore', 'ignore', 'pipe'], timeout: 120000 });
+      status = r.status === 0 ? 'pass' : r.status === 1 ? 'fail' : 'error';
+      if (status === 'error') { cases.push({ case: id, status, why: r.error ? String(r.error.code ?? r.error.message) : `exit ${r.status ?? r.signal}: ${String(r.stderr ?? '').trim().split('\n').pop()}` }); continue; }
+    } else status = defaultCompare(file, lab.expect) ? 'pass' : 'fail';
+    cases.push({ case: id, status });
   }
   const scored = cases.filter((c) => c.status === 'pass' || c.status === 'fail');
   const correct = cases.filter((c) => c.status === 'pass').length;
-  const result = { run: runId, version: run.version, split: run.split, exam, correct, total: run.cases.length, complete: scored.length === run.cases.length, cases };
+  const errors = cases.filter((c) => c.status === 'error').length;
+  const result = { run: runId, version: run.version, hash, split: run.split, exam, correct, total: run.cases.length, errors, complete: scored.length === run.cases.length, cases };
   writeFileSync(join(run.dir, 'score.json'), JSON.stringify(result, null, 2));
-  if (result.complete) logEvent(loop, { event: 'score', version: run.version, split: run.split, exam, run: runId, correct, total: result.total, calls: run.planned_calls });
+  if (result.complete) logEvent(loop, { event: 'score', version: run.version, hash, split: run.split, exam, run: runId, correct, total: result.total, calls: run.planned_calls });
+  else if (errors) logEvent(loop, { event: 'score-error', version: run.version, hash, split: run.split, run: runId, errors });
   return result;
 }
 
@@ -207,17 +264,79 @@ export function ledger(loop) {
 }
 
 export function logEvent(loop, e) {
-  appendFileSync(join(loop.root, 'ledger.jsonl'), JSON.stringify({ at: new Date().toISOString(), ...e }) + '\n');
+  const at = new Date().toISOString();
+  appendFileSync(join(loop.root, 'ledger.jsonl'), JSON.stringify({ at, ...e }) + '\n');
+  const kind = { score: 'scored', 'score-error': 'error', promote: 'promoted', decision: 'decided', steer: 'steered', label: 'labelled' }[e.event] ?? e.event;
+  const detail = e.event === 'score' ? `${e.version} ${e.split} ${e.correct}/${e.total}`
+    : e.event === 'score-error' ? `${e.version} ${e.split}: ${e.errors} case(s) errored, run incomplete`
+    : e.event === 'promote' ? `${e.version} replaced the champion (won ${e.wins}, lost ${e.losses})`
+    : e.event === 'decision' ? `${e.id} answered: ${e.answer}`
+    : e.event === 'label' ? `${e.case} → ${e.expect} (${e.split})`
+    : e.event === 'steer' ? 'steer.md edited' : '';
+  recordEvent(dirname(loop.root), { ts: at, kind, subject: `loop:${loop.name}`, detail, internal: true });
+}
+
+// ---------- the system event log ----------
+// One append-only file for everything that happens across loops and sessions:
+// used, researched, created, changed, scored, promoted, decided, needs-joel,
+// resolved. It lives in <root>/../system/events.jsonl when that folder exists
+// (loops/ and system/ side by side), else in <root>/events.jsonl.
+
+export const EVENT_KINDS = ['used', 'researched', 'created', 'changed', 'scored', 'error', 'promoted', 'decided', 'steered', 'labelled', 'needs-joel', 'resolved'];
+
+export function eventsPath(root) {
+  const r = resolve(root);
+  const sys = join(dirname(r), 'system');
+  return existsSync(sys) ? join(sys, 'events.jsonl') : join(r, 'events.jsonl');
+}
+
+export function recordEvent(root, e) {
+  if (!e.internal && !EVENT_KINDS.includes(e.kind)) throw new SpecError(`kind: one of ${EVENT_KINDS.join(', ')}`);
+  if (!e.internal && !e.subject) throw new SpecError('subject: required, like loop:<name> or skill:<name>');
+  const { internal, ...rest } = e;
+  const row = { ts: new Date().toISOString(), session: process.env.LOOPFORGE_SESSION ?? 'cli', ...rest };
+  const p = eventsPath(root);
+  mkdirSync(dirname(p), { recursive: true });
+  appendFileSync(p, JSON.stringify(row) + '\n');
+  return row;
+}
+
+// Rows that don't parse are skipped and counted, so one bad line from a session
+// can't hide the rest.
+export function readEvents(root) {
+  const p = eventsPath(root);
+  if (!existsSync(p)) return { events: [], bad: 0 };
+  let bad = 0;
+  const events = [];
+  for (const l of readFileSync(p, 'utf8').split('\n')) {
+    if (!l.trim()) continue;
+    try { const o = JSON.parse(l); if (o && o.ts && o.kind) events.push(o); else bad++; } catch { bad++; }
+  }
+  return { events, bad };
+}
+
+// needs-joel rows stay open until a later resolved row names the same id (or,
+// without an id, the same subject).
+export function openNeeds(events) {
+  const open = new Map();
+  for (const e of events) {
+    const key = e.id ?? e.subject;
+    if (e.kind === 'needs-joel') open.set(key, e);
+    else if (e.kind === 'resolved') open.delete(key);
+  }
+  return [...open.values()];
 }
 
 // Latest complete score per version and split on the current exam.
 export function standings(loop) {
   const exam = examVersion(loop);
   const best = {};
+  const hashes = {};
   for (const e of ledger(loop)) {
     if (e.event !== 'score' || e.exam !== exam) continue;
+    hashes[e.version] ??= versionHash(loop, e.version);
     best[e.version] ??= {};
-    best[e.version][e.split] = e;
+    best[e.version][e.split] = { ...e, stale: e.hash !== hashes[e.version] };
   }
   return { exam, versions: best, looks: holdoutLooks(loop, exam) };
 }
@@ -236,23 +355,74 @@ function choose(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k 
 export function compareOnHoldout(loop, challenger) {
   const exam = examVersion(loop);
   const latest = (v) => {
-    const e = [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === v);
+    const h = versionHash(loop, v);
+    const e = [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === v && x.hash === h);
     return e ? JSON.parse(readFileSync(join(loop.root, 'runs', e.run, 'score.json'), 'utf8')) : null;
   };
   const a = latest('champion');
   const b = latest(challenger);
-  if (!a || !b) return { ready: false, why: `${!a ? 'champion' : challenger} has no complete holdout score on exam ${exam}` };
+  if (!a || !b) return { ready: false, why: `${!a ? 'champion' : challenger} has no complete holdout score on exam ${exam} for its current files` };
   const pa = Object.fromEntries(a.cases.map((c) => [c.case, c.status === 'pass']));
   let wins = 0, losses = 0;
   for (const c of b.cases) { const bp = c.status === 'pass'; if (bp && !pa[c.case]) wins++; if (!bp && pa[c.case]) losses++; }
   const p = signTestP(wins, losses);
-  return { ready: true, exam, champion: a.correct, challenger: b.correct, total: b.total, wins, losses, p, better: wins > losses && p < 0.05 };
+  // A script is judged case by case against labels, so it may replace the
+  // champion when it fixes at least one case and breaks none. Everything else
+  // needs the sign test, which with n disagreements needs about log2(20) ≈ 5
+  // straight wins before it can pass.
+  const rule = loop.kind === 'script' ? 'dominance' : 'sign-test';
+  const better = rule === 'dominance' ? wins >= 1 && losses === 0 : wins > losses && p < 0.05;
+  return { ready: true, exam, rule, champion: a.correct, challenger: b.correct, total: b.total, wins, losses, p, better };
+}
+
+// Smallest number of further straight wins that would take a sign test below 0.05.
+export function winsNeeded(wins, losses) {
+  for (let k = 0; k < 200; k++) if (wins + k > losses && signTestP(wins + k, losses) < 0.05) return k;
+  return null;
+}
+
+// For judgment loops the owner's blind picks are the verdict: every completed
+// pick between the champion and the challenger, across batches, counts.
+export function picksVerdict(loop, challenger) {
+  const champHash = versionHash(loop, 'champion');
+  const chalHash = versionHash(loop, challenger);
+  let wins = 0, losses = 0, ties = 0;
+  for (const b of listBatches(loop)) {
+    const owner = Object.fromEntries(b.picks.map((r) => [r.pair, r.pick]));
+    for (const pr of b.pairs) {
+      const o = owner[pr.pair];
+      if (!o) continue;
+      const sides = { left: pr.left, right: pr.right };
+      const vs = [sides.left, sides.right].map((x) => x.version);
+      if (!(vs.includes('champion') && vs.includes(challenger))) continue;
+      // Pairs made from an older champion or challenger don't count for the current ones.
+      const hashOf = (side) => side.hash ?? null;
+      if ((hashOf(sides.left) && ![champHash, chalHash].includes(hashOf(sides.left))) || (hashOf(sides.right) && ![champHash, chalHash].includes(hashOf(sides.right)))) continue;
+      if (o === 'tie') { ties++; continue; }
+      if (sides[o].version === challenger) wins++; else losses++;
+    }
+  }
+  const p = signTestP(wins, losses);
+  return { wins, losses, ties, p, better: wins > losses && p < 0.05, needed: winsNeeded(wins, losses) };
 }
 
 export function promote(loop, challenger, { yes = false } = {}) {
-  const cmp = compareOnHoldout(loop, challenger);
-  if (!cmp.ready) throw new SpecError(cmp.why);
-  if (!cmp.better) throw new SpecError(`not promoted: ${challenger} won ${cmp.wins} and lost ${cmp.losses} holdout cases against the champion (p = ${cmp.p.toFixed(3)}, needs more wins than losses and p < 0.05)`);
+  let cmp;
+  if (loop.kind === 'judgment') {
+    // Taste is the owner's: his blind picks decide. Hard limits, when scored on
+    // holdout, may not get worse.
+    const pv = picksVerdict(loop, challenger);
+    const hold = compareOnHoldout(loop, challenger);
+    if (hold.ready && hold.losses > 0) throw new SpecError(`not promoted: ${challenger} breaks ${hold.losses} holdout case(s) the champion passes`);
+    if (!pv.better) throw new SpecError(`not promoted: in your blind picks ${challenger} won ${pv.wins}, lost ${pv.losses} (p = ${pv.p.toFixed(3)}). ${pv.needed === null ? '' : `${pv.needed} more straight wins would be enough.`}`);
+    cmp = { ...pv, exam: examVersion(loop), rule: 'owner-picks' };
+  } else {
+    cmp = compareOnHoldout(loop, challenger);
+    if (!cmp.ready) throw new SpecError(cmp.why);
+    if (!cmp.better) throw new SpecError(cmp.rule === 'dominance'
+      ? `not promoted: ${challenger} fixed ${cmp.wins} and broke ${cmp.losses} holdout cases (a script needs at least one fix and no breaks)`
+      : `not promoted: ${challenger} won ${cmp.wins} and lost ${cmp.losses} holdout cases (p = ${cmp.p.toFixed(3)}; ${winsNeeded(cmp.wins, cmp.losses) ?? 'too many'} more straight wins needed)`);
+  }
   if (!yes) return { promoted: false, cmp, why: 'passes; re-run with --yes after the owner agrees' };
   const hist = join(loop.root, 'history');
   mkdirSync(hist, { recursive: true });
@@ -341,7 +511,7 @@ export function makePairs(loop, runA, runB, { n = 10, batch } = {}) {
   const pairs = pick.map((c, i) => {
     const flip = randomInt(2) === 1;
     const [L, R] = flip ? [b, a] : [a, b];
-    return { pair: `p${i + 1}`, case: c, left: { run: L.run, version: L.version, file: outputFor(L, c) }, right: { run: R.run, version: R.version, file: outputFor(R, c) } };
+    return { pair: `p${i + 1}`, case: c, left: { run: L.run, version: L.version, hash: L.hash ?? null, file: outputFor(L, c) }, right: { run: R.run, version: R.version, hash: R.hash ?? null, file: outputFor(R, c) } };
   });
   writeFileSync(join(dir, 'pairs.json'), JSON.stringify({ loop: loop.name, batch: id, runs: [runA, runB], pairs }, null, 2));
   return { dir, batch: id, count: pairs.length };
@@ -386,6 +556,122 @@ export function tally(loop, batch) {
   return res;
 }
 
+// ---------- the tree ----------
+// Loops form a tree through `parent:` and a dependency graph through `needs:`
+// (predecessors that must be done first, as in a Gantt chart). An outcome node
+// has no champion of its own: per case, it rolls up its children's champion
+// verdicts by its rule. A case's archetype comes from exam/cases/<id>/case.yaml
+// or page.yaml (`archetype:`), and a child only counts for cases it applies_to.
+
+function caseArchetype(loop, id) {
+  for (const f of ['case.yaml', 'page.yaml']) {
+    const p = join(loop.root, 'exam', 'cases', id, f);
+    if (existsSync(p)) { try { return readYaml(p).archetype ?? null; } catch { return null; } }
+  }
+  return null;
+}
+
+// Per case, the champion's latest verdict on its current files, from either split.
+export function championVerdicts(loop) {
+  const exam = examVersion(loop);
+  const h = versionHash(loop, 'champion');
+  const out = {};
+  let stale = false, scored = false;
+  for (const e of ledger(loop)) {
+    if (e.event !== 'score' || e.version !== 'champion' || e.exam !== exam) continue;
+    if (e.hash !== h) { stale = true; continue; }
+    const p = join(loop.root, 'runs', e.run, 'score.json');
+    if (!existsSync(p)) continue;
+    scored = true; stale = false;
+    for (const c of JSON.parse(readFileSync(p, 'utf8')).cases) if (c.status === 'pass' || c.status === 'fail') out[c.case] = c.status;
+  }
+  return { verdicts: out, scored, stale: stale && !scored };
+}
+
+function rollupCase(rule, statuses) {
+  if (!statuses.length) return 'n/a';
+  if (statuses.some((s) => s === 'missing')) {
+    const passes = statuses.filter((s) => s === 'pass').length;
+    if (rule === 'any' && passes) return 'pass';
+    if (rule?.at_least && passes >= rule.at_least) return 'pass';
+    return 'incomplete';
+  }
+  const passes = statuses.filter((s) => s === 'pass').length;
+  if (rule === 'all') return passes === statuses.length ? 'pass' : 'fail';
+  if (rule === 'any') return passes ? 'pass' : 'fail';
+  return passes >= rule.at_least ? 'pass' : 'fail';
+}
+
+export function tree(root) {
+  const loops = listLoops(root);
+  const by = Object.fromEntries(loops.map((l) => [l.name, l]));
+  const problems = [];
+  for (const l of loops) {
+    if (l.parent && !by[l.parent]) problems.push(`${l.name}: parent ${l.parent} is not a loop here`);
+    if (l.parent && by[l.parent] && by[l.parent].kind !== 'outcome') problems.push(`${l.name}: parent ${l.parent} is not an outcome node`);
+    for (const x of l.needs) if (!by[x]) problems.push(`${l.name}: needs ${x}, which is not a loop here`);
+  }
+  // Cycles through parent or needs edges.
+  const seen = {};
+  const visit = (name, path) => {
+    if (seen[name] === 'done') return;
+    if (seen[name] === 'open') { problems.push(`cycle: ${[...path, name].join(' → ')}`); return; }
+    seen[name] = 'open';
+    const l = by[name];
+    for (const x of [...(l.parent && by[l.parent] ? [l.parent] : []), ...l.needs.filter((x) => by[x])]) visit(x, [...path, name]);
+    seen[name] = 'done';
+  };
+  for (const l of loops) visit(l.name, []);
+  const children = (name) => loops.filter((l) => l.parent === name);
+  const memo = {};
+  const node = (l) => {
+    if (memo[l.name]) return memo[l.name];
+    let n;
+    if (l.kind === 'outcome') {
+      const kids = children(l.name).map(node);
+      const caseIds = new Set(examCases(l));
+      if (!caseIds.size) for (const k of kids) for (const c of Object.keys(k.cases)) caseIds.add(c);
+      const cases = {};
+      for (const id of [...caseIds].sort()) {
+        const arch = caseArchetype(l, id) ?? kids.map((k) => k.archetypes[id]).find(Boolean) ?? null;
+        const applicable = kids.filter((k) => !k.applies_to.length || !arch || k.applies_to.includes(arch));
+        cases[id] = rollupCase(l.rollup, applicable.map((k) => k.cases[id] ?? 'missing'));
+      }
+      n = { name: l.name, kind: l.kind, purpose: l.purpose, rollup: l.rollup, applies_to: l.applies_to, needs: l.needs, children: kids, cases, archetypes: {} };
+    } else {
+      const v = championVerdicts(l);
+      const archetypes = Object.fromEntries(examCases(l).map((id) => [id, caseArchetype(l, id)]));
+      n = { name: l.name, kind: l.kind, purpose: l.purpose, applies_to: l.applies_to, needs: l.needs, children: [], cases: v.verdicts, scored: v.scored, stale: v.stale, archetypes };
+    }
+    const vals = Object.values(n.cases);
+    n.pass = vals.filter((x) => x === 'pass').length;
+    n.total = vals.length;
+    n.state = l.kind === 'outcome'
+      ? (!vals.length ? 'empty' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
+      : n.stale ? 'stale' : !n.scored ? 'not started' : n.pass === n.total ? 'done' : 'failing';
+    memo[l.name] = n;
+    return n;
+  };
+  const all = loops.map(node);
+  for (const n of all) n.waits_on = n.needs.filter((x) => memo[x] && memo[x].state !== 'done');
+  return { roots: all.filter((n) => !by[n.name].parent || !by[by[n.name].parent]), all, problems };
+}
+
+export function treeText(t) {
+  const L = [];
+  const label = { done: 'done', failing: 'failing', 'not started': 'not started', stale: 'changed since last score', incomplete: 'children not all scored', empty: 'no children yet' };
+  const line = (n, depth) => {
+    const score = n.total ? ` ${n.pass}/${n.total}` : '';
+    const waits = n.waits_on.length ? `, waits on ${n.waits_on.join(', ')}` : '';
+    const scope = n.applies_to.length ? ` [${n.applies_to.join(', ')}]` : '';
+    L.push(`${'  '.repeat(depth)}- ${n.kind === 'outcome' ? '**' + n.name + '**' : n.name}${scope}: ${label[n.state]}${score}${waits}`);
+    for (const k of n.children) line(k, depth + 1);
+  };
+  for (const r of t.roots) line(r, 0);
+  for (const p of t.problems) L.push(`- Tree problem: ${p}`);
+  return L.join('\n');
+}
+
 // ---------- brief ----------
 
 const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
@@ -393,47 +679,66 @@ const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
 export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
   const loops = listLoops(root);
   const since = new Date(now.getTime() - sinceHours * 3600e3);
-  const lines = [`# Loop brief, ${now.toISOString().slice(0, 10)}`, ''];
-  const open = [];
-  let calls = 0;
+  const { events, bad } = readEvents(root);
+  const recent = events.filter((e) => new Date(e.ts) >= since && new Date(e.ts) <= now);
+  const t = tree(root);
+  const L = [`# Loop brief, ${now.toISOString().slice(0, 10)}`, ''];
+
+  // 1. What needs Joel. Everything, never truncated: this is the part he acts on.
+  const needs = [];
   for (const l of loops) {
+    for (const d of loadDecisions(l).filter((d) => !d.answer)) needs.push(`**${l.name} ${d.id}:** ${d.question} Options: ${d.options.join(' / ') || 'open'}. Running on: ${d.default || 'nothing yet'}.`);
+    const unlabelled = examProblems(l).filter((p) => / has no label /.test(p)).length;
+    if (unlabelled) needs.push(`**${l.name}:** ${n(unlabelled, 'exam case needs', 'exam cases need')} a label before anything can be scored.`);
+    const pending = listBatches(l).reduce((s, b) => s + b.pending.length, 0);
+    if (pending) needs.push(`**${l.name}:** ${n(pending, 'blind pair', 'blind pairs')} to pick.`);
+    for (const v of dirs(join(l.root, 'challengers'))) {
+      const ready = l.kind === 'judgment' ? picksVerdict(l, v).better : compareOnHoldout(l, v).better;
+      if (ready) needs.push(`**${l.name}:** ${v} beat the champion. Promote it? (\`loopforge loop-promote ${l.name} ${v} --yes\`)`);
+    }
+  }
+  for (const e of openNeeds(events)) needs.push(`**${e.subject}**${e.session ? ` (${e.session})` : ''}: ${e.detail ?? ''}`);
+  L.push(`## Needs you (${needs.length})`, '');
+  L.push(...(needs.length ? needs.map((x) => `- ${x}`) : ['- Nothing. Everything is running on defaults.']), '');
+
+  // 2. What happened, by session, from the event log.
+  L.push(`## Last ${sinceHours}h`, '');
+  const shown = recent.filter((e) => e.kind !== 'needs-joel');
+  if (!shown.length) L.push('- Nothing recorded.');
+  const bySession = {};
+  for (const e of shown) (bySession[e.session ?? 'unknown'] ??= []).push(e);
+  for (const [sess, rows] of Object.entries(bySession)) {
+    const counts = {};
+    for (const e of rows) counts[e.kind] = (counts[e.kind] ?? 0) + 1;
+    L.push(`- **${sess}:** ${Object.entries(counts).map(([k, c]) => `${c} ${k}`).join(', ')}`);
+    for (const e of rows.filter((e) => ['created', 'researched', 'promoted', 'error', 'changed'].includes(e.kind)).slice(-8)) L.push(`  - ${e.kind} ${e.subject}: ${e.detail ?? ''}${e.source ? ` (source: ${e.source})` : ''}`);
+  }
+  if (bad) L.push(`- ${n(bad, 'event line', 'event lines')} in the log could not be read.`);
+  L.push('');
+
+  // 3. The tree: outcomes over their children, and what waits on what.
+  L.push('## The tree', '', treeText(t) || '- No loops yet.', '');
+
+  // 4. Per-loop detail, short.
+  L.push('## Loops', '');
+  for (const l of loops.filter((l) => l.kind !== 'outcome')) {
     const st = standings(l);
-    const recent = ledger(l).filter((e) => new Date(e.at) >= since);
-    const spent = recent.filter((e) => e.event === 'score').reduce((s, e) => s + (e.calls ?? 0), 0);
-    calls += spent;
-    const fmt = (v) => { const s = st.versions[v] ?? {}; return SPLITS.map((sp) => (s[sp] ? `${sp} ${s[sp].correct}/${s[sp].total}` : `${sp} n/a`)).join(', '); };
-    lines.push(`## ${l.name} (${l.kind})`, '', l.purpose, '');
-    lines.push(`- Champion: ${fmt('champion')}`);
+    const fmt = (v) => { const s = st.versions[v] ?? {}; return SPLITS.map((sp) => (s[sp] ? `${sp} ${s[sp].correct}/${s[sp].total}${s[sp].stale ? ' (stale)' : ''}` : `${sp} n/a`)).join(', '); };
+    const parts = [`champion ${fmt('champion')}`];
     for (const v of Object.keys(st.versions).filter((v) => v !== 'champion')) {
-      const cmp = compareOnHoldout(l, v);
-      const verdict = cmp.ready ? `, holdout won ${cmp.wins} lost ${cmp.losses}, p = ${cmp.p.toFixed(3)}${cmp.better ? ', ready to promote' : ''}` : '';
-      lines.push(`- ${v}: ${fmt(v)}${verdict}`);
+      if (l.kind === 'judgment') { const pv = picksVerdict(l, v); parts.push(`${v}: your picks ${pv.wins}–${pv.losses}${pv.better ? ', ready' : pv.needed !== null ? `, ${pv.needed} more wins needed` : ''}`); }
+      else { const c = compareOnHoldout(l, v); parts.push(`${v}: ${fmt(v)}${c.ready ? `, fixed ${c.wins} broke ${c.losses}${c.better ? ', ready' : ''}` : ''}`); }
     }
-    lines.push(`- Holdout looks on this exam: ${st.looks} of ${MAX_HOLDOUT_LOOKS}`);
-    const count = (ev) => recent.filter((e) => e.event === ev).length;
-    lines.push(`- Last ${sinceHours}h: ${n(count('score'), 'scored run', 'scored runs')}, about ${n(spent, 'agent call', 'agent calls')}, ${n(count('promote'), 'promotion', 'promotions')}, ${n(count('steer'), 'steer edit', 'steer edits')}`);
-    const probs = examProblems(l);
-    const unlabelled = probs.filter((p) => / has no label /.test(p)).length;
-    if (unlabelled) lines.push(`- ${n(unlabelled, 'exam case needs', 'exam cases need')} a label before anything can be scored`);
-    for (const p of probs.filter((p) => !/ has no label /.test(p))) lines.push(`- Exam problem: ${p}`);
-    const batches = listBatches(l);
-    const pending = batches.reduce((s, b) => s + b.pending.length, 0);
-    if (pending) lines.push(`- Blind pairs waiting: ${pending}`);
-    for (const b of batches.filter((x) => !x.pending.length)) {
-      const t = tally(l, b.batch);
-      if (t.judge_agreement !== null) lines.push(`- Judge agreed with you on ${Math.round(t.judge_agreement * 100)}% of ${t.judge_compared} pairs in ${b.batch}${t.judge_agreement < 0.8 ? ' (below 80%: fix the judge before trusting it)' : ''}`);
+    parts.push(`holdout looks ${st.looks}/${MAX_HOLDOUT_LOOKS}`);
+    for (const b of listBatches(l).filter((x) => !x.pending.length)) {
+      const tl = tally(l, b.batch);
+      if (tl.judge_agreement !== null) parts.push(`judge agreed with you ${Math.round(tl.judge_agreement * 100)}% of ${tl.judge_compared}${tl.judge_agreement < 0.8 ? ' (below 80%, not trusted)' : ''}`);
     }
-    for (const d of loadDecisions(l).filter((d) => !d.answer)) open.push({ loop: l.name, ...d });
-    lines.push('');
+    L.push(`- **${l.name}** (${l.kind}): ${l.purpose}`, `  - ${parts.join('; ')}`);
+    for (const p of examProblems(l).filter((p) => !/ has no label /.test(p))) L.push(`  - Exam problem: ${p}`);
   }
-  lines.splice(2, 0, `${n(loops.length, 'loop', 'loops')}, about ${n(calls, 'agent call', 'agent calls')} in the last ${sinceHours}h, ${n(open.length, 'open decision', 'open decisions')}.`, '');
-  if (open.length) {
-    lines.push('## Decisions waiting on you', '');
-    for (const d of open.slice(0, 3)) lines.push(`- **${d.loop} ${d.id}:** ${d.question} Options: ${d.options.join(' / ') || 'open'}. Running on: ${d.default || 'nothing yet'}.`);
-    if (open.length > 3) lines.push(`- and ${open.length - 3} more in the decisions.md files`);
-    lines.push('');
-  }
-  return lines.join('\n');
+  L.push('');
+  return L.join('\n');
 }
 
 // ---------- scaffold ----------

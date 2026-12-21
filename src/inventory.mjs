@@ -8,9 +8,10 @@ import { homedir } from 'node:os';
 import { createInterface } from 'node:readline';
 import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
-import { listLoops, standings, examProblems } from './loops.mjs';
+import { listLoops, standings, examProblems, ledger } from './loops.mjs';
 
-const home = (p) => (typeof p === 'string' && p.startsWith('~') ? join(homedir(), p.slice(1)) : p);
+const envx = (p) => (typeof p === 'string' ? p.replace(/\$\{([A-Z0-9_]+)\}/g, (_, v) => process.env[v] ?? `\${${v}}`) : p);
+const home = (p) => { p = envx(p); return typeof p === 'string' && p.startsWith('~') ? join(homedir(), p.slice(1)) : p; };
 const DAY = 86400e3;
 
 export function loadConfig(path) {
@@ -109,7 +110,10 @@ function loopsIn(root) {
   return listLoops(root).map((l) => {
     const st = standings(l);
     const ch = st.versions.champion ?? {};
+    const days = {};
+    for (const e of ledger(l)) if (e.event === 'score' || e.event === 'score-error') { const d = String(e.at).slice(0, 10); days[d] = (days[d] ?? 0) + 1; }
     return {
+      _days: days,
       id: `loop:${l.name}`, kind: 'loop', name: l.name, path: l.root, description: l.purpose, loop_kind: l.kind,
       champion: Object.fromEntries(['train', 'holdout'].map((s) => [s, ch[s] ? `${ch[s].correct}/${ch[s].total}` : null])),
       exam_problems: examProblems(l).length,
@@ -129,12 +133,23 @@ function* toolUses(obj) {
   for (const c of content) if (c && c.type === 'tool_use') yield c;
 }
 
+// A tool counts as used when the command runs it, not when it reads or greps its
+// file: the match must follow an interpreter (node, python, bash, sh, npx) or sit
+// at the start of a command.
+const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function invokes(command, match) {
+  const m = reEsc(match);
+  const interp = new RegExp(`(?:^|[\\s;&|(])(?:node|python3?|bash|sh|npx|uv run)\\s+(?:-\\S+\\s+)*["']?\\S*${m}`);
+  const start = new RegExp(`(?:^|[;&|(]\\s*|&&\\s*)["']?(?:\\S*/)?${m}(?:["'\\s]|$)`);
+  return interp.test(command) || start.test(command);
+}
+
 export function usageKeys(tu, tools) {
   const keys = [];
   if (tu.name === 'Skill' && tu.input?.skill) keys.push(`skill:${tu.input.skill}`);
   else if ((tu.name === 'Agent' || tu.name === 'Task') && tu.input) keys.push(`agent:${tu.input.subagent_type || 'general-purpose'}`);
   else if (tu.name === 'Bash' && typeof tu.input?.command === 'string') {
-    for (const t of tools) if (tu.input.command.includes(t.match)) keys.push(`tool:${t.name}`);
+    for (const t of tools) if (invokes(tu.input.command, t.match)) keys.push(`tool:${t.name}`);
   }
   return keys;
 }
@@ -243,10 +258,12 @@ export async function buildCatalog(cfg, { now = new Date(), onProgress } = {}) {
     if (it.kind === 'plugin-skill') return mined.usage[`skill:${it.name}`];
     if (it.kind === 'agent') return mined.usage[`agent:${it.name}`];
     if (it.kind === 'tool') return mined.usage[`tool:${it.name}`];
+    if (it.kind === 'loop') return it._days;
     return null;
   };
   for (const it of items) {
     Object.assign(it, summarizeUsage(usageFor(it), now));
+    delete it._days;
     it.observations_open = obs ? obs[it.name] ?? obs[it.name.split(':').pop()] ?? 0 : null;
   }
   // Things that were used but aren't in the inventory: uninstalled, renamed, or a gap in the config.

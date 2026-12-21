@@ -13,6 +13,10 @@ test('usage keys: skill, agent, and bash tool matches', () => {
   assert.deepEqual(usageKeys({ name: 'Agent', input: { prompt: 'x' } }, tools), ['agent:general-purpose']);
   assert.deepEqual(usageKeys({ name: 'Bash', input: { command: 'node lab/gv.mjs run' } }, tools), ['tool:gv']);
   assert.deepEqual(usageKeys({ name: 'Bash', input: { command: 'ls' } }, tools), []);
+  // Reading or searching a tool's file is not using it.
+  for (const c of ['cat lab/gv.mjs', 'grep -n run lab/gv.mjs', 'sed -n 1,5p lab/gv.mjs']) assert.deepEqual(usageKeys({ name: 'Bash', input: { command: c } }, tools), [], c);
+  assert.deepEqual(usageKeys({ name: 'Bash', input: { command: 'cd x && node --inspect "lab/gv.mjs" run' } }, tools), ['tool:gv']);
+  assert.deepEqual(usageKeys({ name: 'Bash', input: { command: 'ls; ./bin/gv.mjs go' } }, tools), ['tool:gv']);
   assert.deepEqual(usageKeys({ name: 'Read', input: {} }, tools), []);
 });
 

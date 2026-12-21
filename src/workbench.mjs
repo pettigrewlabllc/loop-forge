@@ -2,10 +2,10 @@
 // under one root. Plain node:http, no dependencies. Binds to 127.0.0.1 unless
 // --lan, and with --lan every request needs the token printed at start.
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
-import { extname } from 'node:path';
+import { readFileSync, existsSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
+import { extname, join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, homedir } from 'node:os';
 import * as L from './loops.mjs';
 
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.html': 'text/html', '.htm': 'text/html' };
@@ -17,12 +17,20 @@ export function state(root) {
     purpose: l.purpose,
     steer: L.readSteer(l),
     decisions: L.loadDecisions(l),
+    unlabelled: L.examProblems(l).map((p) => p.match(/^case (\S+) has no label /)?.[1]).filter(Boolean).map((id) => {
+      let url = null;
+      for (const f of ['case.yaml', 'page.yaml']) { const p = join(l.root, 'exam', 'cases', id, f); if (existsSync(p)) { const m = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m); if (m) url = /^https?:/.test(m[1]) ? m[1] : 'https://' + m[1]; } }
+      return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train' };
+    }),
     batches: L.listBatches(l).filter((b) => b.pending.length).map((b) => ({
       batch: b.batch,
       pending: b.pending.map((p) => ({ pair: p.pair, case: p.case, left: kindOf(p.left.file), right: kindOf(p.right.file) })),
     })),
   }));
-  return { loops, brief: L.brief(root) };
+  let tree = null;
+  try { tree = L.tree(root); } catch (e) { tree = { error: e.message }; }
+  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
+  return { loops, brief: L.brief(root), tree: tree.error ? tree : { roots: tree.roots.map(strip), problems: tree.problems } };
 }
 
 // Only files a pair points at can be served, so the page can't be used to read
@@ -63,6 +71,7 @@ export function handler(root, { token, catalog = null } = {}) {
         const body = JSON.parse(raw || '{}');
         if (url.pathname === '/api/pick') { L.recordPick(loopNamed(body.loop), body.batch, body.pair, body.pick); return send(200, { ok: true }); }
         if (url.pathname === '/api/decide') { L.answerDecision(loopNamed(body.loop), body.id, body.answer); return send(200, { ok: true }); }
+        if (url.pathname === '/api/label') { const split = L.labelCase(loopNamed(body.loop), body.case, body.expect); return send(200, { ok: true, split }); }
         if (url.pathname === '/api/steer') { const changed = L.writeSteer(loopNamed(body.loop), String(body.text ?? '')); return send(200, { ok: true, changed }); }
       }
       return send(404, { error: 'not found' });
@@ -72,9 +81,20 @@ export function handler(root, { token, catalog = null } = {}) {
   };
 }
 
+// The phone link stays the same across restarts: the token lives in a file
+// readable only by this user, made once.
+export function stableToken(file = process.env.LOOPFORGE_TOKEN_FILE ?? join(homedir(), '.config', 'loopforge', 'workbench-token')) {
+  if (existsSync(file)) { const t = readFileSync(file, 'utf8').trim(); if (t.length >= 12) return t; }
+  mkdirSync(dirname(file), { recursive: true });
+  const t = randomBytes(12).toString('base64url');
+  writeFileSync(file, t + '\n', { mode: 0o600 });
+  chmodSync(file, 0o600);
+  return t;
+}
+
 export async function serve(root, { port = 3098, lan = false, catalog = null } = {}) {
   L.listLoops(root); // fail fast on a bad root
-  const token = lan ? randomBytes(9).toString('base64url') : null;
+  const token = lan ? stableToken() : null;
   const server = createServer(handler(root, { token, catalog }));
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', ok); });
   console.log(`workbench: http://127.0.0.1:${port}/${token ? `?t=${token}` : ''}`);
@@ -108,11 +128,15 @@ textarea,input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid 
 textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
 .status{margin-left:10px;color:var(--mute)}
+.node{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.node .nm{font-weight:600}.node.outcome .nm{color:var(--acc)}
+.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.st.done{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale{border-color:#b4532a;color:#b4532a}
+.dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
+.lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
-<button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
+<button data-tab=tree>Tree</button><button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
 </nav></header>
 <main id=main></main>
 <script>
@@ -120,7 +144,7 @@ const T = new URLSearchParams(location.search).get('t');
 const q = (p) => p + (T ? (p.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(T) : '');
 const post = (p, b) => fetch(q(p), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-let S = null, tab = 'pairs';
+let S = null, tab = 'tree';
 async function load() { S = await fetch(q('/api/state')).then((r) => r.json()); render(); }
 function nextPair() { for (const l of S.loops) for (const b of l.batches) for (const p of b.pending) return { l, b, p }; return null; }
 function pendingCount() { return S.loops.reduce((n, l) => n + l.batches.reduce((m, b) => m + b.pending.length, 0), 0); }
@@ -143,14 +167,34 @@ async function render() {
       + '<div class=pair><div class=side><h3>Left</h3>' + await side(l, b, p, 'left', p.left) + '</div><div class=side><h3>Right</h3>' + await side(l, b, p, 'right', p.right) + '</div></div>'
       + '<div class=picks><button data-pick=left>Left</button><button data-pick=right>Right</button><button class=tie data-pick=tie>About the same</button></div></div>';
     m.querySelectorAll('[data-pick]').forEach((btn) => btn.onclick = () => pick(l, b, p, btn.dataset.pick));
+  } else if (tab === 'tree') {
+    const t = S.tree;
+    if (!t || t.error) { m.innerHTML = '<div class=card><p>' + esc(t ? t.error : 'No tree yet.') + '</p></div>'; return; }
+    const names = { done: 'done', failing: 'failing', 'not started': 'not started', stale: 'changed since last score', incomplete: 'waiting on children', empty: 'no children yet' };
+    const row = (n, d) => '<div class="node ' + esc(n.kind) + '" style="padding-left:' + (d * 18) + 'px"><span class=nm>' + esc(n.name) + '</span>'
+      + '<span class="st ' + esc(n.state.replace(' ', '-')) + '">' + esc(names[n.state] || n.state) + (n.total ? ' ' + n.pass + '/' + n.total : '') + '</span>'
+      + (n.applies_to.length ? '<span class=muted>' + n.applies_to.map(esc).join(', ') + ' only</span>' : '')
+      + (n.waits_on.length ? '<span class=muted>waits on ' + n.waits_on.map(esc).join(', ') + '</span>' : n.needs.length ? '<span class=muted>after ' + n.needs.map(esc).join(', ') + '</span>' : '')
+      + (Object.keys(n.cases).length ? '<div class=dots>' + Object.entries(n.cases).map(([c, v]) => '<span class="dot ' + esc(v) + '" title="' + esc(c + ': ' + v) + '"></span>').join('') + '</div>' : '')
+      + '<div class=muted style="width:100%;font-size:14px">' + esc(n.purpose) + '</div></div>' + n.children.map((k) => row(k, d + 1)).join('');
+    m.innerHTML = '<div class=card><p class=muted>Each square is one exam page. Green passed, red failed, dashed not scored yet. A parent passes a page when its children do.</p>'
+      + t.roots.map((r) => row(r, 0)).join('') + (t.problems.length ? '<p>' + t.problems.map(esc).join('<br>') + '</p>' : '') + '</div>';
   } else if (tab === 'decisions') {
     const open = S.loops.flatMap((l) => l.decisions.filter((d) => !d.answer).map((d) => ({ l, d })));
-    if (!open.length) { m.innerHTML = '<div class=card><p>Nothing waiting on you.</p></div>'; return; }
-    m.innerHTML = open.map(({ l, d }, i) => '<div class=card><p class=muted>' + esc(l.name) + ' ' + esc(d.id) + '</p><p><strong>' + esc(d.question) + '</strong></p>'
+    const toLabel = S.loops.filter((l) => l.unlabelled.length);
+    const labels = toLabel.map((l) => '<div class=card><p><strong>Label ' + esc(l.name) + '</strong> <span class=muted>' + l.unlabelled.length + ' left. Should this page pass?</span></p>'
+      + l.unlabelled.map((u) => '<div class=lbl><span class=id>' + (u.url ? '<a href="' + esc(u.url) + '" target=_blank rel=noopener>' + esc(u.id) + '</a>' : esc(u.id)) + ' <span class=muted>' + esc(u.split) + '</span></span>'
+        + '<button data-lb="' + esc(l.name) + '" data-c="' + esc(u.id) + '" data-e=pass>Pass</button><button data-lb="' + esc(l.name) + '" data-c="' + esc(u.id) + '" data-e=fail>Fail</button></div>').join('') + '</div>').join('');
+    if (!open.length && !toLabel.length) { m.innerHTML = '<div class=card><p>Nothing waiting on you.</p></div>'; return; }
+    m.innerHTML = labels + open.map(({ l, d }, i) => '<div class=card><p class=muted>' + esc(l.name) + ' ' + esc(d.id) + '</p><p><strong>' + esc(d.question) + '</strong></p>'
       + (d.notes ? '<p>' + esc(d.notes) + '</p>' : '')
       + (d.options.length ? '<p>Options: ' + d.options.map(esc).join(' / ') + '</p>' : '')
       + '<p class=muted>Running on: ' + esc(d.default || 'nothing yet') + '</p>'
       + '<div class=row><input type=text id=a' + i + ' aria-label="Your answer" placeholder="Your answer" value="' + esc(d.default) + '"><button class=save data-i=' + i + '>Save answer</button></div></div>').join('');
+    m.querySelectorAll('[data-lb]').forEach((btn) => btn.onclick = async () => {
+      const r = await post('/api/label', { loop: btn.dataset.lb, case: btn.dataset.c, expect: btn.dataset.e });
+      if (r.error) alert(r.error); else load();
+    });
     m.querySelectorAll('[data-i]').forEach((btn) => btn.onclick = async () => {
       const { l, d } = open[btn.dataset.i];
       const r = await post('/api/decide', { loop: l.name, id: d.id, answer: document.getElementById('a' + btn.dataset.i).value });

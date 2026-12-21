@@ -99,7 +99,10 @@ test('holdout leak: a challenger that names a holdout case is refused', () => {
   assert.throws(() => L.scoreRun(loop, r.run), /holdout leak.*h3/s);
   // Negative control: an id that only contains a holdout id is not a leak.
   writeFileSync(join(dir, 'challengers/peeked/prompt.md'), 'Watch for h30-style pages and th3 headings.');
-  assert.equal(L.scoreRun(loop, r.run).complete, true);
+  // Editing the challenger made it a different version, so the old run is refused...
+  assert.throws(() => L.scoreRun(loop, r.run), /changed since run/);
+  // ...and a fresh run of the edited version scores.
+  assert.equal(L.scoreRun(loop, answer(loop, 'peeked', 'holdout').run).complete, true);
 });
 
 test('holdout looks: the fourth new challenger on one exam is refused without --force-look', () => {
@@ -223,6 +226,176 @@ test('cli: loop-new, loop-run, loop-score and brief', () => {
   assert.equal(st.status, 0, st.stderr);
   assert.match(st.stdout, /one \(script\)/);
   const b = run('brief', root);
-  assert.match(b.stdout, /## one \(script\)/);
+  assert.match(b.stdout, /\*\*one\*\* \(script\)/);
+  assert.match(b.stdout, /## Needs you/);
   assert.match(b.stdout, /Checks spacing\./);
+});
+
+// ---------- the tree, events, reachable promotion ----------
+
+function treeFixture() {
+  const root = mkdtempSync(join(tmpdir(), 'lf-tree-'));
+  mkdirSync(join(root, 'system'));
+  const loops = join(root, 'loops');
+  const mk = (name, kind, extra = '') => {
+    const d = L.scaffold(join(loops, name), { kind });
+    writeFileSync(join(d, 'contract.yaml'), readFileSync(join(d, 'contract.yaml'), 'utf8') + extra);
+    for (const [id, arch] of [['p1', 'download'], ['p2', 'learning']]) {
+      mkdirSync(join(d, 'exam/cases', id), { recursive: true });
+      writeFileSync(join(d, 'exam/cases', id, 'page.yaml'), `archetype: ${arch}\n`);
+    }
+    writeFileSync(join(d, 'exam/train.yaml'), 'cases: {p1: {expect: pass}, p2: {expect: pass}}\n');
+    return d;
+  };
+  mk('page', 'outcome', 'rollup: all\n');
+  mk('cta', 'script', 'parent: page\n');
+  mk('store-badge', 'script', 'parent: page\napplies_to: [download]\nneeds: [cta]\n');
+  return { root, loops };
+}
+const scoreAs = (dir, results) => {
+  const loop = L.loadLoop(dir);
+  const r = L.newRun(loop, 'champion', 'train');
+  for (const c of r.cases) writeFileSync(join(r.dir, 'out', `${c}.txt`), results[c]);
+  return L.scoreRun(loop, r.run);
+};
+
+test('tree: parents roll up applicable children per case, predecessors block', () => {
+  const { loops } = treeFixture();
+  let t = L.tree(loops);
+  assert.deepEqual(t.problems, []);
+  const page = () => t.all.find((n) => n.name === 'page');
+  assert.equal(page().state, 'incomplete');
+  assert.deepEqual(t.all.find((n) => n.name === 'store-badge').waits_on, ['cta']);
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'fail' });
+  scoreAs(join(loops, 'store-badge'), { p1: 'pass', p2: 'fail' });
+  t = L.tree(loops);
+  // p2 is a learning page, so the download-only check doesn't count there; cta failed it.
+  assert.deepEqual(page().cases, { p1: 'pass', p2: 'fail' });
+  assert.equal(page().state, 'failing');
+  assert.deepEqual(t.all.find((n) => n.name === 'store-badge').waits_on, ['cta']);
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'pass' });
+  t = L.tree(loops);
+  assert.equal(page().state, 'done');
+  assert.deepEqual(t.all.find((n) => n.name === 'store-badge').waits_on, []);
+  assert.match(L.treeText(t), /\*\*page\*\*: done 2\/2\n  - cta: done 2\/2\n  - store-badge \[download\]: failing 1\/2/);
+});
+
+test('tree: bad parents, missing predecessors and cycles are reported', () => {
+  const { loops } = treeFixture();
+  const cta = join(loops, 'cta', 'contract.yaml');
+  writeFileSync(cta, readFileSync(cta, 'utf8').replace('parent: page', 'parent: nowhere') + 'needs: [store-badge, ghost]\n');
+  const probs = L.tree(loops).problems.join('\n');
+  assert.match(probs, /parent nowhere is not a loop/);
+  assert.match(probs, /needs ghost/);
+  assert.match(probs, /cycle: .*cta.*store-badge.*cta|cycle: .*store-badge.*cta.*store-badge/);
+});
+
+test('editing the champion in place makes its score stale, not silently current', () => {
+  const { loops } = treeFixture();
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'pass' });
+  writeFileSync(join(loops, 'cta', 'champion', 'check.mjs'), '// edited');
+  const loop = L.loadLoop(join(loops, 'cta'));
+  assert.equal(L.standings(loop).versions.champion.train.stale, true);
+  assert.equal(L.tree(loops).all.find((n) => n.name === 'cta').state, 'stale');
+});
+
+test('a verify command exiting 2 is an error, not a fail, and the run is incomplete', () => {
+  const { dir } = fixture();
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8') + 'verify: exit 2\n');
+  const loop = L.loadLoop(dir);
+  const s = L.scoreRun(loop, answer(loop, 'champion', 'train').run);
+  assert.equal(s.complete, false);
+  assert.equal(s.errors, 4);
+  assert.equal(L.ledger(loop).filter((e) => e.event === 'score').length, 0);
+  assert.equal(L.ledger(loop).filter((e) => e.event === 'score-error').length, 1);
+});
+
+test('script loops promote on one fix and no breaks; a break blocks it', () => {
+  const { dir } = fixture({ holdout: 4 });
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: script'));
+  const loop = L.loadLoop(dir);
+  for (const v of ['fix1', 'mixed']) { mkdirSync(join(dir, 'challengers', v), { recursive: true }); writeFileSync(join(dir, 'challengers', v, 'x'), v); }
+  L.scoreRun(loop, answer(loop, 'champion', 'holdout', ['h1', 'h2']).run);
+  L.scoreRun(loop, answer(loop, 'fix1', 'holdout', ['h2']).run);
+  L.scoreRun(loop, answer(loop, 'mixed', 'holdout', ['h2', 'h3']).run);
+  assert.equal(L.compareOnHoldout(loop, 'fix1').better, true);
+  assert.equal(L.compareOnHoldout(loop, 'mixed').better, false);
+  assert.throws(() => L.promote(loop, 'mixed', { yes: true }), /broke 1/);
+  assert.equal(L.promote(loop, 'fix1', { yes: true }).promoted, true);
+});
+
+test('judgment loops promote on the owner\'s blind picks, and say how many more are needed', () => {
+  const { dir } = fixture();
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: judgment'));
+  const loop = L.loadLoop(dir);
+  mkdirSync(join(dir, 'challengers/warm'), { recursive: true });
+  writeFileSync(join(dir, 'challengers/warm/p.md'), 'warm');
+  const a = answer(loop, 'champion', 'train'), b = answer(loop, 'warm', 'train');
+  const pick = (batch) => {
+    for (const p of L.listBatches(loop).find((x) => x.batch === batch).pairs) L.recordPick(loop, batch, p.pair, p.left.version === 'warm' ? 'left' : 'right');
+  };
+  L.makePairs(loop, a.run, b.run, { n: 4, batch: 'b1' });
+  pick('b1');
+  assert.equal(L.picksVerdict(loop, 'warm').wins, 4);
+  assert.equal(L.picksVerdict(loop, 'warm').needed, 1);
+  assert.throws(() => L.promote(loop, 'warm', { yes: true }), /1 more straight wins/);
+  L.makePairs(loop, a.run, b.run, { n: 1, batch: 'b2' });
+  pick('b2');
+  assert.equal(L.promote(loop, 'warm', { yes: true }).promoted, true);
+});
+
+test('event log: sessions write, needs stay open until resolved, the brief leads with them', () => {
+  const { root, loops } = treeFixture();
+  assert.equal(L.eventsPath(loops), join(root, 'system', 'events.jsonl'));
+  L.recordEvent(loops, { kind: 'created', subject: 'loop:cta', session: 'leaf', detail: 'first-screen script' });
+  L.recordEvent(loops, { kind: 'researched', subject: 'loop:cta', session: 'learn', source: 'papers/voyager.pdf', detail: 'skills as code' });
+  L.recordEvent(loops, { kind: 'needs-joel', id: 'n1', subject: 'loop:cta', session: 'leaf', detail: 'approve the exam' });
+  writeFileSync(L.eventsPath(loops), readFileSync(L.eventsPath(loops), 'utf8') + 'not json\n');
+  assert.throws(() => L.recordEvent(loops, { kind: 'bogus', subject: 'x' }), /kind: one of/);
+  let b = L.brief(loops);
+  assert.match(b, /## Needs you \(\d+\)[\s\S]*approve the exam/);
+  assert.match(b, /\*\*leaf:\*\* 1 created/);
+  assert.match(b, /researched loop:cta: skills as code \(source: papers\/voyager\.pdf\)/);
+  assert.match(b, /1 event line in the log could not be read/);
+  L.recordEvent(loops, { kind: 'resolved', id: 'n1', subject: 'loop:cta' });
+  assert.doesNotMatch(L.brief(loops), /approve the exam/);
+  // Engine actions land in the same log.
+  scoreAs(join(loops, 'cta'), { p1: 'pass', p2: 'pass' });
+  assert.ok(L.readEvents(loops).events.some((e) => e.kind === 'scored' && e.subject === 'loop:cta'));
+});
+
+test('label: holdout_cases decide the split, relabelling moves a case, the exam version changes', () => {
+  const { loops } = treeFixture();
+  const dir = join(loops, 'cta');
+  writeFileSync(join(dir, 'exam/train.yaml'), 'cases: {}\n');
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8') + 'holdout_cases: [p2]\n');
+  const loop = L.loadLoop(dir);
+  const v0 = L.examVersion(loop);
+  assert.equal(L.labelCase(loop, 'p1', 'pass'), 'train');
+  assert.equal(L.labelCase(loop, 'p2', 'fail'), 'holdout');
+  assert.equal(L.loadLabels(loop, 'holdout').p2.expect, 'fail');
+  assert.equal(L.labelCase(loop, 'p2', 'pass', 'train'), 'train');
+  assert.equal(L.loadLabels(loop, 'holdout').p2, undefined);
+  assert.notEqual(L.examVersion(loop), v0);
+  assert.throws(() => L.labelCase(loop, 'nope', 'pass'), /no exam case/);
+});
+
+test('workbench: stable token survives restarts; state carries the tree; label over http', async () => {
+  const { stableToken, state } = await import('../src/workbench.mjs');
+  const f = join(mkdtempSync(join(tmpdir(), 'lf-tok-')), 'tok');
+  const a = stableToken(f);
+  assert.equal(stableToken(f), a);
+  assert.ok(a.length >= 12);
+  const { loops } = treeFixture();
+  writeFileSync(join(loops, 'cta', 'exam/train.yaml'), 'cases: {}\n');
+  const st = state(loops);
+  assert.equal(st.tree.roots[0].name, 'page');
+  assert.deepEqual(st.loops.find((l) => l.name === 'cta').unlabelled.map((u) => u.id), ['p1', 'p2']);
+  const server = createServer(handler(loops, { token: 'tok' }));
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const r = await fetch(`${base}/api/label?t=tok`, { method: 'POST', body: JSON.stringify({ loop: 'cta', case: 'p1', expect: 'pass' }) }).then((x) => x.json());
+  assert.deepEqual(r, { ok: true, split: 'train' });
+  assert.equal((await fetch(`${base}/api/state`)).status, 403);
+  server.close();
 });

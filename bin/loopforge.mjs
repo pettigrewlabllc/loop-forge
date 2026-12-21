@@ -37,6 +37,10 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
                                                blind pairs from two runs, sides shuffled
   pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
+  event <loops-root> --kind <k> --subject <id> [--detail ..] [--source ..] [--id ..] [--session ..] [--task ..]
+                                               add a row to the system event log (kinds: used, researched, created, changed, needs-joel, resolved, ...)
+  tree <loops-root> [--json]                   the parent/child tree with roll-ups and predecessors
+  label <loop-dir> <case> pass|fail [--split]  label one exam case
   workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json]
                                                the page for pairs, decisions, steer, the brief and the system view
 
@@ -226,6 +230,25 @@ try {
         for (const [v, n] of Object.entries(t.wins)) console.log(`  ${v}: preferred ${n} times`);
         if (t.judge_agreement !== null) console.log(`  judge agreed on ${Math.round(t.judge_agreement * 100)}% of ${t.judge_compared}`);
       }
+      break;
+    }
+    case 'event': {
+      need(pos, 1, 'loops-root');
+      if (!f.kind || !f.subject) throw new SpecError('event needs --kind and --subject (and usually --detail)');
+      const row = L.recordEvent(pos[0], { kind: f.kind, subject: f.subject, ...(typeof f.detail === 'string' ? { detail: f.detail } : {}), ...(typeof f.source === 'string' ? { source: f.source } : {}), ...(typeof f.id === 'string' ? { id: f.id } : {}), ...(typeof f.session === 'string' ? { session: f.session } : {}), ...(typeof f.task === 'string' ? { task: f.task } : {}) });
+      console.log(JSON.stringify(row));
+      break;
+    }
+    case 'tree': {
+      need(pos, 1, 'loops-root');
+      const t = L.tree(pos[0]);
+      console.log(f.json ? JSON.stringify(t, (k, v) => (k === 'archetypes' ? undefined : v), 2) : L.treeText(t));
+      process.exit(t.problems.length ? 2 : 0);
+    }
+    case 'label': {
+      need(pos, 3, 'loop-dir case pass|fail');
+      const sp = L.labelCase(L.loadLoop(pos[0]), pos[1], pos[2], typeof f.split === 'string' ? f.split : undefined);
+      console.log(`${pos[1]} → ${pos[2]} (${sp})`);
       break;
     }
     case 'brief': {
