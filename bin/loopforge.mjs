@@ -303,10 +303,10 @@ try {
       const loops = pos[1].split(',').map((n) => all.find((l) => l.name === n) ?? (() => { throw new SpecError(`no loop ${n}`); })());
       const ids = [...new Set(loops.flatMap((l) => L.examCases(l)))].sort();
       const pages = ids.map((id) => {
-        let shot = null, full = null, url = null;
-        for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; }
+        let shot = null, full = null, url = null, tiles = [];
+        for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; if (!tiles.length) tiles = fd.tiles; }
         for (const l of loops) { const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
-        return { id, url, shot, full };
+        return { id, url, shot, full, tiles };
       });
       console.log(G.gradePagesPrompt(loops, G.loadRubric(resolve(f.rubric)), pages));
       break;

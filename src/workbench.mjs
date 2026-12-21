@@ -61,7 +61,7 @@ export function runsState(root, catalog) {
 // loading the live page.
 const CASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export function latestFinding(loop, id) {
-  const out = { found: null, shot: null, full: null };
+  const out = { found: null, shot: null, full: null, tiles: [] };
   if (!CASE_ID.test(id)) return out;
   const runs = join(loop.root, 'runs');
   if (!existsSync(runs)) return out;
@@ -72,7 +72,9 @@ export function latestFinding(loop, id) {
     }
     if (!out.shot) { const p = join(runs, r, 'shots', `${id}.png`); if (existsSync(p)) out.shot = p; }
     if (!out.full) { const p = join(runs, r, 'shots', `${id}-full.png`); if (existsSync(p)) out.full = p; }
-    if (out.found && out.shot && out.full) break;
+    // Phone-height slices of the whole page, newest run that has them.
+    if (!out.tiles.length) { const d = join(runs, r, 'shots'); if (existsSync(d)) out.tiles = readdirSync(d).filter((f) => f.startsWith(`${id}-full-`) && /-full-\d+\.png$/.test(f)).sort().map((f) => join(d, f)); }
+    if (out.found && out.shot && out.full && out.tiles.length) break;
   }
   return out;
 }

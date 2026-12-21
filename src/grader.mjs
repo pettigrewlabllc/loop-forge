@@ -152,7 +152,8 @@ export function gradePagesPrompt(loops, rubric, pages) {
     ...loops.map((l) => `- ${l.name}: ${l.question ?? l.purpose}`),
     '',
     '## Pages',
-    ...pages.map((p) => `- ${p.id}${p.url ? ` (${p.url})` : ''}: first phone screen ${p.shot ?? 'missing'}${p.full ? `; whole page ${p.full}` : ''}`),
+    ...pages.map((p) => `- ${p.id}${p.url ? ` (${p.url})` : ''}: first phone screen ${p.shot ?? 'missing'}`
+      + (p.tiles?.length ? `; whole page top to bottom in ${p.tiles.length} phone-height slices (each overlaps the next by about 80px): ${p.tiles.join(', ')}` : p.full ? `; whole page ${p.full} (one tall image; it will shrink when read, so judge fine spacing with care)` : '')),
     '',
     '## Output',
     'For each question, append one JSON line per page to that question\'s file:',

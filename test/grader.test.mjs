@@ -91,4 +91,7 @@ test('page mode: hidden until the page is labelled, then agreement and correctio
   assert.match(t, /cta-above-fold \[error\]/);
   assert.match(t, /first phone screen \/x\/a\.png/);
   assert.match(t, /grader\/judge\.jsonl/);
+  const t2 = G.gradePagesPrompt([loop], rubric, [{ id: 'a', shot: '/x/a.png', full: '/x/a-full.png', tiles: ['/x/a-full-01.png', '/x/a-full-02.png'] }]);
+  assert.match(t2, /2 phone-height slices[^\n]*\/x\/a-full-01\.png, \/x\/a-full-02\.png/);
+  assert.doesNotMatch(t2, /a-full\.png/);
 });
