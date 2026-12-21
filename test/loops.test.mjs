@@ -432,3 +432,18 @@ test('tree: a loop whose output is the thing made shows pages passing, not agree
   assert.equal(n.trust, null);
   assert.equal(n.state, 'done');
 });
+
+test('tree: an outcome lists what it uses, so one check sits under two outcomes', () => {
+  const { loops } = treeFixture();
+  // A second outcome reuses cta without copying it.
+  mkdirSync(join(loops, 'listing'), { recursive: true });
+  writeFileSync(join(loops, 'listing', 'contract.yaml'), 'loop: listing\nversion: 1\nkind: outcome\npurpose: The store listing does its job.\nrollup: all\nuses: [cta]\n');
+  const t = L.tree(loops);
+  const cta = t.all.find((n) => n.name === 'cta');
+  assert.deepEqual(cta.used_by.sort(), ['listing', 'page']);
+  assert.ok(t.roots.some((n) => n.name === 'listing'));
+  assert.equal(t.all.find((n) => n.name === 'listing').children[0].name, 'cta');
+  assert.ok(!t.roots.some((n) => n.name === 'cta'));
+  writeFileSync(join(loops, 'listing', 'contract.yaml'), 'loop: listing\nversion: 1\nkind: outcome\npurpose: x\nuses: [nope]\n');
+  assert.ok(L.tree(loops).problems.some((p) => /uses nope/.test(p)));
+});

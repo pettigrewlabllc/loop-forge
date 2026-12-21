@@ -39,6 +39,8 @@ export function loadLoop(dir) {
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
+  if (c.uses !== undefined && !(Array.isArray(c.uses) && c.uses.every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push('uses: a list of loop names this outcome rolls up');
+  if (c.uses !== undefined && c.kind !== 'outcome') errors.push('uses: only an outcome node lists the loops it uses');
   if (c.parent !== undefined && c.parent !== null && !(typeof c.parent === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(c.parent))) errors.push('parent: the name of another loop in this root, or none');
   if (c.applies_to !== undefined && !(Array.isArray(c.applies_to) && c.applies_to.every((a) => typeof a === 'string'))) errors.push('applies_to: a list of archetypes, empty for all');
   if (c.kind === 'outcome') {
@@ -49,7 +51,7 @@ export function loadLoop(dir) {
   if (c.holdout_cases !== undefined && !Array.isArray(c.holdout_cases)) errors.push('holdout_cases: a list of case ids');
   if (errors.length) throw new SpecError(`${cpath}:\n  ${errors.join('\n  ')}`);
   const parent = c.parent && c.parent !== 'none' ? c.parent : null;
-  return { ...c, root, name: c.loop, calls_per_case: c.calls_per_case ?? 0, parent, needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
+  return { ...c, root, name: c.loop, calls_per_case: c.calls_per_case ?? 0, parent, uses: c.uses ?? [], needs: c.needs ?? [], applies_to: c.applies_to ?? [], rollup: c.rollup ?? 'all' };
 }
 
 export function listLoops(root) {
@@ -570,7 +572,8 @@ export function tally(loop, batch) {
 }
 
 // ---------- the tree ----------
-// Loops form a tree through `parent:` and a dependency graph through `needs:`
+// Loops form a tree through an outcome's `uses:` (or a child's older `parent:`),
+// so one check can sit under several outcomes, and a dependency graph through `needs:`
 // (predecessors that must be done first, as in a Gantt chart). An outcome node
 // has no champion of its own: per case, it rolls up its children's champion
 // verdicts by its rule. A case's archetype comes from exam/cases/<id>/case.yaml
@@ -635,7 +638,10 @@ export function tree(root) {
     if (l.parent && !by[l.parent]) problems.push(`${l.name}: parent ${l.parent} is not a loop here`);
     if (l.parent && by[l.parent] && by[l.parent].kind !== 'outcome') problems.push(`${l.name}: parent ${l.parent} is not an outcome node`);
     for (const x of l.needs) if (!by[x]) problems.push(`${l.name}: needs ${x}, which is not a loop here`);
+    for (const x of l.uses) if (!by[x]) problems.push(`${l.name}: uses ${x}, which is not a loop here`);
   }
+  // Every outcome that rolls a loop up, whichever side declared the edge.
+  const parentsOf = (name) => [...new Set([...(by[name].parent && by[by[name].parent] ? [by[name].parent] : []), ...loops.filter((o) => o.uses.includes(name)).map((o) => o.name)])];
   // Cycles through parent or needs edges.
   const seen = {};
   const visit = (name, path) => {
@@ -643,14 +649,16 @@ export function tree(root) {
     if (seen[name] === 'open') { problems.push(`cycle: ${[...path, name].join(' → ')}`); return; }
     seen[name] = 'open';
     const l = by[name];
-    for (const x of [...(l.parent && by[l.parent] ? [l.parent] : []), ...l.needs.filter((x) => by[x])]) visit(x, [...path, name]);
+    for (const x of [...parentsOf(name), ...l.needs.filter((x) => by[x])]) visit(x, [...path, name]);
     seen[name] = 'done';
   };
   for (const l of loops) visit(l.name, []);
-  const children = (name) => loops.filter((l) => l.parent === name);
+  const children = (name) => loops.filter((l) => l.parent === name || by[name].uses.includes(l.name));
   const memo = {};
   const node = (l) => {
     if (memo[l.name]) return memo[l.name];
+    if (memo[l.name] === null) return { name: l.name, kind: l.kind, purpose: l.purpose, applies_to: [], needs: [], children: [], cases: {}, archetypes: {}, state: 'cycle', pass: 0, total: 0 };
+    memo[l.name] = null;
     let n;
     if (l.kind === 'outcome') {
       const kids = children(l.name).map(node);
@@ -683,7 +691,8 @@ export function tree(root) {
   // A predecessor is finished when every page it checked passed, on its current files.
   const finished = (n) => (n.kind === 'outcome' ? n.state === 'done' : n.scored && !n.stale && n.total > 0 && n.pass === n.total);
   for (const n of all) n.waits_on = n.needs.filter((x) => memo[x] && !finished(memo[x]));
-  return { roots: all.filter((n) => !by[n.name].parent || !by[by[n.name].parent]), all, problems };
+  for (const n of all) n.used_by = parentsOf(n.name);
+  return { roots: all.filter((n) => !n.used_by.length), all, problems };
 }
 
 export function treeText(t) {

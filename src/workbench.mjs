@@ -30,7 +30,7 @@ export function state(root) {
   }));
   let tree = null;
   try { tree = L.tree(root); } catch (e) { tree = { error: e.message }; }
-  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
+  const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, used_by: n.used_by ?? [], applies_to: n.applies_to, needs: n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
   return { loops, brief: L.brief(root), tree: tree.error ? tree : { roots: tree.roots.map(strip), problems: tree.problems } };
 }
 
@@ -188,6 +188,7 @@ async function render() {
     const row = (n, d) => '<div class="node ' + esc(n.kind) + '" style="padding-left:' + (d * 18) + 'px"><span class=nm>' + esc(n.name) + '</span>'
       + '<span class="st ' + esc(n.state.replace(/ /g, '-')) + '">' + esc(names[n.state] || n.state) + (n.trust ? ' ' + n.trust.correct + '/' + n.trust.of : '') + '</span>'
       + (n.total ? '<span class=muted>' + n.pass + ' of ' + n.total + ' pages pass</span>' : '')
+      + (n.used_by.length > 1 ? '<span class=muted>also in ' + n.used_by.map(esc).join(', ') + '</span>' : '')
       + (n.applies_to.length ? '<span class=muted>' + n.applies_to.map(esc).join(', ') + ' only</span>' : '')
       + (n.waits_on.length ? '<span class=muted>waits on ' + n.waits_on.map(esc).join(', ') + '</span>' : n.needs.length ? '<span class=muted>after ' + n.needs.map(esc).join(', ') + '</span>' : '')
       + (Object.keys(n.cases).length ? '<div class=dots>' + Object.entries(n.cases).map(([c, v]) => '<span class="dot ' + esc(v) + '" title="' + esc(c + ': ' + v) + '"></span>').join('') + '</div>' : '')
