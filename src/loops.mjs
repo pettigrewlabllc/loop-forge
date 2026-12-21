@@ -732,7 +732,7 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
 
   // 2. What happened, by session, from the event log.
   L.push(`## Last ${sinceHours}h`, '');
-  const shown = recent.filter((e) => e.kind !== 'needs-joel');
+  const shown = recent.filter((e) => e.kind !== 'needs-joel' && !e.ev);
   if (!shown.length) L.push('- Nothing recorded.');
   const bySession = {};
   for (const e of shown) (bySession[e.session ?? 'unknown'] ??= []).push(e);
@@ -744,6 +744,19 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
   }
   if (bad) L.push(`- ${n(bad, 'event line', 'event lines')} in the log could not be read.`);
   L.push('');
+
+  // 2b. Task runs: anything running, stalled or failed in the window.
+  const spans = new Map();
+  for (const e of events) if (e.ev && e.span) { const x = spans.get(e.span) ?? { id: e.span }; Object.assign(x, { [e.ev]: e.ts }, e.title ? { title: e.title } : {}, e.verdict ? { verdict: e.verdict } : {}, e.parent ? { parent: e.parent } : {}); spans.set(e.span, x); }
+  const steps = [...spans.values()].filter((x) => x.parent);
+  const stalled = steps.filter((x) => x.begin && !x.end && now - new Date(x.begin) > 2 * 3600e3);
+  const failed = steps.filter((x) => x.end && new Date(x.end) >= since && (x.verdict === 'fail' || x.verdict === 'error'));
+  const finished = steps.filter((x) => x.end && new Date(x.end) >= since);
+  if (steps.length) {
+    L.push('## Task runs', '', `- ${n(finished.length, 'step', 'steps')} finished in the last ${sinceHours}h, ${failed.length} failed, ${n(stalled.length, 'step', 'steps')} started over 2h ago with no end.`);
+    for (const x of [...failed, ...stalled].slice(0, 10)) L.push(`  - ${x.end ? x.verdict : 'stalled'}: ${x.title ?? x.id}`);
+    L.push('');
+  }
 
   // 3. The tree: outcomes over their children, and what waits on what.
   L.push('## The tree', '', treeText(t) || '- No loops yet.', '');

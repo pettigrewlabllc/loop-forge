@@ -35,6 +35,7 @@ export function validateSpec(spec) {
       for (const dep of node.needs ?? []) {
         if (!spec.nodes[dep]) errors.push(`nodes.${id}.needs: unknown node "${dep}"`);
       }
+      if (node.loop !== undefined && !(typeof node.loop === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(node.loop))) errors.push(`nodes.${id}.loop: the name of the loop this step engages`);
       if (node.role !== undefined && !ROLES.includes(node.role)) errors.push(`nodes.${id}.role: one of ${ROLES.map((r) => `"${r}"`).join(', ')}`);
     }
     // A rival invents on purpose. Its text must never reach another step or the page.

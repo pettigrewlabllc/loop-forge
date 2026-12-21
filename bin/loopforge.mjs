@@ -14,7 +14,7 @@ const USAGE = `loopforge <command> [args]
 
   validate <task.yaml>                         check the spec and every criteria file it uses
   plan <task.yaml> [--json]                    node order + readiness; exit 2 if anything must be acquired
-  new-run <task.yaml>                          create a run folder, print its path
+  new-run <task.yaml> [--loops <root>]                          create a run folder, print its path
   criteria <task.yaml> <node> [--json]         print the node's notes and limits (for the writer and reviewer)
   check <task.yaml> <node> <output-file>       run executable criteria only; exit 1 on any fail
   questions <task.yaml> <run-dir> [--out f.md] [--json] [--top N|all]
@@ -39,6 +39,9 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
   event <loops-root> --kind <k> --subject <id> [--detail ..] [--source ..] [--id ..] [--session ..] [--task ..]
                                                add a row to the system event log (kinds: used, researched, created, changed, needs-joel, resolved, ...)
+  span begin|end|plan|point <loops-root> <span-id> --kind <k> --subject <what> [--parent id] [--after a,b] [--verdict pass|fail|error] [--detail ..]
+                                               one row of the run log (the Gantt): a step's start, end, plan, or something used inside it
+  runs <loops-root> [--json] [--limit n]       the run log as an indented chart
   tree <loops-root> [--json]                   the parent/child tree with roll-ups and predecessors
   label <loop-dir> <case> pass|fail [--split]  label one exam case
   workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json]
@@ -113,6 +116,13 @@ try {
       const dir = join(spec.runs_dir, spec.task, id);
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, 'run.json'), JSON.stringify({ task: spec.task, run: id, started: new Date().toISOString(), context_hash: contextHash(spec) }, null, 2));
+      // With --loops, the whole task goes into the run log as planned steps, so the
+      // chart shows it before anything starts. Steps are <task>@<run>:<node>.
+      if (typeof f.loops === 'string') {
+        const { planTask } = await import('../src/spans.mjs');
+        const rows = planTask(f.loops, spec, id);
+        console.error(`planned ${rows.length - 1} steps as ${spec.task}@${id}:<node>`);
+      }
       console.log(dir);
       break;
     }
@@ -237,6 +247,27 @@ try {
       if (!f.kind || !f.subject) throw new SpecError('event needs --kind and --subject (and usually --detail)');
       const row = L.recordEvent(pos[0], { kind: f.kind, subject: f.subject, ...(typeof f.detail === 'string' ? { detail: f.detail } : {}), ...(typeof f.source === 'string' ? { source: f.source } : {}), ...(typeof f.id === 'string' ? { id: f.id } : {}), ...(typeof f.session === 'string' ? { session: f.session } : {}), ...(typeof f.task === 'string' ? { task: f.task } : {}) });
       console.log(JSON.stringify(row));
+      break;
+    }
+    case 'span': {
+      need(pos, 3, 'begin|end|plan|point loops-root span-id');
+      const { spanEvent } = await import('../src/spans.mjs');
+      const str = (k) => (typeof f[k] === 'string' ? f[k] : undefined);
+      const row = spanEvent(pos[1], {
+        ev: pos[0], span: pos[2], kind: str('kind'), subject: str('subject'), parent: str('parent'), task: str('task'),
+        after: str('after') ? str('after').split(',').map((x) => x.trim()).filter(Boolean) : undefined,
+        verdict: str('verdict'), detail: str('detail'), title: str('title'), version: str('version'), executor: str('executor'), artifact: str('artifact'),
+        ...(str('session') ? { session: str('session') } : {}),
+      });
+      for (const k of Object.keys(row)) if (row[k] === undefined) delete row[k];
+      console.log(JSON.stringify(row));
+      break;
+    }
+    case 'runs': {
+      need(pos, 1, 'loops-root');
+      const { runsFor, runsText } = await import('../src/spans.mjs');
+      const r = runsFor(pos[0]);
+      console.log(f.json ? JSON.stringify(r.roots, (k, v) => (k === 'spans' ? undefined : v), 2) : runsText(r, { limit: f.limit ? Number(f.limit) : 10 }) || 'no task runs yet');
       break;
     }
     case 'tree': {
