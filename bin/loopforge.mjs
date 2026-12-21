@@ -42,6 +42,8 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
   rubric <file>                                check a grading rubric (yes/no lines, error or taste, cited)
   grade-prompt <loop-dir> <batch> [--rubric f] the brief for a grader agent: rubric, every pair, the output shape
+  grade-pages-prompt <loops-root> <loop,loop,..> --rubric f
+                                               the brief for a page grader: every page's screenshots, each loop's question
   grade-report <loop-dir> [--json]             how often the grader agrees with you, and the lines you corrected most
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
   event <loops-root> --kind <k> --subject <id> [--detail ..] [--source ..] [--id ..] [--session ..] [--task ..]
@@ -290,6 +292,23 @@ try {
       if (!rp) throw new SpecError('no rubric: pass --rubric or set rubric: in contract.yaml');
       const brief = (id) => { for (const n of ['brief.yaml', 'case.yaml', 'page.yaml']) { const p = join(loop.root, 'exam', 'cases', id, n); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
       console.log(G.gradePrompt(loop, pos[1], G.loadRubric(rp), { brief }));
+      break;
+    }
+    case 'grade-pages-prompt': {
+      need(pos, 2, 'loops-root loop,loop');
+      if (typeof f.rubric !== 'string') throw new SpecError('--rubric: the page rubric');
+      const G = await import('../src/grader.mjs');
+      const { latestFinding } = await import('../src/workbench.mjs');
+      const all = L.listLoops(resolve(pos[0]));
+      const loops = pos[1].split(',').map((n) => all.find((l) => l.name === n) ?? (() => { throw new SpecError(`no loop ${n}`); })());
+      const ids = [...new Set(loops.flatMap((l) => L.examCases(l)))].sort();
+      const pages = ids.map((id) => {
+        let shot = null, full = null, url = null;
+        for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; }
+        for (const l of loops) { const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
+        return { id, url, shot, full };
+      });
+      console.log(G.gradePagesPrompt(loops, G.loadRubric(resolve(f.rubric)), pages));
       break;
     }
     case 'grade-report': {

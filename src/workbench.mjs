@@ -116,6 +116,11 @@ export function handler(root, { token, catalog = null, design = null } = {}) {
       if (req.method === 'GET' && url.pathname === '/') return send(200, PAGE, 'text/html; charset=utf-8');
       if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state(root));
       if (req.method === 'GET' && url.pathname === '/api/runs') return send(200, runsState(root, catalog));
+      if (req.method === 'GET' && url.pathname === '/api/judge-page') {
+        const loop = loopNamed(url.searchParams.get('loop'));
+        const rubric = loop.rubric && existsSync(join(loop.root, loop.rubric)) ? G.loadRubric(join(loop.root, loop.rubric)) : null;
+        return send(200, G.judgeForCase(loop, url.searchParams.get('case') ?? '', rubric) ?? { none: true });
+      }
       if (req.method === 'GET' && url.pathname === '/api/judge') {
         const loop = loopNamed(url.searchParams.get('loop'));
         const rubric = loop.rubric && existsSync(join(loop.root, loop.rubric)) ? G.loadRubric(join(loop.root, loop.rubric)) : null;
@@ -149,6 +154,7 @@ export function handler(root, { token, catalog = null, design = null } = {}) {
         const body = JSON.parse(raw || '{}');
         if (url.pathname === '/api/pick') { L.recordPick(loopNamed(body.loop), body.batch, body.pair, body.pick); return send(200, { ok: true }); }
         if (url.pathname === '/api/decide') { L.answerDecision(loopNamed(body.loop), body.id, body.answer); return send(200, { ok: true }); }
+        if (url.pathname === '/api/correct-page') { G.recordCaseCorrection(loopNamed(body.loop), body.case, { note: body.note ?? null, right: body.right }); return send(200, { ok: true }); }
         if (url.pathname === '/api/correct') { G.recordCorrection(loopNamed(body.loop), body.batch, body.pair, { note: body.note ?? null, right: body.right }); return send(200, { ok: true }); }
         if (url.pathname === '/api/approve-exam') { const ex = L.approveExam(loopNamed(body.loop)); return send(200, { ok: true, exam: ex }); }
         if (url.pathname === '/api/label') { const split = L.labelCase(loopNamed(body.loop), body.case, body.expect); return send(200, { ok: true, split }); }
@@ -215,7 +221,7 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.gnotes{list-style:none;padding:0;margin:4px 0 10px}.gn{border-top:1px solid var(--line);padding:8px 0}.gv{display:inline-block;min-width:34px;font-weight:600}.gn.meet .gv{color:var(--acc)}.gn.miss .gv{color:#b4532a}.gn.na .gv{color:var(--mute)}button.wrong{margin-top:6px;min-height:36px;padding:4px 14px}.gn .row input{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}#gm{flex:1;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.gnotes{list-style:none;padding:0;margin:4px 0 10px}.gn{border-top:1px solid var(--line);padding:8px 0}.gv{display:inline-block;min-width:34px;font-weight:600}.gn.meet .gv{color:var(--acc)}.gn.miss .gv{color:#b4532a}.gn.na .gv{color:var(--mute)}button.wrong{margin-top:6px;min-height:36px;padding:4px 14px}.gn .row input,.reveal .row input{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}#gm{flex:1;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 .excase{border-top:1px solid var(--line);padding:4px 0}.excase summary{min-height:40px;line-height:40px;cursor:pointer}.excase pre{white-space:pre-wrap;font-size:13px;margin:4px 0 8px}.tag.t-proven{border-color:var(--acc);color:var(--acc);font-weight:600}.tag.t-examining{border-color:#b8901f;color:#b8901f}.tag.t-used{color:var(--fg)}.tag.t-idle{color:var(--mute)}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
@@ -307,9 +313,20 @@ async function render() {
       const r = await post('/api/approve-exam', { loop: btn.dataset.ax });
       if (r.error) alert(r.error); else load();
     });
+    // After each answer the grader's read of that page shows in place of the
+    // buttons (never before: it would anchor the answer). Next page once all are in.
     m.querySelectorAll('[data-lb]').forEach((btn) => btn.onclick = async () => {
       const r = await post('/api/label', { loop: btn.dataset.lb, case: btn.dataset.c, expect: btn.dataset.e });
-      if (r.error) alert(r.error); else load();
+      if (r.error) return alert(r.error);
+      const qbox = btn.closest('.q');
+      const card = btn.closest('.card');
+      const J = await fetch(q('/api/judge-page?loop=' + encodeURIComponent(btn.dataset.lb) + '&case=' + encodeURIComponent(btn.dataset.c))).then((x) => x.json());
+      if ((!J || J.none || J.error) && !card.querySelector('.reveal')) return load();
+      pageReveal(qbox, btn.dataset.lb, btn.dataset.c, J && !J.none && !J.error ? J : null, btn.dataset.e);
+      if (!card.querySelector('[data-lb]') && !card.querySelector('#pnext')) {
+        card.insertAdjacentHTML('beforeend', '<div class=picks><button id=pnext>Next page</button></div>');
+        document.getElementById('pnext').onclick = () => load();
+      }
     });
     m.querySelectorAll('[data-i]').forEach((btn) => btn.onclick = async () => {
       const { l, d } = open[btn.dataset.i];
@@ -449,6 +466,34 @@ async function renderSystem(m) {
 // Each note can be marked wrong with the right opinion; anything it missed can be
 // added. Picks stay blind; this shows only once the owner has chosen.
 let revealing = false;
+function pageReveal(qbox, loopName, id, J, said) {
+  const yn = { pass: 'Yes', fail: 'No' };
+  const head = '<p><strong>' + esc(loopName) + '</strong></p>';
+  if (!J) { qbox.innerHTML = head + '<p class=muted>You said ' + yn[said] + '. No grader read for this one.</p>'; return; }
+  const note = (n) => '<li class="gn ' + (n.verdict === 'no' ? 'miss' : n.verdict === 'yes' ? 'meet' : 'na') + '"><span class=gv>' + esc(n.verdict === 'yes' ? 'Yes' : n.verdict === 'no' ? 'No' : 'n/a') + '</span> ' + esc(n.says)
+    + (n.kind === 'error' ? ' <span class="chip partial">error</span>' : '') + (n.evidence ? '<br><span class=muted>' + esc(n.evidence) + '</span>' : '')
+    + (n.corrected ? '<br><strong>You said:</strong> ' + esc(n.corrected) : '<br><button class=wrong data-n=' + n.i + '>Wrong</button><span class=fix></span>') + '</li>';
+  qbox.classList.add('reveal');
+  qbox.innerHTML = head + '<p><strong>You said ' + yn[J.owner] + '. The grader said ' + yn[J.verdict] + '.</strong> ' + (J.agrees ? '<span class="tag ok">agrees</span>' : '<span class="tag missing">disagrees</span>') + '</p>'
+    + (J.why ? '<p>' + esc(J.why) + '</p>' : '')
+    + (J.notes.length ? '<ul class=gnotes>' + J.notes.map(note).join('') + '</ul>' : '')
+    + (J.missed.length ? '<p class=muted>You added: ' + J.missed.map(esc).join(' / ') + '</p>' : '')
+    + '<div class=row><input type=text class=gmiss aria-label="Something it missed" placeholder="Something it missed?"><button class="save gadd">Add</button></div>';
+  const correct = async (noteIdx, right) => {
+    const r = await post('/api/correct-page', { loop: loopName, case: id, note: noteIdx, right });
+    if (r.error) return alert(r.error);
+    const J2 = await fetch(q('/api/judge-page?loop=' + encodeURIComponent(loopName) + '&case=' + encodeURIComponent(id))).then((x) => x.json());
+    pageReveal(qbox, loopName, id, J2, said);
+  };
+  qbox.querySelectorAll('.wrong').forEach((b) => b.onclick = () => {
+    const box = b.nextElementSibling;
+    box.innerHTML = '<div class=row><input type=text aria-label="What is right" placeholder="What is right?"><button class=save>Save</button></div>';
+    const input = box.querySelector('input');
+    box.querySelector('button').onclick = () => { if (input.value.trim()) correct(Number(b.dataset.n), input.value); };
+    b.remove(); input.focus();
+  });
+  qbox.querySelector('.gadd').onclick = () => { const v = qbox.querySelector('.gmiss').value; if (v.trim()) correct(null, v); };
+}
 async function pick(l, b, p, choice) {
   const r = await post('/api/pick', { loop: l.name, batch: b.batch, pair: p.pair, pick: choice });
   if (r.error) { alert(r.error); return load(); }

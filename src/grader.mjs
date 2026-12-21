@@ -14,11 +14,11 @@
 // A rubric is YAML with a domain and a list of lines, each a yes/no question
 // (yes = good), marked error (a mistake anyone sees once pointed out) or taste
 // (craft a trained eye sees), and citing where it came from.
-import { readFileSync, existsSync, appendFileSync } from 'node:fs';
+import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
-import { listBatches } from './loops.mjs';
+import { listBatches, loadLabels, examCases } from './loops.mjs';
 
 export const RUBRIC_KINDS = ['error', 'taste'];
 
@@ -92,6 +92,77 @@ export function recordCorrection(loop, batch, pair, { note = null, right }) {
   appendFileSync(join(b.dir, 'corrections.jsonl'), JSON.stringify({ pair, note, right: String(right).trim(), at: new Date().toISOString() }) + '\n');
 }
 
+// ---------- page mode ----------
+// Loops whose exam is pages answered yes/no (labels, not pairs). The grader
+// answers the loop's question per page, citing rubric lines, into
+// grader/judge.jsonl; the owner's label is the answer key, and the grader's read
+// stays hidden until he has labelled that page.
+const gdir = (loop) => join(loop.root, 'grader');
+const labelOf = (loop, id) => {
+  for (const sp of ['train', 'holdout']) { const l = loadLabels(loop, sp)[id]; if (l) return l.expect; }
+  return null;
+};
+
+export function validateCaseRow(row, rubric, loop) {
+  const errors = [];
+  if (!examCases(loop).includes(row.case)) errors.push(`no case ${row.case}`);
+  if (!['pass', 'fail'].includes(row.verdict)) errors.push('verdict: pass or fail');
+  const ids = new Set(rubric.criteria.map((c) => c.id));
+  for (const n of row.notes ?? []) {
+    if (!ids.has(n.criterion)) errors.push(`note criterion ${n.criterion}: not in the rubric`);
+    if (!NOTE_VERDICTS.includes(n.verdict)) errors.push(`note verdict: ${NOTE_VERDICTS.join(', ')}`);
+  }
+  return errors;
+}
+
+export function judgeForCase(loop, id, rubric = null) {
+  const owner = labelOf(loop, id);
+  if (!owner) throw new SpecError('answer first: the grader stays hidden until you have');
+  const row = rows(join(gdir(loop), 'judge.jsonl')).filter((r) => r.case === id).at(-1) ?? null;
+  if (!row) return null;
+  const lines = rubric ? Object.fromEntries(rubric.criteria.map((c) => [c.id, c])) : {};
+  const corrected = rows(join(gdir(loop), 'corrections.jsonl')).filter((c) => c.case === id);
+  return {
+    case: id, verdict: row.verdict, owner, agrees: row.verdict === owner, why: row.why ?? null,
+    notes: (row.notes ?? []).map((n, i) => ({ ...n, i, says: lines[n.criterion]?.says ?? n.criterion, kind: lines[n.criterion]?.kind ?? null, corrected: corrected.find((c) => c.note === i)?.right ?? null })),
+    missed: corrected.filter((c) => c.note === null).map((c) => c.right),
+  };
+}
+
+export function recordCaseCorrection(loop, id, { note = null, right }) {
+  if (!examCases(loop).includes(id)) throw new SpecError(`no case ${id} in ${loop.name}`);
+  if (!right || !String(right).trim()) throw new SpecError('say what is right');
+  if (note !== null && !Number.isInteger(note)) throw new SpecError('note: the index of the grader note, or null for something it missed');
+  mkdirSync(gdir(loop), { recursive: true });
+  appendFileSync(join(gdir(loop), 'corrections.jsonl'), JSON.stringify({ case: id, note, right: String(right).trim(), at: new Date().toISOString() }) + '\n');
+}
+
+// One brief for several page loops at once, so the grader looks at each page
+// once and answers every question about it. pages: [{ id, url, shot, full }].
+export function gradePagesPrompt(loops, rubric, pages) {
+  const L = [
+    'You are grading web pages. For each page, look at its screenshots (Read the image files), then answer each question below with pass (yes) or fail (no).',
+    'Judge only what the screenshots show. Do not open the live site or any other file.',
+    'For each answer, note the rubric lines that decided it: yes (good), no (a problem) or n/a, with where on the page. Errors outweigh taste: a real error is a fail.',
+    '',
+    `## Rubric (${rubric.domain})`,
+    ...rubric.criteria.map((c) => `- ${c.id} [${c.kind}]: ${c.says}`),
+    '',
+    '## Questions',
+    ...loops.map((l) => `- ${l.name}: ${l.question ?? l.purpose}`),
+    '',
+    '## Pages',
+    ...pages.map((p) => `- ${p.id}${p.url ? ` (${p.url})` : ''}: first phone screen ${p.shot ?? 'missing'}${p.full ? `; whole page ${p.full}` : ''}`),
+    '',
+    '## Output',
+    'For each question, append one JSON line per page to that question\'s file:',
+    ...loops.map((l) => `- ${l.name}: ${join(gdir(l), 'judge.jsonl')}`),
+    '{"case":"<page id>","verdict":"pass|fail","why":"one sentence","notes":[{"criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<where on the page>"}]}',
+    'Use only rubric ids from the list. Create the folder if missing. Do not edit any other file.',
+  ];
+  return L.join('\n');
+}
+
 // Agreement on picks, and the rubric lines the owner corrected most.
 export function gradeReport(loop) {
   let compared = 0, agree = 0;
@@ -107,6 +178,14 @@ export function gradeReport(loop) {
       const n = last[c.pair]?.notes?.[c.note];
       if (n) wrong[n.criterion] = (wrong[n.criterion] ?? 0) + 1;
     }
+  }
+  // Page mode: the grader's verdict against the owner's label for each page.
+  const pageRows = Object.fromEntries(rows(join(gdir(loop), 'judge.jsonl')).map((r) => [r.case, r]));
+  for (const [id, r] of Object.entries(pageRows)) { const o = labelOf(loop, id); if (o) { compared++; if (o === r.verdict) agree++; } }
+  for (const c of rows(join(gdir(loop), 'corrections.jsonl'))) {
+    if (c.note === null) { missed++; continue; }
+    const n = pageRows[c.case]?.notes?.[c.note];
+    if (n) wrong[n.criterion] = (wrong[n.criterion] ?? 0) + 1;
   }
   return { compared, agree, agreement: compared ? agree / compared : null, trusted: compared >= 10 && agree / compared >= 0.8, wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]).map(([criterion, n]) => ({ criterion, n })), missed };
 }

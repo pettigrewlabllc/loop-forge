@@ -61,3 +61,34 @@ test('grade prompt: carries the rubric and both texts, never which version wrote
   assert.match(t, /task: write a line/);
   assert.doesNotMatch(t, /champion|baseline|r-a|r-b/);
 });
+
+test('page mode: hidden until the page is labelled, then agreement and corrections per page', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lf-gpage-'));
+  const dir = L.scaffold(join(root, 'cta'), { kind: 'script', purpose: 'Button on first screen.' });
+  for (const id of ['a', 'b']) { mkdirSync(join(dir, 'exam', 'cases', id), { recursive: true }); writeFileSync(join(dir, 'exam', 'cases', id, 'page.yaml'), `url: https://example.com/${id}\n`); }
+  const loop = L.loadLoop(dir);
+  const rp = join(root, 'page.yaml');
+  writeFileSync(rp, "domain: page\ncriteria:\n  - id: cta-above-fold\n    says: 'Is the main button on the first screen?'\n    kind: error\n    sources: ['skill:impeccable x']\n");
+  const rubric = G.loadRubric(rp);
+  const row = { case: 'a', verdict: 'fail', why: 'Badge is below the fold.', notes: [{ criterion: 'cta-above-fold', verdict: 'no', evidence: 'badge at 900px' }] };
+  assert.deepEqual(G.validateCaseRow(row, rubric, loop), []);
+  assert.equal(G.validateCaseRow({ case: 'zz', verdict: 'meh', notes: [] }, rubric, loop).length, 2);
+  mkdirSync(join(dir, 'grader'), { recursive: true });
+  appendFileSync(join(dir, 'grader', 'judge.jsonl'), JSON.stringify(row) + '\n' + JSON.stringify({ case: 'b', verdict: 'pass', notes: [] }) + '\n');
+  assert.throws(() => G.judgeForCase(loop, 'a', rubric), /answer first/);
+  L.labelCase(loop, 'a', 'pass');
+  L.labelCase(loop, 'b', 'pass');
+  let j = G.judgeForCase(loop, 'a', rubric);
+  assert.equal(j.agrees, false);
+  assert.equal(j.notes[0].says, 'Is the main button on the first screen?');
+  G.recordCaseCorrection(loop, 'a', { note: 0, right: 'The badge is at the bottom edge but fully visible.' });
+  j = G.judgeForCase(loop, 'a', rubric);
+  assert.equal(j.notes[0].corrected, 'The badge is at the bottom edge but fully visible.');
+  const r = G.gradeReport(loop);
+  assert.deepEqual([r.compared, r.agree], [2, 1]);
+  assert.deepEqual(r.wrong, [{ criterion: 'cta-above-fold', n: 1 }]);
+  const t = G.gradePagesPrompt([loop], rubric, [{ id: 'a', url: 'https://example.com/a', shot: '/x/a.png', full: null }]);
+  assert.match(t, /cta-above-fold \[error\]/);
+  assert.match(t, /first phone screen \/x\/a\.png/);
+  assert.match(t, /grader\/judge\.jsonl/);
+});
