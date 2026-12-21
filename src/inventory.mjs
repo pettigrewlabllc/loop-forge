@@ -117,6 +117,9 @@ function loopsIn(root) {
       id: `loop:${l.name}`, kind: 'loop', name: l.name, path: l.root, description: l.purpose, loop_kind: l.kind,
       champion: Object.fromEntries(['train', 'holdout'].map((s) => [s, ch[s] ? `${ch[s].correct}/${ch[s].total}` : null])),
       exam_problems: examProblems(l).length,
+      status: l.status ?? 'active',
+      admitted: ledger(l).some((e) => e.event === 'admit'),
+      examines: l.examines ?? null,
     };
   });
 }
@@ -266,13 +269,22 @@ export async function buildCatalog(cfg, { now = new Date(), onProgress } = {}) {
     delete it._days;
     it.observations_open = obs ? obs[it.name] ?? obs[it.name.split(':').pop()] ?? 0 : null;
   }
+  // Trust: only an exam makes something proven. A loop is proven once admitted; a
+  // skill, agent or tool once a loop that examines it is admitted. Anything with
+  // an exam under way is "examining"; the rest is used or idle, never proven.
+  const examiners = items.filter((it) => it.kind === 'loop' && it.examines && it.status !== 'retired');
+  for (const it of items) {
+    const ex = examiners.filter((l) => [it.name, it.id].includes(l.examines));
+    if (it.kind === 'loop') it.trust = it.admitted ? 'proven' : it.status === 'candidate' ? 'examining' : it.d30 > 0 ? 'used' : 'idle';
+    else it.trust = ex.some((l) => l.admitted) ? 'proven' : ex.length ? 'examining' : it.d30 > 0 ? 'used' : 'idle';
+  }
   // Things that were used but aren't in the inventory: uninstalled, renamed, or a gap in the config.
   const known = new Set(items.map((it) => (it.kind === 'tool' ? `tool:${it.name}` : it.kind === 'agent' ? `agent:${it.name}` : `skill:${it.name}`)));
   const unknown = Object.entries(mined.usage).filter(([k]) => !known.has(k)).map(([k, days]) => ({ key: k, ...summarizeUsage(days, now) })).filter((u) => u.d30 > 0).sort((a, b) => b.d30 - a.d30);
   const coverage = Object.entries(cfg.coverage).map(([area, names]) => {
     const list = (names ?? []).map((n) => items.find((it) => it.name === n || it.id === n) ?? { name: n, missing: true });
     const present = list.filter((x) => !x.missing);
-    return { area, items: list.map((x) => ({ name: x.name, missing: !!x.missing, d30: x.d30 ?? 0 })), status: present.length === 0 ? 'none' : present.some((x) => x.d30 > 0) ? 'used' : 'idle' };
+    return { area, items: list.map((x) => ({ name: x.name, missing: !!x.missing, d30: x.d30 ?? 0, trust: x.trust ?? null })), proven: present.filter((x) => x.trust === 'proven').length, status: present.length === 0 ? 'none' : present.some((x) => x.d30 > 0) ? 'used' : 'idle' };
   });
   return {
     built: now.toISOString(),

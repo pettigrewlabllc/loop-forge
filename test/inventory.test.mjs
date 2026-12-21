@@ -79,3 +79,29 @@ test('catalog: items, usage, unknown, coverage, and what changed', async () => {
   assert.deepEqual(cat2.changes.added, ['skill:gamma']);
   assert.match(catalogMarkdown(cat2), /\| skill \| gamma \| 0 \|/);
 });
+
+test('trust: only an exam makes something proven', async () => {
+  const root = fixture();
+  const mk = (name, extra, ledger) => {
+    const d = join(root, 'loops', name); mkdirSync(join(d, 'exam'), { recursive: true });
+    writeFileSync(join(d, 'contract.yaml'), `loop: ${name}\nkind: judgment\npurpose: Examines a skill.\n${extra}`);
+    writeFileSync(join(d, 'exam', 'train.yaml'), 'cases: {}\n');
+    if (ledger) writeFileSync(join(d, 'ledger.jsonl'), ledger + '\n');
+  };
+  mk('alpha-exam', 'status: candidate\nexamines: alpha\n');
+  mk('beta-exam', 'status: active\nexamines: skill:beta\n', JSON.stringify({ at: '2026-12-19T00:00:00Z', event: 'admit' }));
+  mk('old-loop', '');
+  writeFileSync(join(root, 'inventory.yaml'), [
+    'skill_dirs: [skills]', 'agent_dirs: [agents]', 'transcripts: projects', 'out_dir: out', 'loop_roots: [loops]',
+    'coverage:', '  area: [alpha, beta, runner]',
+  ].join('\n'));
+  const cat = await buildCatalog(loadConfig(join(root, 'inventory.yaml')), { now: new Date('2026-12-20T12:00:00Z') });
+  const t = Object.fromEntries(cat.items.map((i) => [i.id, i.trust]));
+  assert.equal(t['skill:alpha'], 'examining');
+  assert.equal(t['skill:beta'], 'proven');
+  assert.equal(t['agent:runner'], 'used');
+  assert.equal(t['loop:alpha-exam'], 'examining');
+  assert.equal(t['loop:beta-exam'], 'proven');
+  assert.equal(t['loop:old-loop'], 'idle');
+  assert.equal(cat.coverage[0].proven, 1);
+});

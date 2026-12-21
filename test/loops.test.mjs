@@ -607,3 +607,19 @@ test('workbench: the design tab reads design.json beside the inventory and refus
   assert.equal(bad.missing, true);
   assert.equal(bad.problems.length, 2);
 });
+
+test('workbench: an unapproved exam shows its cases, and the button approves it', async () => {
+  const W = await import('../src/workbench.mjs');
+  const { root, dir } = fixture();
+  // The fixture's scaffold makes a candidate whose exam the system wrote.
+  writeFileSync(join(dir, 'exam', 'cases', 'h1', 'brief.yaml'), 'task: write a line\n');
+  const before = W.state(root).loops[0];
+  assert.ok(before.exam.some((c) => c.id === 'h1' && c.text.includes('write a line')));
+  const srv = (await import('node:http')).createServer(W.handler(root, { token: 'tk' }));
+  await new Promise((r) => srv.listen(0, r));
+  try {
+    const r = await fetch(`http://127.0.0.1:${srv.address().port}/api/approve-exam?t=tk`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ loop: before.name }) });
+    assert.equal((await r.json()).ok, true);
+  } finally { srv.close(); }
+  assert.equal(W.state(root).loops[0].exam, null);
+});

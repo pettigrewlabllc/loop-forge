@@ -25,6 +25,14 @@ export function state(root) {
       const f = latestFinding(l, id);
       return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', found: f.found, shot: !!f.shot, full: !!f.full };
     }),
+    // An exam the system wrote waits for the owner's yes before anything is scored.
+    // The card shows every case as written, so the owner reads what he approves.
+    exam: l.exam_author !== 'system' || L.examApproved(l) || l.status === 'retired' ? null : L.examCases(l).map((id) => {
+      const dir = join(l.root, 'exam', 'cases', id);
+      const f = ['brief.yaml', 'case.yaml', 'page.yaml'].map((x) => join(dir, x)).find((x) => existsSync(x));
+      return { id, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', text: f ? readFileSync(f, 'utf8').slice(0, 2000) : '' };
+    }),
+    examines: l.examines ?? null,
     batches: L.listBatches(l).filter((b) => b.pending.length).map((b) => ({
       batch: b.batch,
       pending: b.pending.map((p) => ({ pair: p.pair, case: p.case, left: kindOf(p.left.file), right: kindOf(p.right.file) })),
@@ -134,6 +142,7 @@ export function handler(root, { token, catalog = null, design = null } = {}) {
         const body = JSON.parse(raw || '{}');
         if (url.pathname === '/api/pick') { L.recordPick(loopNamed(body.loop), body.batch, body.pair, body.pick); return send(200, { ok: true }); }
         if (url.pathname === '/api/decide') { L.answerDecision(loopNamed(body.loop), body.id, body.answer); return send(200, { ok: true }); }
+        if (url.pathname === '/api/approve-exam') { const ex = L.approveExam(loopNamed(body.loop)); return send(200, { ok: true, exam: ex }); }
         if (url.pathname === '/api/label') { const split = L.labelCase(loopNamed(body.loop), body.case, body.expect); return send(200, { ok: true, split }); }
         if (url.pathname === '/api/steer') { const changed = L.writeSteer(loopNamed(body.loop), String(body.text ?? '')); return send(200, { ok: true, changed }); }
       }
@@ -198,7 +207,7 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.excase{border-top:1px solid var(--line);padding:4px 0}.excase summary{min-height:40px;line-height:40px;cursor:pointer}.excase pre{white-space:pre-wrap;font-size:13px;margin:4px 0 8px}.tag.t-proven{border-color:var(--acc);color:var(--acc);font-weight:600}.tag.t-examining{border-color:#b8901f;color:#b8901f}.tag.t-used{color:var(--fg)}.tag.t-idle{color:var(--mute)}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
@@ -274,12 +283,21 @@ async function render() {
           + (u.found ? '<p class=muted>The check says ' + esc(u.found.verdict || '?') + (u.found.why ? ': ' + esc(u.found.why) : '') + '</p>' : '')
           + '<div class=row><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=pass>' + (l.question ? 'Yes' : 'Pass') + '</button><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=fail>' + (l.question ? 'No' : 'Fail') + '</button></div></div>').join('') + '</div></div></div>';
     })();
-    if (!open.length && !toLabel.length) { m.innerHTML = '<div class=card><p>Nothing waiting on you.</p></div>'; return; }
-    m.innerHTML = labels + open.map(({ l, d }, i) => '<div class=card><p class=muted>' + esc(l.name) + ' ' + esc(d.id) + '</p><p><strong>' + esc(d.question) + '</strong></p>'
+    const exams = S.loops.filter((l) => l.exam && l.exam.length);
+    const examCards = exams.map((l) => '<div class=card><p><strong>Approve the exam for ' + esc(l.name) + '?</strong></p><p>' + esc(l.purpose) + '</p>'
+      + '<p class=muted>Nothing gets scored until you say yes. These are the ' + l.exam.length + ' cases it will be judged on (' + l.exam.filter((c) => c.split === 'holdout').length + ' kept back as the final test).</p>'
+      + l.exam.map((c) => '<details class=excase><summary>' + esc(c.id) + ' <span class=muted>' + esc(c.split) + '</span></summary><pre>' + esc(c.text) + '</pre></details>').join('')
+      + '<div class=row><button class=save data-ax="' + esc(l.name) + '">Approve this exam</button></div><p class=muted>To change a case first, say which one in the Steer tab.</p></div>').join('');
+    if (!open.length && !toLabel.length && !exams.length) { m.innerHTML = '<div class=card><p>Nothing waiting on you.</p></div>'; return; }
+    m.innerHTML = examCards + labels + open.map(({ l, d }, i) => '<div class=card><p class=muted>' + esc(l.name) + ' ' + esc(d.id) + '</p><p><strong>' + esc(d.question) + '</strong></p>'
       + (d.notes ? '<p>' + esc(d.notes) + '</p>' : '')
       + (d.options.length ? '<p>Options: ' + d.options.map(esc).join(' / ') + '</p>' : '')
       + '<p class=muted>Running on: ' + esc(d.default || 'nothing yet') + '</p>'
       + '<div class=row><input type=text id=a' + i + ' aria-label="Your answer" placeholder="Your answer" value="' + esc(d.default) + '"><button class=save data-i=' + i + '>Save answer</button></div></div>').join('');
+    m.querySelectorAll('[data-ax]').forEach((btn) => btn.onclick = async () => {
+      const r = await post('/api/approve-exam', { loop: btn.dataset.ax });
+      if (r.error) alert(r.error); else load();
+    });
     m.querySelectorAll('[data-lb]').forEach((btn) => btn.onclick = async () => {
       const r = await post('/api/label', { loop: btn.dataset.lb, case: btn.dataset.c, expect: btn.dataset.e });
       if (r.error) alert(r.error); else load();
@@ -368,7 +386,7 @@ async function renderDesign(m) {
     + ((R.signals || []).length ? '<div class=scroll><table><tr><th>Signal</th><th>Weight</th><th>From</th></tr>' + R.signals.map((s) => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.weight) + '</td><td>' + esc(s.from) + '</td></tr>').join('') + '</table></div>' : '')
     + (R.no_match ? '<p><strong>When nothing matches:</strong> ' + esc(R.no_match) + '</p>' : '') + '</div>'
     + '<div class=card><p><strong>What we have and what we are missing</strong></p><div class=covgrid>' + cov + '</div></div>'
-    + ((D.decisions || []).length ? '<div class=card><p><strong>Open decisions</strong></p>' + D.decisions.map((x) => '<div class=q><p><strong>' + esc(x.question) + '</strong></p>' + ((x.options || []).length ? '<p class=muted>' + x.options.map(esc).join(' / ') + '</p>' : '') + '<p>Recommended: ' + esc(x.recommend) + '</p><p class=muted>' + esc(x.why) + '</p></div>').join('') + '</div>' : '')
+    + ((D.decisions || []).length ? '<div class=card><p><strong>Open decisions</strong></p>' + D.decisions.map((x) => '<div class=q><p><strong>' + esc(x.question) + '</strong></p>' + ((x.options || []).length ? '<p class=muted>' + x.options.map(esc).join(' / ') + '</p>' : '') + (x.answer ? '<p><strong>Your call' + (x.answered ? ', ' + esc(x.answered) : '') + ':</strong> ' + esc(x.answer) + '</p>' : '<p>Recommended: ' + esc(x.recommend) + '</p>') + '<p class=muted>' + esc(x.why) + '</p></div>').join('') + '</div>' : '')
     + ((D.failure_modes || []).length ? '<div class=card><p><strong>What could go wrong</strong></p><div class=scroll><table><tr><th>Risk</th><th>Caught by</th></tr>' + D.failure_modes.map((f) => '<tr><td>' + esc(f.risk) + '</td><td>' + esc(f.caught_by) + '</td></tr>').join('') + '</table></div></div>' : '')
     + ((D.build_order || []).length ? '<div class=card><p><strong>Build order</strong></p><ol>' + D.build_order.map((b) => '<li>' + esc(b.what) + ((b.after || []).filter((x) => x).length ? ' <span class=muted>after ' + b.after.filter((x) => x).join(', ') + '</span>' : '') + ((b.touches || []).length ? '<br><span class=muted>' + b.touches.map(esc).join(', ') + '</span>' : '') + '</li>').join('') + '</ol></div>' : '');
   m.querySelectorAll('.stg[data-d]').forEach((b) => b.onclick = () => {
@@ -380,7 +398,8 @@ async function renderDesign(m) {
     if (!open) b.classList.add('on');
   });
 }
-let C = null, F = { kind: '', q: '', unused: false };
+let C = null, F = { kind: '', q: '', unused: false, trust: '' };
+const TRUST = { proven: 'proven', examining: 'in an exam', used: 'used, unproven', idle: 'idle' };
 async function renderSystem(m) {
   C = await fetch(q('/api/catalog')).then((r) => r.json());
   if (C.missing) { m.innerHTML = '<div class=card><p>No inventory yet. Run <code>loopforge inventory &lt;inventory.yaml&gt;</code>, then start the workbench with <code>--catalog</code> pointing at its catalog.json.</p></div>'; return; }
@@ -391,6 +410,8 @@ async function renderSystem(m) {
     + '<div><strong>' + items.length + '</strong>in the inventory</div>'
     + '<div><strong>' + used30 + '</strong>used in the last 30 days</div>'
     + '<div><strong>' + never + '</strong>never used</div>'
+    + '<div><strong>' + items.filter((i) => i.trust === 'proven').length + '</strong>proven by an exam</div>'
+    + '<div><strong>' + items.filter((i) => i.trust === 'examining').length + '</strong>in an exam now</div>'
     + '<div><strong>' + C.coverage.filter((c) => c.status === 'none').length + '</strong>areas with nothing</div></div>'
     + '<p class=muted>Built ' + esc(C.built.slice(0, 16).replace('T', ' ')) + ' from ' + C.transcripts.files + ' session files.</p>' + ch + '</div>'
     + '<div class=card><p><strong>Coverage</strong> <span class=muted>what we have for each kind of work, and whether it gets used</span></p><div class=scroll><table><tr><th>Area</th><th>Status</th><th>What covers it (uses in 30 days)</th></tr>'
@@ -400,16 +421,18 @@ async function renderSystem(m) {
     + '<div class=card><p><strong>Everything</strong></p><div class=filters>'
     + '<select id=fk aria-label="Kind"><option value="">All kinds</option>' + kinds.map((k) => '<option' + (F.kind === k ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select>'
     + '<input id=fq type=text aria-label="Search" placeholder="Search names and descriptions" value="' + esc(F.q) + '">'
+    + '<select id=ft aria-label="Trust"><option value="">Any trust</option>' + ['proven', 'examining', 'used', 'idle'].map((k) => '<option value=' + k + (F.trust === k ? ' selected' : '') + '>' + TRUST[k] + '</option>').join('') + '</select>'
     + '<label><input id=fu type=checkbox' + (F.unused ? ' checked' : '') + '> Never used only</label></div><div class=scroll id=tbl></div></div>'
     + (C.unknown.length ? '<div class=card><p><strong>Used but not in the inventory</strong> <span class=muted>renamed, uninstalled, or missing from the config</span></p><p>' + C.unknown.map((u) => esc(u.key) + ' (' + u.d30 + ')').join(', ') + '</p></div>' : '');
   const draw = () => {
-    const rows = items.filter((i) => (!F.kind || i.kind === F.kind) && (!F.unused || !i.total) && (!F.q || (i.name + ' ' + (i.description || '')).toLowerCase().includes(F.q.toLowerCase())));
-    document.getElementById('tbl').innerHTML = '<table><tr><th>Name</th><th>Kind</th><th class=n>30d</th><th class=n>7d</th><th class=n>All</th><th>Last used</th><th class=n>Open obs</th></tr>'
-      + rows.map((i) => '<tr><td><strong>' + esc(i.name) + '</strong><br><span class=muted>' + esc(i.description || '') + '</span></td><td>' + esc(i.loop_kind ? 'loop, ' + i.loop_kind : i.kind) + '</td><td class=n>' + i.d30 + '</td><td class=n>' + i.d7 + '</td><td class=n>' + i.total + '</td><td>' + esc(i.last_used || 'never') + '</td><td class=n>' + (i.observations_open || '') + '</td></tr>').join('')
+    const rows = items.filter((i) => (!F.trust || i.trust === F.trust) && (!F.kind || i.kind === F.kind) && (!F.unused || !i.total) && (!F.q || (i.name + ' ' + (i.description || '')).toLowerCase().includes(F.q.toLowerCase())));
+    document.getElementById('tbl').innerHTML = '<table><tr><th>Name</th><th>Kind</th><th>Trust</th><th class=n>30d</th><th class=n>7d</th><th class=n>All</th><th>Last used</th><th class=n>Open obs</th></tr>'
+      + rows.map((i) => '<tr><td><strong>' + esc(i.name) + '</strong><br><span class=muted>' + esc(i.description || '') + '</span></td><td>' + esc(i.loop_kind ? 'loop, ' + i.loop_kind : i.kind) + '</td><td>' + (i.trust ? '<span class="tag t-' + esc(i.trust) + '">' + esc(TRUST[i.trust] || i.trust) + '</span>' : '') + '</td><td class=n>' + i.d30 + '</td><td class=n>' + i.d7 + '</td><td class=n>' + i.total + '</td><td>' + esc(i.last_used || 'never') + '</td><td class=n>' + (i.observations_open || '') + '</td></tr>').join('')
       + '</table><p class=muted>' + rows.length + ' shown</p>';
   };
   document.getElementById('fk').onchange = (e) => { F.kind = e.target.value; draw(); };
   document.getElementById('fq').oninput = (e) => { F.q = e.target.value; draw(); };
+  document.getElementById('ft').onchange = (e) => { F.trust = e.target.value; draw(); };
   document.getElementById('fu').onchange = (e) => { F.unused = e.target.checked; draw(); };
   draw();
 }
