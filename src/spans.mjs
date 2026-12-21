@@ -74,7 +74,7 @@ export function buildRuns(events) {
     const ends = s.children.map((c) => c.end).filter(Boolean).sort();
     s.start = s.start ?? starts[0];
     if (!s.end && kids.every((c) => c.end)) s.end = ends.at(-1);
-    s.rolled = kids.some((c) => c.state === 'fail' || c.state === 'error') ? 'fail' : kids.every((c) => ['pass', 'done', 'skipped'].includes(c.state)) ? 'pass' : kids.some((c) => c.state === 'running') ? 'running' : 'planned';
+    s.rolled = kids.some((c) => c.state === 'fail' || c.state === 'error') ? 'fail' : kids.every((c) => ['pass', 'done', 'skipped'].includes(c.state)) ? (kids.some((c) => c.state === 'pass') ? 'pass' : 'done') : kids.some((c) => c.state === 'running') ? 'running' : 'planned';
   };
   const roots = [...spans.values()].filter((s) => !s.parent || !spans.has(s.parent));
   for (const r of roots) roll(r);
