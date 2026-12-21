@@ -11,7 +11,9 @@ import { recordEvent, readEvents } from './loops.mjs';
 
 export const SPAN_EVS = ['plan', 'begin', 'end', 'point'];
 export const SPAN_KINDS = ['task', 'step', 'loop', 'skill', 'agent', 'tool', 'research', 'decision'];
-export const VERDICTS = ['pass', 'fail', 'error', 'skipped'];
+// A step's verdict is about the step as work toward its task: done when it did
+// its job, fail when its job failed. What a check found about pages goes in detail.
+export const VERDICTS = ['done', 'pass', 'fail', 'error', 'skipped'];
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9@:._/-]*$/;
 

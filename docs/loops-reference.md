@@ -65,6 +65,9 @@ loopforge span end   <root> page@r1:cta --verdict fail --detail "CTA bottom at 9
 loopforge runs <root>
 ```
 
+A step's verdict says whether the step did its job (`done`, or `pass`/`fail`
+where the step's job is a yes-or-no), not what it found: a champion run over ten
+pages that finds two failing is `done` with "8 of 10 pass" in its detail.
 Parents roll up their children; a step waits on any `--after` step that hasn't
 passed; a begin with no end shows as a stall. `new-run task.yaml --loops <root>`
 plans a whole task, and a task node can name the loop it engages with `loop:`.
