@@ -647,7 +647,7 @@ export function tree(root) {
     n.pass = vals.filter((x) => x === 'pass').length;
     n.total = vals.length;
     n.state = l.kind === 'outcome'
-      ? (!vals.length ? 'empty' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
+      ? (!n.children.length ? 'empty' : !vals.length ? 'incomplete' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
       : n.stale ? 'stale' : !n.scored ? 'not started' : n.pass === n.total ? 'done' : 'failing';
     memo[l.name] = n;
     return n;
