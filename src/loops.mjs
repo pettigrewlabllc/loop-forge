@@ -602,7 +602,10 @@ export function championVerdicts(loop) {
     scored = true; stale = false;
     for (const c of JSON.parse(readFileSync(p, 'utf8')).cases) {
       if (c.status !== 'pass' && c.status !== 'fail') continue;
-      right[c.case] = c.status === 'pass';
+      // Only a check that states its own verdict can be right or wrong about a page.
+      // A loop that makes the thing (copy, constants) is simply meeting its
+      // requirements or not.
+      if (c.verdict) right[c.case] = c.status === 'pass';
       out[c.case] = c.verdict ?? c.status;
     }
   }
@@ -670,7 +673,9 @@ export function tree(root) {
     n.total = vals.length;
     n.state = l.kind === 'outcome'
       ? (!n.children.length ? 'empty' : !vals.length ? 'incomplete' : vals.includes('incomplete') ? 'incomplete' : n.pass === n.total ? 'done' : 'failing')
-      : n.stale ? 'stale' : !n.scored ? 'not started' : n.trust && n.trust.correct < n.trust.of ? 'wrong on some' : 'trusted';
+      : n.stale ? 'stale' : !n.scored ? 'not started'
+      : n.trust ? (n.trust.correct < n.trust.of ? 'wrong on some' : 'trusted')
+      : n.pass === n.total ? 'done' : 'failing';
     memo[l.name] = n;
     return n;
   };

@@ -419,3 +419,16 @@ test('tree: a correct check on a bad page shows the page failing, and the check 
   assert.deepEqual(cta2.trust, { correct: 1, of: 2 });
   assert.equal(cta2.state, 'wrong on some');
 });
+
+test('tree: a loop whose output is the thing made shows pages passing, not agreement', () => {
+  const { loops } = treeFixture();
+  const loop = L.loadLoop(join(loops, 'cta'));
+  const r = L.newRun(loop, 'champion', 'train');
+  writeFileSync(join(r.dir, 'out', 'p1.md'), 'headline: x\ncta: y\n');
+  writeFileSync(join(r.dir, 'out', 'p2.md'), 'headline: x\ncta: y\n');
+  writeFileSync(join(loops, 'cta', 'contract.yaml'), readFileSync(join(loops, 'cta', 'contract.yaml'), 'utf8') + "verify: 'grep -q y {output}'\n");
+  L.scoreRun(L.loadLoop(join(loops, 'cta')), r.run);
+  const n = L.tree(loops).all.find((x) => x.name === 'cta');
+  assert.equal(n.trust, null);
+  assert.equal(n.state, 'done');
+});
