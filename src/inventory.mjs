@@ -318,3 +318,58 @@ export function catalogMarkdown(cat) {
   }
   return L.join('\n') + '\n';
 }
+
+// ---------- history: past sessions as runs, for the Gantt ----------
+// Each session file in the window becomes one run: its bar runs from its first to
+// its last timestamp, each agent it started is a child bar (tool call to result),
+// and each skill or tool it engaged is a mark inside it. Shaped like
+// spans.buildRuns() roots so the same chart draws both.
+function firstAsk(obj) {
+  const c = obj?.message?.content;
+  const text = typeof c === 'string' ? c : Array.isArray(c) ? c.filter((x) => x?.type === 'text').map((x) => x.text).join(' ') : '';
+  const t = text.replace(/<[^>]+>[\s\S]*?<\/[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return t && !t.startsWith('<') && !t.startsWith('[') ? t.slice(0, 90) : null;
+}
+
+export async function sessionRun(file, tools) {
+  const run = { id: `session:${basename(file, '.jsonl')}`, kind: 'task', subject: 'session', state: 'done', rolled: 'pass', children: [], after: [], waits_on: [], history: true, project: basename(dirname(file)) };
+  const open = new Map();
+  const rl = createInterface({ input: createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
+  for await (const line of rl) {
+    if (!line.includes('"timestamp"')) continue;
+    let obj;
+    try { obj = JSON.parse(line); } catch { continue; }
+    const ts = obj.timestamp;
+    if (!ts) continue;
+    run.start = run.start && run.start < ts ? run.start : ts;
+    run.end = run.end && run.end > ts ? run.end : ts;
+    if (obj.type === 'user' && !run.title && !obj.isMeta && !obj.isSidechain) run.title = firstAsk(obj);
+    if (obj.type === 'user' && Array.isArray(obj.message?.content)) {
+      for (const c of obj.message.content) if (c?.type === 'tool_result' && open.has(c.tool_use_id)) { const s = open.get(c.tool_use_id); s.end = ts; s.state = c.is_error ? 'error' : 'done'; open.delete(c.tool_use_id); }
+    }
+    if (obj.type !== 'assistant') continue;
+    for (const tu of toolUses(obj)) {
+      for (const k of usageKeys(tu, tools)) {
+        if (k.startsWith('agent:')) {
+          const s = { id: `${run.id}:${tu.id}`, parent: run.id, kind: 'agent', subject: k, title: String(tu.input?.description ?? k).slice(0, 60), start: ts, state: 'running', children: [], after: [], waits_on: [] };
+          run.children.push(s); open.set(tu.id, s);
+        } else run.children.push({ id: `${run.id}:${tu.id}:${k}`, parent: run.id, kind: k.split(':')[0], subject: k, start: ts, end: ts, state: 'point', point: true, children: [], after: [], waits_on: [] });
+      }
+    }
+  }
+  run.title = run.title ?? run.project;
+  return run.start ? run : null;
+}
+
+export async function sessionHistory(dir, tools, { days = 7, now = new Date(), limit = 60 } = {}) {
+  const cutoff = now.getTime() - days * 86400e3;
+  const files = jsonlFiles(dir).filter((f) => !f.includes('/subagents/')).map((f) => ({ f, m: statSync(f).mtimeMs })).filter((x) => x.m >= cutoff).sort((a, b) => b.m - a.m);
+  const runs = [];
+  for (const { f } of files) {
+    const r = await sessionRun(f, tools);
+    // A session that engaged nothing has nothing to show on this chart.
+    if (r && r.children.length) runs.push(r);
+    if (runs.length >= limit) break;
+  }
+  return { built: now.toISOString(), days, runs };
+}

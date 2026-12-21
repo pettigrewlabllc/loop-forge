@@ -7,6 +7,7 @@ import { extname, join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { networkInterfaces, homedir } from 'node:os';
 import * as L from './loops.mjs';
+import { runsFor } from './spans.mjs';
 
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.html': 'text/html', '.htm': 'text/html' };
 export const kindOf = (file) => { const e = extname(file).toLowerCase(); return /^\.(png|jpe?g|webp|gif|svg)$/.test(e) ? 'image' : /^\.html?$/.test(e) ? 'html' : 'text'; };
@@ -33,6 +34,17 @@ export function state(root) {
   return { loops, brief: L.brief(root), tree: tree.error ? tree : { roots: tree.roots.map(strip), problems: tree.problems } };
 }
 
+// The Gantt: live task runs from the run log, then past sessions from the
+// inventory's history.json (written beside catalog.json), newest first.
+export function runsState(root, catalog) {
+  const strip = (s) => ({ id: s.id, kind: s.kind, subject: s.subject, title: s.title ?? null, start: s.start ?? s.planned ?? null, end: s.end ?? null, state: s.rolled ?? s.state, detail: s.detail ?? null, waits_on: s.waits_on ?? [], after: s.after ?? [], children: (s.children ?? []).map(strip) });
+  const live = runsFor(root).roots.map(strip);
+  let history = [], built = null;
+  const h = catalog && join(dirname(catalog), 'history.json');
+  if (h && existsSync(h)) { const j = JSON.parse(readFileSync(h, 'utf8')); history = j.runs.map(strip); built = j.built; }
+  return { live, history, built };
+}
+
 // Only files a pair points at can be served, so the page can't be used to read
 // anything else on disk.
 export function pairFile(root, loopName, batch, pair, side) {
@@ -52,6 +64,7 @@ export function handler(root, { token, catalog = null } = {}) {
     try {
       if (req.method === 'GET' && url.pathname === '/') return send(200, PAGE, 'text/html; charset=utf-8');
       if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state(root));
+      if (req.method === 'GET' && url.pathname === '/api/runs') return send(200, runsState(root, catalog));
       if (req.method === 'GET' && url.pathname === '/api/catalog') {
         if (!catalog || !existsSync(catalog)) return send(200, { missing: true });
         return send(200, readFileSync(catalog, 'utf8'));
@@ -129,14 +142,15 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
 .status{margin-left:10px;color:var(--mute)}
 .node{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.node .nm{font-weight:600}.node.outcome .nm{color:var(--acc)}
-.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.st.done,.st.trusted{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale,.st.wrong-on-some{border-color:#b4532a;color:#b4532a}
+.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.grow{display:grid;grid-template-columns:minmax(140px,38%) 1fr;gap:8px;align-items:center;padding:3px 0;border-top:1px solid #0001}.glabel{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtrack{position:relative;height:14px;background:#0000000a;border-radius:3px}.gbar{position:absolute;top:2px;height:10px;border-radius:3px;background:var(--acc)}.gbar.fail,.gbar.error{background:#b4532a}.gbar.running{background:#c9a227}.gbar.planned{background:none;border:1px dashed #888}
+.st.done,.st.trusted{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale,.st.wrong-on-some{border-color:#b4532a;color:#b4532a}
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
-<button data-tab=tree>Tree</button><button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
+<button data-tab=tree>Tree</button><button data-tab=runs>Runs</button><button data-tab=pairs>Pairs</button><button data-tab=decisions>Decisions</button><button data-tab=steer>Steer</button><button data-tab=brief>Brief</button><button data-tab=system>System</button>
 </nav></header>
 <main id=main></main>
 <script>
@@ -211,11 +225,40 @@ async function render() {
       const r = await post('/api/steer', { loop: S.loops[i].name, text: document.getElementById('s' + i).value });
       document.getElementById('st' + i).textContent = r.error ? r.error : r.changed ? 'Saved' : 'No changes';
     });
+  } else if (tab === 'runs') {
+    await renderRuns(m);
   } else if (tab === 'system') {
     await renderSystem(m);
   } else {
     m.innerHTML = '<div class=card><pre id=brief>' + esc(S.brief) + '</pre></div>';
   }
+}
+// One chart per run: the run's bar on top, its steps under it on the same time
+// axis, and what it used listed beneath.
+async function renderRuns(m) {
+  const R = await fetch(q('/api/runs')).then((r) => r.json());
+  const t = (x) => (x ? new Date(x).getTime() : null);
+  const when = (x) => (x ? new Date(x).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+  const label = { pass: 'passed', done: 'done', fail: 'failed', error: 'error', running: 'running', planned: 'planned', skipped: 'skipped' };
+  const chart = (r) => {
+    const all = [r, ...r.children.filter((c) => c.state !== 'point')];
+    const lo = Math.min(...[r, ...r.children].map((s) => t(s.start)).filter(Boolean));
+    const hi = Math.max(...[r, ...r.children].map((s) => t(s.end) || Date.now()).filter(Boolean), lo + 60e3);
+    const bar = (s, d) => {
+      const a = t(s.start), b = t(s.end) || (s.state === 'running' ? Date.now() : a);
+      const left = a ? ((a - lo) / (hi - lo)) * 100 : 0, width = a ? Math.max(((b - a) / (hi - lo)) * 100, 0.8) : 0;
+      return '<div class=grow><div class=glabel style="padding-left:' + d * 14 + 'px">' + esc(s.title || s.subject || s.id) + ' <span class=muted>' + esc(label[s.state] || s.state) + (s.waits_on.length ? ', waits on ' + s.waits_on.map((w) => esc(w.split(':').pop())).join(', ') : '') + '</span></div>'
+        + '<div class=gtrack>' + (a ? '<span class="gbar ' + esc(s.state) + (s.start && !s.end && s.state !== 'running' ? ' planned' : '') + '" style="left:' + left + '%;width:' + width + '%" title="' + esc(when(s.start) + (s.end ? ' to ' + when(s.end) : '')) + '"></span>' : '<span class="gbar planned" style="left:0;width:100%"></span>') + '</div></div>';
+    };
+    const used = {};
+    for (const c of r.children) if (c.state === 'point') used[c.subject] = (used[c.subject] || 0) + 1;
+    return '<div class=card><p><strong>' + esc(r.title || r.id) + '</strong> <span class=muted>' + esc(when(r.start)) + '</span></p>'
+      + bar(r, 0) + all.slice(1).map((c) => bar(c, 1)).join('')
+      + (Object.keys(used).length ? '<p class=muted>Used: ' + Object.entries(used).map(([k, n]) => esc(k) + (n > 1 ? ' ×' + n : '')).join(', ') + '</p>' : '') + '</div>';
+  };
+  m.innerHTML = (R.live.length ? '<div class=card><p><strong>Task runs</strong> <span class=muted>steps logged as they ran</span></p></div>' + R.live.slice(0, 15).map(chart).join('') : '')
+    + '<div class=card><p><strong>Past sessions</strong> <span class=muted>' + (R.built ? 'from session history, built ' + esc(when(R.built)) : 'run loopforge inventory to fill this in') + '. Bars are agents; the rest is what each session used.</span></p></div>'
+    + R.history.slice(0, 25).map(chart).join('');
 }
 let C = null, F = { kind: '', q: '', unused: false };
 async function renderSystem(m) {

@@ -56,3 +56,35 @@ test('spans: planTask lays out every task.yaml node, naming the loop it engages'
   assert.deepEqual(s.get('page@run1:cta').after, ['page@run1:persona']);
   assert.equal(s.get('page@run1').children.length, 2);
 });
+
+test('history: a session file becomes a run with agent bars and used marks', async () => {
+  const { sessionRun } = await import('../src/inventory.mjs');
+  const d = mkdtempSync(join(tmpdir(), 'lf-hist-'));
+  const f = join(d, 'abc.jsonl');
+  const rows = [
+    { type: 'user', timestamp: '2026-12-21T10:00:00Z', message: { content: 'Build the palmcue page' } },
+    { type: 'assistant', timestamp: '2026-12-21T10:01:00Z', message: { content: [{ type: 'tool_use', id: 'a1', name: 'Skill', input: { skill: 'joel-voice' } }] } },
+    { type: 'assistant', timestamp: '2026-12-21T10:02:00Z', message: { content: [{ type: 'tool_use', id: 'a2', name: 'Agent', input: { subagent_type: 'plan-reviewer', description: 'Review the plan' } }] } },
+    { type: 'user', timestamp: '2026-12-21T10:09:00Z', message: { content: [{ type: 'tool_result', tool_use_id: 'a2', content: 'ok' }] } },
+  ];
+  writeFileSync(f, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  const r = await sessionRun(f, []);
+  assert.equal(r.title, 'Build the palmcue page');
+  assert.equal(r.start, '2026-12-21T10:00:00Z');
+  assert.equal(r.end, '2026-12-21T10:09:00Z');
+  const agent = r.children.find((c) => c.kind === 'agent');
+  assert.equal(agent.title, 'Review the plan');
+  assert.equal(agent.end, '2026-12-21T10:09:00Z');
+  assert.ok(r.children.some((c) => c.subject === 'skill:joel-voice' && c.state === 'point'));
+});
+
+test('workbench: /api/runs carries live task runs', async () => {
+  const W = await import('../src/workbench.mjs');
+  const r = root();
+  S.spanEvent(r, { ev: 'plan', span: 't', kind: 'task', subject: 'task:x', title: 'X' });
+  S.spanEvent(r, { ev: 'plan', span: 't:a', parent: 't', kind: 'step', subject: 'step:a' });
+  const st = W.runsState(r, null);
+  assert.equal(st.live[0].title, 'X');
+  assert.equal(st.live[0].children[0].id, 't:a');
+  assert.deepEqual(st.history, []);
+});

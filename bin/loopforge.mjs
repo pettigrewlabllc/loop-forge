@@ -300,6 +300,13 @@ try {
       const cfg = loadConfig(pos[0]);
       const cat = await buildCatalog(cfg, { onProgress: (n, of) => console.error(`  scanned ${n} of ${of} session files`) });
       const out = writeCatalog(cfg, cat);
+      // Past sessions as runs, for the workbench's Runs chart.
+      if (cfg.transcripts) {
+        const { sessionHistory } = await import('../src/inventory.mjs');
+        const h = await sessionHistory(cfg.transcripts, cfg.tools, { days: f.days ? Number(f.days) : 7 });
+        writeFileSync(join(cfg.out_dir, 'history.json'), JSON.stringify(h));
+        console.error(`  ${h.runs.length} sessions in the last ${h.days} days that engaged a skill, agent or tool`);
+      }
       if (f.md) writeFileSync(f.md, catalogMarkdown(cat));
       console.log(`${out}: ${Object.entries(cat.counts).map(([k, n]) => `${n} ${k}`).join(', ')}; ${cat.transcripts.files} session files (${cat.transcripts.rescanned} read this time)`);
       break;
