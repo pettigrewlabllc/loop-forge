@@ -40,6 +40,9 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   pairs-make <loop-dir> <run-a> <run-b> [--n 10]
                                                blind pairs from two runs, sides shuffled
   pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
+  rubric <file>                                check a grading rubric (yes/no lines, error or taste, cited)
+  grade-prompt <loop-dir> <batch> [--rubric f] the brief for a grader agent: rubric, every pair, the output shape
+  grade-report <loop-dir> [--json]             how often the grader agrees with you, and the lines you corrected most
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
   event <loops-root> --kind <k> --subject <id> [--detail ..] [--source ..] [--id ..] [--session ..] [--task ..]
                                                add a row to the system event log (kinds: used, researched, created, changed, needs-joel, resolved, ...)
@@ -269,6 +272,34 @@ try {
       need(pos, 3, 'loop-dir run-a run-b');
       const r = L.makePairs(L.loadLoop(pos[0]), pos[1], pos[2], { n: f.n ? Number(f.n) : 10, batch: typeof f.batch === 'string' ? f.batch : undefined });
       console.log(`${r.count} pairs in ${r.dir}`);
+      break;
+    }
+    case 'rubric': {
+      need(pos, 1, 'rubric.yaml');
+      const { loadRubric } = await import('../src/grader.mjs');
+      const r = loadRubric(resolve(pos[0]));
+      const by = r.criteria.reduce((m, c) => ({ ...m, [c.kind]: (m[c.kind] ?? 0) + 1 }), {});
+      console.log(`${r.domain}: ${r.criteria.length} lines (${Object.entries(by).map(([k, n]) => `${n} ${k}`).join(', ')})`);
+      break;
+    }
+    case 'grade-prompt': {
+      need(pos, 2, 'loop-dir batch');
+      const G = await import('../src/grader.mjs');
+      const loop = L.loadLoop(pos[0]);
+      const rp = typeof f.rubric === 'string' ? resolve(f.rubric) : loop.rubric ? join(loop.root, loop.rubric) : null;
+      if (!rp) throw new SpecError('no rubric: pass --rubric or set rubric: in contract.yaml');
+      const brief = (id) => { for (const n of ['brief.yaml', 'case.yaml', 'page.yaml']) { const p = join(loop.root, 'exam', 'cases', id, n); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
+      console.log(G.gradePrompt(loop, pos[1], G.loadRubric(rp), { brief }));
+      break;
+    }
+    case 'grade-report': {
+      need(pos, 1, 'loop-dir');
+      const { gradeReport } = await import('../src/grader.mjs');
+      const r = gradeReport(L.loadLoop(pos[0]));
+      if (f.json) { console.log(JSON.stringify(r, null, 2)); break; }
+      console.log(r.compared ? `grader agreed with you on ${r.agree} of ${r.compared} picks (${Math.round(r.agreement * 100)}%)${r.trusted ? ', trusted' : ', not trusted yet (needs 10 picks at 80%)'}` : 'no graded picks yet');
+      for (const w of r.wrong) console.log(`  you corrected ${w.criterion} ${w.n}x`);
+      if (r.missed) console.log(`  you added ${r.missed} thing(s) it missed`);
       break;
     }
     case 'pairs-tally': {

@@ -40,6 +40,7 @@ export function loadLoop(dir) {
   if (!c.loop || !/^[a-z0-9][a-z0-9-]*$/.test(c.loop)) errors.push('loop: required kebab-case name');
   if (!KINDS.includes(c.kind)) errors.push(`kind: one of ${KINDS.join(', ')}`);
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
+  if (c.rubric !== undefined && !(typeof c.rubric === 'string' && c.rubric.trim())) errors.push('rubric: path to the grading rubric, relative to the loop folder');
   if (c.examines !== undefined && !(typeof c.examines === 'string' && c.examines.trim())) errors.push('examines: the catalog name of an existing skill, agent or tool this loop puts through an exam, like skill:joel-voice or joel-voice');
   if (c.question !== undefined && !(typeof c.question === 'string' && c.question.trim())) errors.push('question: the yes-or-no question the owner answers when labelling a case, where yes means pass');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');

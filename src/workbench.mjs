@@ -7,6 +7,7 @@ import { extname, join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { networkInterfaces, homedir } from 'node:os';
 import * as L from './loops.mjs';
+import * as G from './grader.mjs';
 import { runsFor } from './spans.mjs';
 
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.html': 'text/html', '.htm': 'text/html' };
@@ -115,6 +116,12 @@ export function handler(root, { token, catalog = null, design = null } = {}) {
       if (req.method === 'GET' && url.pathname === '/') return send(200, PAGE, 'text/html; charset=utf-8');
       if (req.method === 'GET' && url.pathname === '/api/state') return send(200, state(root));
       if (req.method === 'GET' && url.pathname === '/api/runs') return send(200, runsState(root, catalog));
+      if (req.method === 'GET' && url.pathname === '/api/judge') {
+        const loop = loopNamed(url.searchParams.get('loop'));
+        const rubric = loop.rubric && existsSync(join(loop.root, loop.rubric)) ? G.loadRubric(join(loop.root, loop.rubric)) : null;
+        const j = G.judgeFor(loop, url.searchParams.get('batch') ?? '', url.searchParams.get('pair') ?? '', rubric);
+        return send(200, j ?? { none: true });
+      }
       if (req.method === 'GET' && url.pathname === '/api/design') return send(200, readDesign(designFile));
       if (req.method === 'GET' && url.pathname === '/api/catalog') {
         if (!catalog || !existsSync(catalog)) return send(200, { missing: true });
@@ -142,6 +149,7 @@ export function handler(root, { token, catalog = null, design = null } = {}) {
         const body = JSON.parse(raw || '{}');
         if (url.pathname === '/api/pick') { L.recordPick(loopNamed(body.loop), body.batch, body.pair, body.pick); return send(200, { ok: true }); }
         if (url.pathname === '/api/decide') { L.answerDecision(loopNamed(body.loop), body.id, body.answer); return send(200, { ok: true }); }
+        if (url.pathname === '/api/correct') { G.recordCorrection(loopNamed(body.loop), body.batch, body.pair, { note: body.note ?? null, right: body.right }); return send(200, { ok: true }); }
         if (url.pathname === '/api/approve-exam') { const ex = L.approveExam(loopNamed(body.loop)); return send(200, { ok: true, exam: ex }); }
         if (url.pathname === '/api/label') { const split = L.labelCase(loopNamed(body.loop), body.case, body.expect); return send(200, { ok: true, split }); }
         if (url.pathname === '/api/steer') { const changed = L.writeSteer(loopNamed(body.loop), String(body.text ?? '')); return send(200, { ok: true, changed }); }
@@ -207,7 +215,8 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
 .lbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.lbl .id{flex:1;min-width:140px}.lbl button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);min-height:40px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.tag.none{border-color:#b4532a;color:#b4532a}.tag.idle{color:var(--mute)}.tag.used{border-color:var(--acc);color:var(--acc)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.filters select,.filters input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}.stats{display:flex;gap:18px;flex-wrap:wrap}.stats div strong{display:block;font-size:22px}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.excase{border-top:1px solid var(--line);padding:4px 0}.excase summary{min-height:40px;line-height:40px;cursor:pointer}.excase pre{white-space:pre-wrap;font-size:13px;margin:4px 0 8px}.tag.t-proven{border-color:var(--acc);color:var(--acc);font-weight:600}.tag.t-examining{border-color:#b8901f;color:#b8901f}.tag.t-used{color:var(--fg)}.tag.t-idle{color:var(--mute)}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.arrow{align-self:center;color:var(--mute)}.stg{display:inline-flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-width:120px;max-width:210px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.stg.exists{border-color:var(--acc)}.stg.partial{border-style:dashed;border-color:#b8901f}.stg.new{border-style:dotted;border-color:#9a4f86}.stg.on{box-shadow:0 0 0 3px var(--acc)}.stg .sn{font-weight:600}.stg .so,.stg .gate{font-size:12px;color:var(--mute)}.stg .gate{color:#b4532a}.legend .stg{cursor:default;min-width:0;padding:2px 8px;font-size:12px}.sdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.sdetail ul,.prop{margin:4px 0 8px;padding-left:18px}.chip{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:12px;margin:1px 0}.chip.new{border-color:#9a4f86;color:#9a4f86}.chip.partial{border-color:#b8901f;color:#b8901f}.chip.exists{border-color:var(--acc);color:var(--acc)}.chip.src{border-color:var(--acc)}.covgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cov{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.cov.missing{border-color:#b4532a}.cov.thin{border-color:#b8901f}.gnotes{list-style:none;padding:0;margin:4px 0 10px}.gn{border-top:1px solid var(--line);padding:8px 0}.gv{display:inline-block;min-width:34px;font-weight:600}.gn.meet .gv{color:var(--acc)}.gn.miss .gv{color:#b4532a}.gn.na .gv{color:var(--mute)}button.wrong{margin-top:6px;min-height:36px;padding:4px 14px}.gn .row input{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}#gm{flex:1;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.excase{border-top:1px solid var(--line);padding:4px 0}.excase summary{min-height:40px;line-height:40px;cursor:pointer}.excase pre{white-space:pre-wrap;font-size:13px;margin:4px 0 8px}.tag.t-proven{border-color:var(--acc);color:var(--acc);font-weight:600}.tag.t-examining{border-color:#b8901f;color:#b8901f}.tag.t-used{color:var(--fg)}.tag.t-idle{color:var(--mute)}.tag.ok{border-color:var(--acc);color:var(--acc)}.tag.thin{border-color:#b8901f;color:#b8901f}.tag.missing{border-color:#b4532a;color:#b4532a}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style></head><body>
 <header><h1>Loop workbench</h1><nav>
@@ -436,10 +445,53 @@ async function renderSystem(m) {
   document.getElementById('fu').onchange = (e) => { F.unused = e.target.checked; draw(); };
   draw();
 }
-async function pick(l, b, p, choice) { const r = await post('/api/pick', { loop: l.name, batch: b.batch, pair: p.pair, pick: choice }); if (r.error) alert(r.error); load(); }
+// After a pick: the grader's read of the same pair, if it graded this batch.
+// Each note can be marked wrong with the right opinion; anything it missed can be
+// added. Picks stay blind; this shows only once the owner has chosen.
+let revealing = false;
+async function pick(l, b, p, choice) {
+  const r = await post('/api/pick', { loop: l.name, batch: b.batch, pair: p.pair, pick: choice });
+  if (r.error) { alert(r.error); return load(); }
+  const J = await fetch(q('/api/judge?loop=' + encodeURIComponent(l.name) + '&batch=' + encodeURIComponent(b.batch) + '&pair=' + encodeURIComponent(p.pair))).then((x) => x.json());
+  if (!J || J.none || J.error) return load();
+  revealing = true;
+  showJudge(l, b, p, J);
+}
+function showJudge(l, b, p, J) {
+  const m = document.querySelector('main');
+  const word = { left: 'Left', right: 'Right', tie: 'About the same' };
+  const note = (n) => '<li class="gn ' + esc(n.verdict === 'no' ? 'miss' : n.verdict === 'yes' ? 'meet' : 'na') + '"><span class=gv>' + esc(n.verdict === 'yes' ? 'Yes' : n.verdict === 'no' ? 'No' : 'n/a') + '</span> ' + esc(n.says)
+    + (n.kind === 'error' ? ' <span class="chip partial">error</span>' : '') + (n.evidence ? '<br><span class=muted>' + esc(n.evidence) + '</span>' : '')
+    + (n.corrected ? '<br><strong>You said:</strong> ' + esc(n.corrected) : '<br><button class=wrong data-n=' + n.i + '>Wrong</button><span class=fix id=fx' + n.i + '></span>') + '</li>';
+  const sideNotes = (s) => J.notes.filter((n) => n.side === s);
+  m.innerHTML = '<div class=card><p><strong>You picked ' + esc(word[J.owner]) + '. The grader picked ' + esc(word[J.pick]) + '.</strong> ' + (J.agrees ? '<span class="tag ok">agrees</span>' : '<span class="tag missing">disagrees</span>') + '</p>'
+    + (J.why ? '<p>' + esc(J.why) + '</p>' : '')
+    + '<p class=muted>Tap Wrong on anything it got wrong and say what is right. That is how it learns your eye.</p>'
+    + ['left', 'right'].map((s) => sideNotes(s).length ? '<h3>' + word[s] + '</h3><ul class=gnotes>' + sideNotes(s).map(note).join('') + '</ul>' : '').join('')
+    + (J.missed.length ? '<p class=muted>You added: ' + J.missed.map(esc).join(' / ') + '</p>' : '')
+    + '<label class=muted for=gm>Something it missed?</label><div class=row><textarea id=gm rows=2></textarea><button class=save id=gms>Add</button></div>'
+    + '<div class=picks><button id=gnext>Next pair</button></div></div>';
+  const correct = async (noteIdx, right) => {
+    const r = await post('/api/correct', { loop: l.name, batch: b.batch, pair: p.pair, note: noteIdx, right });
+    if (r.error) return alert(r.error);
+    const J2 = await fetch(q('/api/judge?loop=' + encodeURIComponent(l.name) + '&batch=' + encodeURIComponent(b.batch) + '&pair=' + encodeURIComponent(p.pair))).then((x) => x.json());
+    showJudge(l, b, p, J2);
+  };
+  m.querySelectorAll('.wrong').forEach((btn) => btn.onclick = () => {
+    const i = Number(btn.dataset.n);
+    const box = document.getElementById('fx' + i);
+    box.innerHTML = '<div class=row><input type=text id=fi' + i + ' aria-label="What is right" placeholder="What is right?"><button class=save id=fs' + i + '>Save</button></div>';
+    document.getElementById('fs' + i).onclick = () => correct(i, document.getElementById('fi' + i).value);
+    btn.remove();
+    document.getElementById('fi' + i).focus();
+  });
+  document.getElementById('gms').onclick = () => { const v = document.getElementById('gm').value; if (v.trim()) correct(null, v); };
+  document.getElementById('gnext').onclick = () => { revealing = false; load(); };
+}
+
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; load(); });
 addEventListener('keydown', (e) => {
-  if (tab !== 'pairs' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (tab !== 'pairs' || revealing || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   const k = { '1': 'left', '2': 'right', '0': 'tie' }[e.key];
   const n = S && nextPair();
   if (k && n) pick(n.l, n.b, n.p, k);
