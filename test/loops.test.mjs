@@ -553,3 +553,27 @@ test('tree: a loop that consumes what another produces comes after it', () => {
   assert.deepEqual(page.after, ['cta']);
   assert.deepEqual(page.waits_on, ['cta']);
 });
+
+test('workbench: label cards carry what the check found and serve its screenshot, nothing else', async () => {
+  const W = await import('../src/workbench.mjs');
+  const { root, dir } = fixture();
+  const loop = L.loadLoop(dir);
+  mkdirSync(join(dir, 'runs', 'r1', 'out'), { recursive: true });
+  mkdirSync(join(dir, 'runs', 'r1', 'shots'), { recursive: true });
+  writeFileSync(join(dir, 'runs', 'r1', 'out', 'h1.json'), JSON.stringify({ verdict: 'fail', why: 'CTA below the screen', box: { top: 900, bottom: 950, left: 20, right: 370 } }));
+  writeFileSync(join(dir, 'runs', 'r1', 'shots', 'h1.png'), 'PNG');
+  const f = W.latestFinding(loop, 'h1');
+  assert.equal(f.found.why, 'CTA below the screen');
+  assert.ok(f.shot.endsWith('h1.png'));
+  assert.equal(W.latestFinding(loop, '../h1').shot, null);
+  const srv = (await import('node:http')).createServer(W.handler(root, { token: 'tk' }));
+  await new Promise((r) => srv.listen(0, r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const ok = await fetch(`${base}/api/shot?t=tk&loop=cta-check&case=h1`);
+    assert.equal(ok.headers.get('content-type'), 'image/png');
+    assert.equal(await ok.text(), 'PNG');
+    assert.equal((await fetch(`${base}/api/shot?t=tk&loop=cta-check&case=..%2Fh1`)).status, 404);
+    assert.equal((await fetch(`${base}/api/shot?loop=cta-check&case=h1`)).status, 403);
+  } finally { srv.close(); }
+});

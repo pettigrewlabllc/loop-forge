@@ -1,6 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as S from '../src/spans.mjs';
@@ -87,4 +88,39 @@ test('workbench: /api/runs carries live task runs', async () => {
   assert.equal(st.live[0].title, 'X');
   assert.equal(st.live[0].children[0].id, 't:a');
   assert.deepEqual(st.history, []);
+});
+
+test('run-log hook: sessions, skills and agents become spans, and anything else adds nothing', async () => {
+  const H = await import('../hooks/run-log.mjs');
+  const base = { session_id: 'abcdef12-3456', cwd: '/x/palmcue', tool_use_id: 'tu1' };
+  const first = H.rowsFor({ ...base, hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'joel-voice' } }, { seen: false, now: '2026-12-21T10:00:00Z' });
+  assert.deepEqual(first.map((r) => [r.ev, r.span, r.subject]), [['begin', 'session:abcdef12-3456', 'session'], ['point', 'session:abcdef12-3456:tu1', 'skill:joel-voice']]);
+  assert.equal(first[0].title, 'palmcue');
+  const pre = H.rowsFor({ ...base, tool_use_id: 'tu2', hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_input: { subagent_type: 'plan-reviewer', description: 'Review' } }, { seen: true, now: '2026-12-21T10:01:00Z' });
+  const post = H.rowsFor({ ...base, tool_use_id: 'tu2', hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_input: { subagent_type: 'plan-reviewer' } }, { seen: true, now: '2026-12-21T10:05:00Z' });
+  assert.deepEqual([pre.length, post.length], [1, 1]);
+  assert.deepEqual(H.rowsFor({ ...base, hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill: 'x' } }, { seen: true }), []);
+  assert.deepEqual(H.rowsFor({ ...base, hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: {} }, { seen: false }), []);
+  // The rows build into one run with a finished agent bar and a used skill.
+  const runs = S.buildRuns([...first, ...pre, ...post]);
+  const r = runs.spans.get('session:abcdef12-3456');
+  assert.equal(r.children.length, 2);
+  const agent = runs.spans.get('session:abcdef12-3456:tu2');
+  assert.deepEqual([agent.kind, agent.state, agent.start, agent.end], ['agent', 'done', '2026-12-21T10:01:00Z', '2026-12-21T10:05:00Z']);
+  assert.equal(H.eventsFile({ LOOPFORGE_EVENTS: '/tmp/e.jsonl' }), '/tmp/e.jsonl');
+  assert.equal(H.eventsFile({}, '/nonexistent-home'), null);
+});
+
+test('run-log hook: a real call exits 0 and appends the rows', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const d = mkdtempSync(join(tmpdir(), 'lf-hook-'));
+  const file = join(d, 'events.jsonl');
+  // The test runner's own variable would make the child node act as a test file.
+  const { NODE_TEST_CONTEXT, ...clean } = process.env;
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('../hooks/run-log.mjs', import.meta.url))], { input: JSON.stringify({ session_id: 'zz-1', cwd: '/x', tool_use_id: 't', hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'k' } }), env: { ...clean, LOOPFORGE_EVENTS: file, HOME: d } });
+  assert.equal(r.status, 0, String(r.stderr));
+  assert.equal(r.stdout.length, 0);
+  assert.equal(readFileSync(file, 'utf8').trim().split('\n').length, 2);
+  const bad = spawnSync(process.execPath, [fileURLToPath(new URL('../hooks/run-log.mjs', import.meta.url))], { input: 'not json', env: { ...clean, LOOPFORGE_EVENTS: file, HOME: d } });
+  assert.equal(bad.status, 0);
 });
