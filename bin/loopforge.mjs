@@ -213,8 +213,14 @@ try {
     }
     case 'loop-score': {
       need(pos, 2, 'loop-dir run-id');
-      const r = L.scoreRun(L.loadLoop(pos[0]), pos[1], { forceLook: !!f['force-look'] });
+      const loop = L.loadLoop(pos[0]);
+      const r = L.scoreRun(loop, pos[1], { forceLook: !!f['force-look'] });
       console.log(JSON.stringify(r, null, 2));
+      // A script challenger that just beat the champion on holdout promotes itself.
+      const run = L.loadRun(loop, pos[1]);
+      if (r.complete && run.split === 'holdout' && run.version !== 'champion' && run.version !== 'baseline' && loop.kind === 'script' && loop.auto_promote !== false) {
+        try { const p = L.promote(L.loadLoop(pos[0]), run.version); if (p.promoted) console.error(`${run.version} fixed ${p.cmp.wins} and broke none, so it is the champion now`); } catch (e) { if (!(e instanceof SpecError)) throw e; console.error(e.message); }
+      }
       process.exit(r.complete ? 0 : 1);
     }
     case 'loop-compare': {

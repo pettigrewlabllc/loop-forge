@@ -321,12 +321,13 @@ test('script loops promote on one fix and no breaks; a break blocks it', () => {
   assert.equal(L.compareOnHoldout(loop, 'fix1').better, true);
   assert.equal(L.compareOnHoldout(loop, 'mixed').better, false);
   assert.throws(() => L.promote(loop, 'mixed', { yes: true }), /broke 1/);
-  assert.equal(L.promote(loop, 'fix1', { yes: true }).promoted, true);
+  // No --yes: a script that fixes one and breaks none promotes itself.
+  assert.equal(L.promote(loop, 'fix1').promoted, true);
 });
 
 test('judgment loops promote on the owner\'s blind picks, and say how many more are needed', () => {
   const { dir } = fixture();
-  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: judgment'));
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: judgment') + 'pick_plan: 5\n');
   const loop = L.loadLoop(dir);
   mkdirSync(join(dir, 'challengers/warm'), { recursive: true });
   writeFileSync(join(dir, 'challengers/warm/p.md'), 'warm');
@@ -338,10 +339,44 @@ test('judgment loops promote on the owner\'s blind picks, and say how many more 
   pick('b1');
   assert.equal(L.picksVerdict(loop, 'warm').wins, 4);
   assert.equal(L.picksVerdict(loop, 'warm').needed, 1);
-  assert.throws(() => L.promote(loop, 'warm', { yes: true }), /1 more straight wins/);
+  assert.throws(() => L.promote(loop, 'warm', { yes: true }), /1 of 5 planned picks left/);
   L.makePairs(loop, a.run, b.run, { n: 1, batch: 'b2' });
   pick('b2');
   assert.equal(L.promote(loop, 'warm', { yes: true }).promoted, true);
+});
+
+test('picks past the plan do not count, so a loss inside the plan cannot be outvoted later', () => {
+  const { dir } = fixture();
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: judgment') + 'pick_plan: 5\n');
+  const loop = L.loadLoop(dir);
+  mkdirSync(join(dir, 'challengers/warm'), { recursive: true });
+  writeFileSync(join(dir, 'challengers/warm/p.md'), 'warm');
+  const a = answer(loop, 'champion', 'train'), b = answer(loop, 'warm', 'train');
+  const pickAll = (batch, who) => { for (const p of L.listBatches(loop).find((x) => x.batch === batch).pairs) L.recordPick(loop, batch, p.pair, p.left.version === who ? 'left' : 'right'); };
+  L.makePairs(loop, a.run, b.run, { n: 1, batch: 'b1' }); pickAll('b1', 'champion');
+  L.makePairs(loop, a.run, b.run, { n: 4, batch: 'b2' }); pickAll('b2', 'warm');
+  L.makePairs(loop, a.run, b.run, { n: 4, batch: 'b3' }); pickAll('b3', 'warm');
+  const v = L.picksVerdict(loop, 'warm');
+  assert.deepEqual([v.wins, v.losses, v.left], [4, 1, 0]);
+  assert.equal(v.better, false);
+});
+
+test('scores are compared within one executor only', () => {
+  const { dir } = fixture({ holdout: 4 });
+  writeFileSync(join(dir, 'contract.yaml'), readFileSync(join(dir, 'contract.yaml'), 'utf8').replace('kind: checked', 'kind: script') + 'auto_promote: false\n');
+  const loop = L.loadLoop(dir);
+  mkdirSync(join(dir, 'challengers', 'fix'), { recursive: true }); writeFileSync(join(dir, 'challengers', 'fix', 'x'), 'x');
+  const run = (v, ex, wrong) => { const r = L.newRun(loop, v, 'holdout', { executor: ex }); const labels = L.loadLabels(loop, 'holdout'); for (const c of r.cases) writeFileSync(join(r.dir, 'out', `${c}.txt`), wrong.includes(c) ? (labels[c].expect === 'pass' ? 'fail' : 'pass') : labels[c].expect); L.scoreRun(loop, r.run); };
+  run('champion', 'claude', ['h1']);
+  run('fix', 'qwen3:8b', []);
+  const c = L.compareOnHoldout(loop, 'fix');
+  assert.equal(c.ready, false);
+  assert.match(c.why, /executor qwen3:8b/);
+  run('champion', 'qwen3:8b', ['h1']);
+  assert.equal(L.compareOnHoldout(loop, 'fix').better, true);
+  assert.equal(L.compareOnHoldout(loop, 'fix').executor, 'qwen3:8b');
+  // auto_promote: false keeps the owner's yes.
+  assert.equal(L.promote(loop, 'fix').promoted, false);
 });
 
 test('event log: sessions write, needs stay open until resolved, the brief leads with them', () => {

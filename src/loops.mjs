@@ -42,6 +42,8 @@ export function loadLoop(dir) {
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
+  if (c.pick_plan !== undefined && !(Number.isInteger(c.pick_plan) && c.pick_plan >= 5)) errors.push('pick_plan: how many blind picks decide a judgment challenger, a whole number of 5 or more, fixed before the first pick');
+  if (c.auto_promote !== undefined && typeof c.auto_promote !== 'boolean') errors.push('auto_promote: true or false');
   if (c.status !== undefined && !STATUSES.includes(c.status)) errors.push(`status: one of ${STATUSES.join(', ')}`);
   if (c.exam_author !== undefined && !['owner', 'tool', 'system'].includes(c.exam_author)) errors.push('exam_author: owner, tool or system');
   if (c.uses !== undefined && !(Array.isArray(c.uses) && c.uses.every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push('uses: a list of loop names this outcome rolls up');
@@ -156,14 +158,17 @@ export function versionHash(loop, version) {
   return h.digest('hex').slice(0, 12);
 }
 
-export function newRun(loop, version, split) {
+// executor: which model or runner produced the answers (a script is "script").
+// Scores are only compared within one executor, since the same version can do
+// well on Claude and badly on a small local model.
+export function newRun(loop, version, split, { executor = process.env.LOOPFORGE_EXECUTOR ?? (loop.kind === 'script' ? 'script' : 'unspecified') } = {}) {
   if (!SPLITS.includes(split)) throw new SpecError(`split: one of ${SPLITS.join(', ')}`);
   if (!existsSync(versionDir(loop, version))) throw new SpecError(`no version ${version} (expected ${versionDir(loop, version)})`);
   const id = `${new Date().toISOString().replace(/[:.]/g, '-')}-${version}-${split}`;
   const dir = join(loop.root, 'runs', id);
   mkdirSync(join(dir, 'out'), { recursive: true });
   const cases = Object.keys(loadLabels(loop, split)).sort();
-  const run = { loop: loop.name, run: id, version, hash: versionHash(loop, version), split, exam: examVersion(loop), cases, started: new Date().toISOString(), planned_calls: cases.length * loop.calls_per_case };
+  const run = { loop: loop.name, run: id, version, hash: versionHash(loop, version), split, exam: examVersion(loop), cases, executor, started: new Date().toISOString(), planned_calls: cases.length * loop.calls_per_case };
   writeFileSync(join(dir, 'run.json'), JSON.stringify(run, null, 2));
   return { dir, ...run };
 }
@@ -274,7 +279,7 @@ export function scoreRun(loop, runId, { forceLook = false } = {}) {
   const errors = cases.filter((c) => c.status === 'error').length;
   const result = { run: runId, version: run.version, hash, split: run.split, exam, correct, total: run.cases.length, errors, complete: scored.length === run.cases.length, cases };
   writeFileSync(join(run.dir, 'score.json'), JSON.stringify(result, null, 2));
-  if (result.complete) logEvent(loop, { event: 'score', version: run.version, hash, split: run.split, exam, run: runId, correct, total: result.total, calls: run.planned_calls });
+  if (result.complete) logEvent(loop, { event: 'score', version: run.version, hash, split: run.split, exam, run: runId, correct, total: result.total, calls: run.planned_calls, executor: run.executor ?? 'unspecified' });
   else if (errors) logEvent(loop, { event: 'score-error', version: run.version, hash, split: run.split, run: runId, errors });
   return result;
 }
@@ -379,14 +384,19 @@ function choose(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k 
 
 export function compareOnHoldout(loop, challenger, base = 'champion') {
   const exam = examVersion(loop);
-  const latest = (v) => {
+  const find = (v, ex) => {
     const h = versionHash(loop, v);
-    const e = [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === v && x.hash === h);
-    return e ? JSON.parse(readFileSync(join(loop.root, 'runs', e.run, 'score.json'), 'utf8')) : null;
+    return [...ledger(loop)].reverse().find((x) => x.event === 'score' && x.split === 'holdout' && x.exam === exam && x.version === v && x.hash === h && (ex === undefined || (x.executor ?? 'unspecified') === ex));
   };
-  const a = latest(base);
-  const b = latest(challenger);
-  if (!a || !b) return { ready: false, why: `${!a ? base : challenger} has no complete holdout score on exam ${exam} for its current files` };
+  const read = (e) => JSON.parse(readFileSync(join(loop.root, 'runs', e.run, 'score.json'), 'utf8'));
+  const eb = find(challenger);
+  const executor = eb ? eb.executor ?? 'unspecified' : undefined;
+  const ea = eb ? find(base, executor) : find(base);
+  if (!ea || !eb) {
+    const other = eb && find(base);
+    return { ready: false, why: other ? `${base} has no holdout score on executor ${executor} to compare with (it was scored on ${other.executor ?? 'unspecified'})` : `${!eb ? challenger : base} has no complete holdout score on exam ${exam} for its current files` };
+  }
+  const a = read(ea), b = read(eb);
   const pa = Object.fromEntries(a.cases.map((c) => [c.case, c.status === 'pass']));
   let wins = 0, losses = 0;
   for (const c of b.cases) { const bp = c.status === 'pass'; if (bp && !pa[c.case]) wins++; if (!bp && pa[c.case]) losses++; }
@@ -397,7 +407,7 @@ export function compareOnHoldout(loop, challenger, base = 'champion') {
   // straight wins before it can pass.
   const rule = loop.kind === 'script' ? 'dominance' : 'sign-test';
   const better = rule === 'dominance' ? wins >= 1 && losses === 0 : wins > losses && p < 0.05;
-  return { ready: true, exam, rule, champion: a.correct, challenger: b.correct, total: b.total, wins, losses, p, better };
+  return { ready: true, exam, executor, rule, champion: a.correct, challenger: b.correct, total: b.total, wins, losses, p, better };
 }
 
 // Smallest number of further straight wins that would take a sign test below 0.05.
@@ -411,8 +421,12 @@ export function winsNeeded(wins, losses) {
 export function picksVerdict(loop, challenger) {
   const champHash = versionHash(loop, 'champion');
   const chalHash = versionHash(loop, challenger);
-  let wins = 0, losses = 0, ties = 0;
-  for (const b of listBatches(loop)) {
+  // The number of picks is fixed before the first one (pick_plan, default 10), and
+  // the verdict reads only those: testing after every batch until it happens to
+  // pass would let weak versions through.
+  const plan = loop.pick_plan ?? 10;
+  let wins = 0, losses = 0, ties = 0, counted = 0;
+  for (const b of listBatches(loop).sort((x, y) => String(x.batch).localeCompare(String(y.batch)))) {
     const owner = Object.fromEntries(b.picks.map((r) => [r.pair, r.pick]));
     for (const pr of b.pairs) {
       const o = owner[pr.pair];
@@ -423,12 +437,15 @@ export function picksVerdict(loop, challenger) {
       // Pairs made from an older champion or challenger don't count for the current ones.
       const hashOf = (side) => side.hash ?? null;
       if ((hashOf(sides.left) && ![champHash, chalHash].includes(hashOf(sides.left))) || (hashOf(sides.right) && ![champHash, chalHash].includes(hashOf(sides.right)))) continue;
+      if (counted >= plan) continue;
+      counted++;
       if (o === 'tie') { ties++; continue; }
       if (sides[o].version === challenger) wins++; else losses++;
     }
   }
   const p = signTestP(wins, losses);
-  return { wins, losses, ties, p, better: wins > losses && p < 0.05, needed: winsNeeded(wins, losses) };
+  const left = plan - counted;
+  return { wins, losses, ties, p, plan, left, better: !left && wins > losses && p < 0.05, needed: left };
 }
 
 export function promote(loop, challenger, { yes = false } = {}) {
@@ -439,7 +456,8 @@ export function promote(loop, challenger, { yes = false } = {}) {
     const pv = picksVerdict(loop, challenger);
     const hold = compareOnHoldout(loop, challenger);
     if (hold.ready && hold.losses > 0) throw new SpecError(`not promoted: ${challenger} breaks ${hold.losses} holdout case(s) the champion passes`);
-    if (!pv.better) throw new SpecError(`not promoted: in your blind picks ${challenger} won ${pv.wins}, lost ${pv.losses} (p = ${pv.p.toFixed(3)}). ${pv.needed === null ? '' : `${pv.needed} more straight wins would be enough.`}`);
+    if (pv.left) throw new SpecError(`not decided yet: ${pv.left} of ${pv.plan} planned picks left (so far ${challenger} won ${pv.wins}, lost ${pv.losses}, ${pv.ties} the same)`);
+    if (!pv.better) throw new SpecError(`not promoted: in ${pv.plan} blind picks ${challenger} won ${pv.wins}, lost ${pv.losses} (p = ${pv.p.toFixed(3)})`);
     cmp = { ...pv, exam: examVersion(loop), rule: 'owner-picks' };
   } else {
     cmp = compareOnHoldout(loop, challenger);
@@ -448,13 +466,17 @@ export function promote(loop, challenger, { yes = false } = {}) {
       ? `not promoted: ${challenger} fixed ${cmp.wins} and broke ${cmp.losses} holdout cases (a script needs at least one fix and no breaks)`
       : `not promoted: ${challenger} won ${cmp.wins} and lost ${cmp.losses} holdout cases (p = ${cmp.p.toFixed(3)}; ${winsNeeded(cmp.wins, cmp.losses) ?? 'too many'} more straight wins needed)`);
   }
-  if (!yes) return { promoted: false, cmp, why: 'passes; re-run with --yes after the owner agrees' };
+  // A script is checked against the owner's labels case by case, so his judgment
+  // is already in the result: it promotes itself unless the contract says
+  // auto_promote: false.
+  const auto = loop.kind === 'script' && loop.auto_promote !== false;
+  if (!yes && !auto) return { promoted: false, cmp, why: 'passes; re-run with --yes after the owner agrees' };
   const hist = join(loop.root, 'history');
   mkdirSync(hist, { recursive: true });
   const n = dirs(hist).length + 1;
   renameSync(join(loop.root, 'champion'), join(hist, `v${n}`));
   cpSync(versionDir(loop, challenger), join(loop.root, 'champion'), { recursive: true });
-  logEvent(loop, { event: 'promote', version: challenger, retired: `history/v${n}`, exam: cmp.exam, wins: cmp.wins, losses: cmp.losses, p: cmp.p });
+  logEvent(loop, { event: 'promote', version: challenger, retired: `history/v${n}`, exam: cmp.exam, wins: cmp.wins, losses: cmp.losses, p: cmp.p, rule: cmp.rule, auto: auto && !yes });
   return { promoted: true, cmp };
 }
 
@@ -839,6 +861,7 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
     if (pending) needs.push(`**${l.name}:** ${n(pending, 'blind pair', 'blind pairs')} to pick.`);
     for (const v of dirs(join(l.root, 'challengers'))) {
       const ready = l.kind === 'judgment' ? picksVerdict(l, v).better : compareOnHoldout(l, v).better;
+      if (ready && l.kind === 'script' && l.auto_promote !== false) continue; // promotes itself on its next score
       if (ready) needs.push(`**${l.name}:** ${v} beat the champion. Promote it? (\`loopforge loop-promote ${l.name} ${v} --yes\`)`);
     }
   }
@@ -884,7 +907,7 @@ export function brief(root, { sinceHours = 24, now = new Date() } = {}) {
     const fmt = (v) => { const s = st.versions[v] ?? {}; return SPLITS.map((sp) => (s[sp] ? `${sp} ${s[sp].correct}/${s[sp].total}${s[sp].stale ? ' (stale)' : ''}` : `${sp} n/a`)).join(', '); };
     const parts = [`champion ${fmt('champion')}`];
     for (const v of Object.keys(st.versions).filter((v) => v !== 'champion')) {
-      if (l.kind === 'judgment') { const pv = picksVerdict(l, v); parts.push(`${v}: your picks ${pv.wins}–${pv.losses}${pv.better ? ', ready' : pv.needed !== null ? `, ${pv.needed} more wins needed` : ''}`); }
+      if (l.kind === 'judgment') { const pv = picksVerdict(l, v); parts.push(`${v}: your picks ${pv.wins}–${pv.losses}${pv.better ? ', ready' : pv.left ? `, ${pv.left} of ${pv.plan} planned picks left` : ', not better'}`); }
       else { const c = compareOnHoldout(l, v); parts.push(`${v}: ${fmt(v)}${c.ready ? `, fixed ${c.wins} broke ${c.losses}${c.better ? ', ready' : ''}` : ''}`); }
     }
     parts.push(`holdout looks ${st.looks}/${MAX_HOLDOUT_LOOKS}`);
