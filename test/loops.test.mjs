@@ -577,3 +577,17 @@ test('workbench: label cards carry what the check found and serve its screenshot
     assert.equal((await fetch(`${base}/api/shot?loop=cta-check&case=h1`)).status, 403);
   } finally { srv.close(); }
 });
+
+test('a loop can carry a plain question, and a label can be taken back with the reason kept', () => {
+  const { dir } = fixture();
+  const cp = join(dir, 'contract.yaml');
+  writeFileSync(cp, readFileSync(cp, 'utf8') + 'question: "Can you see the whole main button without scrolling?"\n');
+  const loop = L.loadLoop(dir);
+  assert.equal(loop.question, 'Can you see the whole main button without scrolling?');
+  L.labelCase(loop, 'h1', 'fail');
+  assert.equal(L.unlabelCase(loop, 'h1', 'question was unclear'), 'fail');
+  assert.ok(L.examProblems(loop).some((p) => p.includes('h1 has no label')));
+  const last = readFileSync(join(dir, 'ledger.jsonl'), 'utf8').trim().split('\n').map(JSON.parse).at(-1);
+  assert.deepEqual([last.event, last.case, last.was, last.reason], ['unlabel', 'h1', 'fail', 'question was unclear']);
+  assert.equal(L.unlabelCase(loop, 'h1'), null);
+});

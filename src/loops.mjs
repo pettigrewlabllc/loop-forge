@@ -40,6 +40,7 @@ export function loadLoop(dir) {
   if (!c.loop || !/^[a-z0-9][a-z0-9-]*$/.test(c.loop)) errors.push('loop: required kebab-case name');
   if (!KINDS.includes(c.kind)) errors.push(`kind: one of ${KINDS.join(', ')}`);
   if (!c.purpose) errors.push('purpose: required (one line: what this loop promises)');
+  if (c.question !== undefined && !(typeof c.question === 'string' && c.question.trim())) errors.push('question: the yes-or-no question the owner answers when labelling a case, where yes means pass');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
   for (const k of ['consumes', 'produces']) if (c[k] !== undefined && !(Array.isArray(c[k]) && c[k].every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push(`${k}: a list of named things, like [page-url, cta-box]`);
@@ -129,6 +130,24 @@ export function labelCase(loop, id, expect, split) {
   }
   logEvent(loop, { event: 'label', case: id, expect, split: sp });
   return sp;
+}
+
+// Takes a label back, so the case asks again. The ledger keeps the old label and
+// says why it was cleared (say, the question was unclear when it was given).
+export function unlabelCase(loop, id, reason) {
+  if (!examCases(loop).includes(id)) throw new SpecError(`no exam case ${id} in ${loop.name}`);
+  let had = null;
+  for (const s of SPLITS) {
+    const p = join(loop.root, 'exam', `${s}.yaml`);
+    if (!existsSync(p)) continue;
+    const doc = readYaml(p);
+    if (!doc.cases || !(id in doc.cases)) continue;
+    had = doc.cases[id]?.expect ?? null;
+    delete doc.cases[id];
+    writeFileSync(p, YAML.stringify(doc));
+  }
+  if (had !== null) logEvent(loop, { event: 'unlabel', case: id, was: had, reason: reason ?? null });
+  return had;
 }
 
 // ---------- versions and runs ----------

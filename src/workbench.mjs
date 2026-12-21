@@ -16,13 +16,14 @@ export function state(root) {
   const loops = L.listLoops(root).map((l) => ({
     name: l.name,
     purpose: l.purpose,
+    question: l.question ?? null,
     steer: L.readSteer(l),
     decisions: L.loadDecisions(l),
     unlabelled: L.examProblems(l).map((p) => p.match(/^case (\S+) has no label /)?.[1]).filter(Boolean).map((id) => {
       let url = null;
       for (const f of ['case.yaml', 'page.yaml']) { const p = join(l.root, 'exam', 'cases', id, f); if (existsSync(p)) { const m = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m); if (m) url = /^https?:/.test(m[1]) ? m[1] : 'https://' + m[1]; } }
       const f = latestFinding(l, id);
-      return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', found: f.found, shot: !!f.shot };
+      return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', found: f.found, shot: !!f.shot, full: !!f.full };
     }),
     batches: L.listBatches(l).filter((b) => b.pending.length).map((b) => ({
       batch: b.batch,
@@ -51,7 +52,7 @@ export function runsState(root, catalog) {
 // loading the live page.
 const CASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export function latestFinding(loop, id) {
-  const out = { found: null, shot: null };
+  const out = { found: null, shot: null, full: null };
   if (!CASE_ID.test(id)) return out;
   const runs = join(loop.root, 'runs');
   if (!existsSync(runs)) return out;
@@ -61,7 +62,8 @@ export function latestFinding(loop, id) {
       if (existsSync(f)) { try { const j = JSON.parse(readFileSync(f, 'utf8')); out.found = { verdict: j.verdict ?? null, why: j.why ?? null, box: j.box ?? null }; } catch { /* not JSON */ } }
     }
     if (!out.shot) { const p = join(runs, r, 'shots', `${id}.png`); if (existsSync(p)) out.shot = p; }
-    if (out.found && out.shot) break;
+    if (!out.full) { const p = join(runs, r, 'shots', `${id}-full.png`); if (existsSync(p)) out.full = p; }
+    if (out.found && out.shot && out.full) break;
   }
   return out;
 }
@@ -91,7 +93,8 @@ export function handler(root, { token, catalog = null } = {}) {
         return send(200, readFileSync(catalog, 'utf8'));
       }
       if (req.method === 'GET' && url.pathname === '/api/shot') {
-        const p = latestFinding(loopNamed(url.searchParams.get('loop')), url.searchParams.get('case') ?? '').shot;
+        const f = latestFinding(loopNamed(url.searchParams.get('loop')), url.searchParams.get('case') ?? '');
+        const p = url.searchParams.get('full') === '1' ? f.full : f.shot;
         if (!p) return send(404, { error: 'no screenshot' });
         res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'max-age=3600', 'x-content-type-options': 'nosniff' });
         return res.end(readFileSync(p));
@@ -169,7 +172,7 @@ textarea{min-height:40vh;font-family:ui-monospace,Menlo,monospace;font-size:14px
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
 .status{margin-left:10px;color:var(--mute)}
 .node{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.node .nm{font-weight:600}.node.outcome .nm{color:var(--acc)}
-.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.lpage{display:flex;gap:16px;flex-wrap:wrap}.shot{position:relative;width:min(100%,300px);flex:none;overflow:hidden}.q .row button{min-height:44px;min-width:96px;font-size:16px;margin-right:8px}.shot img{width:100%;display:block;border:1px solid #0002;border-radius:6px}.shot .box{position:absolute;border:2px solid #c9a227;border-radius:3px}.qs{flex:1;min-width:240px}.q{border-top:1px solid #0001;padding:6px 0}
+.st{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}.lpage{display:flex;gap:16px;flex-wrap:wrap}.shot{position:relative;width:min(100%,300px);flex:none;overflow:hidden}.whole{margin-top:8px;width:min(100%,300px)}.whole img{width:100%;display:block;border:1px solid #0002;border-radius:6px;margin-top:6px}.whole summary{min-height:44px;line-height:44px;cursor:pointer}.q .ask{font-size:18px;font-weight:600}.q .row button{min-height:44px;min-width:96px;font-size:16px;margin-right:8px}.shot img{width:100%;display:block;border:1px solid #0002;border-radius:6px}.shot .box{position:absolute;border:2px solid #c9a227;border-radius:3px}.qs{flex:1;min-width:240px}.q{border-top:1px solid #0001;padding:6px 0}
 .grow{display:grid;grid-template-columns:minmax(140px,38%) 1fr;gap:8px;align-items:center;padding:3px 0;border-top:1px solid #0001}.glabel{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtrack{position:relative;height:14px;background:#0000000a;border-radius:3px}.gbar{position:absolute;top:2px;height:10px;border-radius:3px;background:var(--acc)}.gbar.fail,.gbar.error{background:#b4532a}.gbar.running{background:#c9a227}.gbar.planned{background:none;border:1px dashed #888}
 .st.done,.st.trusted{border-color:var(--acc);color:var(--acc)}.st.failing,.st.stale,.st.wrong-on-some{border-color:#b4532a;color:#b4532a}
 .dots{display:flex;gap:3px;flex-wrap:wrap;width:100%}.dot{width:14px;height:14px;border-radius:3px;background:var(--line)}.dot.pass{background:var(--acc)}.dot.fail{background:#b4532a}.dot.incomplete,.dot.missing{background:transparent;border:1px dashed var(--mute)}
@@ -239,14 +242,16 @@ async function render() {
       const withShot = items.find((x) => x.u.shot);
       const url = items.map((x) => x.u.url).find(Boolean);
       const box = items.map((x) => x.u.found && x.u.found.box).find(Boolean);
+      const withFull = items.find((x) => x.u.full);
       const img = withShot ? '<div class=shot><img alt="First phone screen of ' + esc(pc) + '" src="' + q('/api/shot?loop=' + encodeURIComponent(withShot.l.name) + '&case=' + encodeURIComponent(pc)) + '">'
         + (box ? '<span class=box style="left:' + (box.left / 3.9) + '%;top:' + (box.top / 8.44) + '%;width:' + ((box.right - box.left) / 3.9) + '%;height:' + ((box.bottom - box.top) / 8.44) + '%"></span>' : '') + '</div>'
         : '<p class=muted>No screenshot on this laptop yet.</p>';
+      const whole = withFull ? '<details class=whole><summary>See the whole page</summary><img loading=lazy alt="The whole page of ' + esc(pc) + '" src="' + q('/api/shot?full=1&loop=' + encodeURIComponent(withFull.l.name) + '&case=' + encodeURIComponent(pc)) + '"></details>' : '';
       return '<div class=card><p><strong>' + esc(pc) + '</strong> <span class=muted>' + ids.length + (ids.length === 1 ? ' page' : ' pages') + ' left</span>'
         + (url ? ' <a class=muted href="' + esc(url) + '" target=_blank rel=noopener>live page</a>' : '') + '</p>'
-        + '<div class=lpage>' + img + '<div class=qs>' + items.map(({ l, u }) => '<div class=q><p><strong>' + esc(l.name) + '</strong> <span class=muted>' + esc(u.split) + '</span></p><p>' + esc(l.purpose) + '</p>'
+        + '<div class=lpage><div>' + img + whole + '</div><div class=qs>' + items.map(({ l, u }) => '<div class=q><p><strong>' + esc(l.name) + '</strong> <span class=muted>' + esc(u.split) + '</span></p><p class=ask>' + esc(l.question || l.purpose) + '</p>' + (l.question ? '' : '<p class=muted>Pass means yes.</p>')
           + (u.found ? '<p class=muted>The check says ' + esc(u.found.verdict || '?') + (u.found.why ? ': ' + esc(u.found.why) : '') + '</p>' : '')
-          + '<div class=row><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=pass>Pass</button><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=fail>Fail</button></div></div>').join('') + '</div></div></div>';
+          + '<div class=row><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=pass>' + (l.question ? 'Yes' : 'Pass') + '</button><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=fail>' + (l.question ? 'No' : 'Fail') + '</button></div></div>').join('') + '</div></div></div>';
     })();
     if (!open.length && !toLabel.length) { m.innerHTML = '<div class=card><p>Nothing waiting on you.</p></div>'; return; }
     m.innerHTML = labels + open.map(({ l, d }, i) => '<div class=card><p class=muted>' + esc(l.name) + ' ' + esc(d.id) + '</p><p><strong>' + esc(d.question) + '</strong></p>'

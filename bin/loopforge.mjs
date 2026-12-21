@@ -48,6 +48,7 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   runs <loops-root> [--json] [--limit n]       the run log as an indented chart
   tree <loops-root> [--json]                   the parent/child tree with roll-ups and predecessors
   label <loop-dir> <case> pass|fail [--split]  label one exam case
+  unlabel <loop-dir> <case...> [--reason]     take labels back so the cases ask again
   workbench <loops-root> [--port 3098] [--lan] [--catalog catalog.json]
                                                the page for pairs, decisions, steer, the brief and the system view
 
@@ -319,6 +320,15 @@ try {
       need(pos, 3, 'loop-dir case pass|fail');
       const sp = L.labelCase(L.loadLoop(pos[0]), pos[1], pos[2], typeof f.split === 'string' ? f.split : undefined);
       console.log(`${pos[1]} → ${pos[2]} (${sp})`);
+      break;
+    }
+    case 'unlabel': {
+      need(pos, 2, 'loop-dir case...');
+      const loop = L.loadLoop(pos[0]);
+      for (const id of pos.slice(1)) {
+        const was = L.unlabelCase(loop, id, typeof f.reason === 'string' ? f.reason : undefined);
+        console.log(was === null ? `${id}: had no label` : `${id}: cleared (was ${was})`);
+      }
       break;
     }
     case 'brief': {
