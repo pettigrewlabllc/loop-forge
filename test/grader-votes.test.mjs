@@ -140,3 +140,24 @@ test('swapped brief exchanges the sides and stamps the row; a candidate brief wr
   assert.match(G.gradePrompt(loop, 'b1', rubric, { candidate: 'c1' }), /candidates\/c1\.jsonl/);
   assert.throws(() => G.gradePrompt(loop, 'b1', rubric, { swap: true, candidate: 'c1' }), /separately/);
 });
+
+test('a voter that says the same thing every time is set aside, out of the consensus', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lf-stamp-'));
+  const dir = L.scaffold(join(root, 'pages'), { kind: 'script', purpose: 'Good page?' });
+  const j = join(dir, 'grader', 'judge.jsonl');
+  mkdirSync(join(dir, 'grader'), { recursive: true });
+  for (let i = 0; i < 10; i++) {
+    mkdirSync(join(dir, 'exam', 'cases', `p${i}`), { recursive: true });
+    writeFileSync(join(dir, 'exam', 'cases', `p${i}`, 'page.yaml'), 'url: https://x\n');
+    put(j, { case: `p${i}`, verdict: i < 5 ? 'pass' : 'fail', notes: [] });
+    put(j, { case: `p${i}`, verdict: 'pass', voter: 'ollama:yes-man' });
+  }
+  const loop = L.loadLoop(dir);
+  const q = G.reviewQueue(loop);
+  assert.equal(q.items.filter((i) => i.reason === 'votes split').length, 0);
+  L.labelCase(loop, 'p7', 'fail');
+  const jj = G.judgeForCase(loop, 'p7');
+  assert.equal(jj.consensus, 'fail');
+  assert.equal(jj.votes.find((v) => v.voter === 'ollama:yes-man').set_aside, true);
+  assert.deepEqual(G.gradeReport(loop).set_aside, ['ollama:yes-man']);
+});

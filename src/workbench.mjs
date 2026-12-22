@@ -263,7 +263,7 @@ function voterName(v) {
 function votesLine(J, word) {
   const vs = J.votes || [];
   let h = '';
-  if (vs.length > 1) h += '<p class=muted>How the votes went: ' + vs.map((v) => esc(voterName(v)) + ' ' + esc(word[v.pick ?? v.verdict])).join(' · ') + '</p>';
+  if (vs.length > 1) h += '<p class=muted>How the votes went: ' + vs.map((v) => esc(voterName(v)) + ' ' + esc(word[v.pick ?? v.verdict]) + (v.set_aside ? ' (set aside: it gives the same answer every time)' : '')).join(' · ') + '</p>';
   if (J.consensus === 'unsure') h += '<p class=muted>The votes split, so this one always comes to you.</p>';
   if (J.script) h += '<p class=muted>' + (word.left ? 'Only the ' + esc(word[J.script]) + ' side passed the script check.' : 'The script check said ' + esc(word[J.script]) + '.') + '</p>';
   if (J.longer && J.pick === J.longer) h += '<p class=muted>Heads up: the grader picked the longer one. Graders lean that way, so look twice.</p>';

@@ -120,21 +120,42 @@ function longerOf(p) {
   return l / r >= 1.3 ? 'left' : r / l >= 1.3 ? 'right' : null;
 }
 
+// A voter that gives the same answer on every item (10 or more) while the
+// main grader's answers vary is a rubber stamp: it adds no information, and it
+// would split every item it disagrees on. It is set aside, out of the consensus.
+// (Observed: a 7B vision model passed all 50 pages, including clear fails.)
+export const STAMP_MIN = 10;
+function stampedOf(lists) {
+  const per = {};
+  for (const list of lists) for (const v of list) { const t = (per[v.voter] ??= new Set()); t.add(v.value); t.n = (t.n ?? 0) + 1; }
+  const mainVaries = (per.claude?.size ?? 0) > 1;
+  return new Set(Object.entries(per).filter(([k, t]) => k !== 'claude' && mainVaries && t.size === 1 && t.n >= STAMP_MIN).map(([k]) => k));
+}
+function pairStamped(loop) {
+  const lists = [];
+  for (const b of listBatches(loop)) for (const p of b.pairs) lists.push(votesOf(rows(join(b.dir, 'judge.jsonl')).filter((r) => r.pair === p.pair && !r.candidate)).map((r) => ({ voter: voterOf(r), value: r.pick })));
+  return stampedOf(lists);
+}
+function pageStamped(loop) {
+  const all = rows(join(gdir(loop), 'judge.jsonl')).filter((r) => !r.candidate);
+  return stampedOf(examCases(loop).map((id) => votesOf(all.filter((r) => r.case === id)).map((r) => ({ voter: voterOf(r), value: r.verdict }))));
+}
+
 // Everything known about one pair's grading, before or after the owner picks.
-function pairState(loop, b, p) {
+function pairState(loop, b, p, stamped = pairStamped(loop)) {
   const all = rows(join(b.dir, 'judge.jsonl')).filter((r) => r.pair === p.pair);
   const votes = votesOf(all.filter((r) => !r.candidate));
   const primary = votes.find(isPrimary) ?? null;
-  const model = votes.map((r) => ({ voter: voterOf(r), swapped: !!r.swapped, pick: normPick(r) }));
-  const consensus = consensusOf(model.map((v) => v.pick));
+  const model = votes.map((r) => ({ voter: voterOf(r), swapped: !!r.swapped, pick: normPick(r), set_aside: stamped.has(voterOf(r)) }));
+  const consensus = consensusOf(model.filter((v) => !v.set_aside).map((v) => v.pick));
   const script = scriptSideOf(loop, p);
   return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script), longer: longerOf(p) };
 }
-function pageState(loop, id) {
+function pageState(loop, id, stamped = pageStamped(loop)) {
   const votes = votesOf(rows(join(gdir(loop), 'judge.jsonl')).filter((r) => r.case === id && !r.candidate));
   const primary = votes.find(isPrimary) ?? null;
-  const model = votes.map((r) => ({ voter: voterOf(r), verdict: r.verdict }));
-  const consensus = consensusOf(model.map((v) => v.verdict));
+  const model = votes.map((r) => ({ voter: voterOf(r), verdict: r.verdict, set_aside: stamped.has(voterOf(r)) }));
+  const consensus = consensusOf(model.filter((v) => !v.set_aside).map((v) => v.verdict));
   const script = scriptVerdict(loop, id);
   return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script) };
 }
@@ -255,12 +276,13 @@ export function gradePagesPrompt(loops, rubric, pages, { candidate = null } = {}
 export function gradeReport(loop) {
   let compared = 0, agree = 0, cCompared = 0, cAgree = 0, unsure = 0, longerN = 0, longerPicked = 0, missed = 0;
   const wrong = {}, byVoter = {};
-  const tallyVoters = (votes, ownerVal, key) => { for (const v of votes) { const t = (byVoter[v.voter + (v.swapped ? ' swapped' : '')] ??= { compared: 0, agree: 0 }); t.compared++; if (v[key] === ownerVal) t.agree++; } };
+  const tallyVoters = (votes, ownerVal, key) => { for (const v of votes) { if (v.set_aside) continue; const t = (byVoter[v.voter + (v.swapped ? ' swapped' : '')] ??= { compared: 0, agree: 0 }); t.compared++; if (v[key] === ownerVal) t.agree++; } };
+  const ps = pairStamped(loop), gs = pageStamped(loop);
   for (const b of listBatches(loop)) {
     const owner = Object.fromEntries(b.picks.map((p) => [p.pair, p.pick]));
     const prim = {};
     for (const p of b.pairs) {
-      const st = pairState(loop, b, p);
+      const st = pairState(loop, b, p, ps);
       if (st.primary) prim[p.pair] = st.primary;
       if (st.longer && st.primary && st.primary.pick !== 'tie') { longerN++; if (st.primary.pick === st.longer) longerPicked++; }
       const o = owner[p.pair];
@@ -278,7 +300,7 @@ export function gradeReport(loop) {
   }
   const prim = {};
   for (const id of examCases(loop)) {
-    const st = pageState(loop, id);
+    const st = pageState(loop, id, gs);
     if (st.primary) prim[id] = st.primary;
     const o = labelOf(loop, id);
     if (!o) continue;
@@ -297,6 +319,7 @@ export function gradeReport(loop) {
     consensus: { compared: cCompared, agree: cAgree, agreement: cCompared ? cAgree / cCompared : null, unsure },
     trusted: cCompared >= 10 && cAgree / cCompared >= 0.8,
     voters: byVoter,
+    set_aside: [...new Set([...ps, ...gs])],
     longer_pick: longerN ? { picked_longer: longerPicked, of: longerN } : null,
     wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]).map(([criterion, n]) => ({ criterion, n })), missed,
   };
@@ -314,9 +337,10 @@ export function reviewQueue(loop) {
   const trusted = gradeReport(loop).trusted;
   const items = [];
   const reasonOf = (st, id) => (st.consensus === 'unsure' ? 'votes split' : st.vsScript ? 'grader vs check' : !st.consensus ? 'no grader read' : isAudit(loop, id) ? 'spot check' : null);
-  for (const b of listBatches(loop)) for (const p of b.pending) { const st = pairState(loop, b, p); const reason = reasonOf(st, `${b.batch}/${p.pair}`); items.push({ kind: 'pair', batch: b.batch, pair: p.pair, case: p.case, reason, consensus: st.consensus }); }
+  const ps = pairStamped(loop), gs = pageStamped(loop);
+  for (const b of listBatches(loop)) for (const p of b.pending) { const st = pairState(loop, b, p, ps); const reason = reasonOf(st, `${b.batch}/${p.pair}`); items.push({ kind: 'pair', batch: b.batch, pair: p.pair, case: p.case, reason, consensus: st.consensus }); }
   const labelled = new Set([...Object.keys(loadLabels(loop, 'train')), ...Object.keys(loadLabels(loop, 'holdout'))]);
-  for (const id of examCases(loop).filter((x) => !labelled.has(x))) { const st = pageState(loop, id); items.push({ kind: 'case', case: id, reason: reasonOf(st, id), consensus: st.consensus }); }
+  for (const id of examCases(loop).filter((x) => !labelled.has(x))) { const st = pageState(loop, id, gs); items.push({ kind: 'case', case: id, reason: reasonOf(st, id), consensus: st.consensus }); }
   for (const it of items) it.show = !trusted || it.reason !== null;
   items.sort((a, b) => (REASONS.indexOf(a.reason) + 1 || 9) - (REASONS.indexOf(b.reason) + 1 || 9));
   return { trusted, items, shown: items.filter((i) => i.show).length, left_to_grader: items.filter((i) => !i.show).length };
