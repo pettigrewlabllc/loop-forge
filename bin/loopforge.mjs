@@ -42,11 +42,11 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   pairs-tally <loop-dir> <batch> [--json]      unblind the owner's picks and check the judge against them
   rubric <file>                                check a grading rubric (yes/no lines, error or taste, cited)
   grade-prompt <loop-dir> <batch> [--rubric f] the brief for a grader agent: rubric, every pair, the output shape
-  grade-pages-prompt <loops-root> <loop,loop,..> --rubric f
+  grade-pages-prompt <loops-root> <loop,loop,..> --rubric f [--stale]
                                                the brief for a page grader: every page's screenshots, each loop's question
   grade-prompt ... [--swap] [--candidate name] [--extra file]
                                                --swap: sides exchanged (the second-order vote); --candidate: a change for the gate
-  grade-local <loop-dir> <batch> --model m | <loops-root> <loop,..> --pages --rubric f --model m [--images 6]
+  grade-local <loop-dir> <batch> --model m | <loops-root> <loop,..> --pages --model m [--images 6]
                                                a vote from a local Ollama model (a different family); pairs in both orders
   review-queue <loop-dir> [--json]             what you should look at next: split votes, grader vs check, then a 1 in 10 spot check
   grade-gate <loop-dir> <candidate> [--apply]  accept a grader change only if it does at least as well on everything you answered
@@ -73,15 +73,15 @@ function briefOf(loop) {
 }
 // Every page the named page loops examine, with its newest screenshots.
 async function pagesFor(root, names) {
-  const { latestFinding } = await import('../src/workbench.mjs');
+  const { currentCapture, stamp } = await import('../src/pages.mjs');
   const all = L.listLoops(resolve(root));
   const loops = names.split(',').map((n) => all.find((l) => l.name === n) ?? (() => { throw new SpecError(`no loop ${n}`); })());
   const ids = [...new Set(loops.flatMap((l) => L.examCases(l)))].sort();
   const pages = ids.map((id) => {
-    let shot = null, full = null, url = null, tiles = [];
-    for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; if (!tiles.length) tiles = fd.tiles; }
-    for (const l of loops) { const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
-    return { id, url, shot, full, tiles };
+    const cap = currentCapture(loops[0], id);
+    let url = null, seen = null;
+    for (const l of loops) { if (L.examCases(l).includes(id)) seen = stamp(l, id, cap); const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
+    return { id, url, seen, shot: cap?.shot ?? null, full: cap?.full ?? null, tiles: cap?.tiles ?? [] };
   });
   return { loops, pages };
 }
@@ -322,22 +322,25 @@ try {
       need(pos, 2, 'loops-root loop,loop');
       if (typeof f.rubric !== 'string') throw new SpecError('--rubric: the page rubric');
       const G = await import('../src/grader.mjs');
-      const { loops, pages } = await pagesFor(pos[0], pos[1]);
+      let { loops, pages } = await pagesFor(pos[0], pos[1]);
+      if (f.stale) {
+        pages = pages.filter((p) => loops.some((l) => L.examCases(l).includes(p.id) && G.needsGrade(l, p.id)));
+        if (!pages.length) { console.error('nothing to grade: the main grader has read every page as it is now'); break; }
+      }
       console.log(G.gradePagesPrompt(loops, G.loadRubric(resolve(f.rubric)), pages, { candidate: typeof f.candidate === 'string' ? f.candidate : null }));
       break;
     }
     case 'grade-local': {
       // grade-local <loop-dir> <batch> --model qwen3:8b            (pairs, both orders)
-      // grade-local <loops-root> <loop,loop> --pages --rubric f --model qwen2.5vl:7b
+      // grade-local <loops-root> <loop,loop> --pages --model qwen2.5vl:32b   (loops with a local_vote question)
       need(pos, 2, 'loop-dir batch | loops-root loop,loop --pages');
       if (typeof f.model !== 'string') throw new SpecError('--model: an Ollama model, e.g. qwen3:8b (pairs) or qwen2.5vl:7b (pages)');
       const G = await import('../src/grader.mjs');
       const V = await import('../src/local-voter.mjs');
       const log = (m) => console.error(m);
       if (f.pages) {
-        if (typeof f.rubric !== 'string') throw new SpecError('--rubric: the page rubric');
         const { loops, pages } = await pagesFor(pos[0], pos[1]);
-        const r = await V.votePages(loops, G.loadRubric(resolve(f.rubric)), pages, { model: f.model, images: Number(f.images ?? 6), log });
+        const r = await V.votePages(loops, pages, { model: f.model, images: Number(f.images ?? 6), log });
         console.log(`${r.length} votes from ${f.model}`);
       } else {
         const loop = L.loadLoop(pos[0]);
@@ -378,6 +381,8 @@ try {
       console.log(c.compared ? `all votes together: ${c.agree} of ${c.compared} (${Math.round(c.agreement * 100)}%), ${c.unsure} unsure${r.trusted ? ', trusted' : ', not trusted yet (needs 10 at 80%)'}` : `all votes together: nothing to compare yet${c.unsure ? `, ${c.unsure} unsure` : ''}`);
       for (const [v, t] of Object.entries(r.voters)) console.log(`  ${v}: ${t.agree} of ${t.compared}`);
       if (r.longer_pick) console.log(`  picked the longer side ${r.longer_pick.picked_longer} of ${r.longer_pick.of} times it had the choice`);
+      if (r.set_aside.length) console.log(`  set aside, same answer every time: ${r.set_aside.join(', ')}`);
+      if (r.stale) console.log(`  ${r.stale} vote(s) not counted: the page has changed since`);
       for (const w of r.wrong) console.log(`  you corrected ${w.criterion} ${w.n}x`);
       if (r.missed) console.log(`  you added ${r.missed} thing(s) it missed`);
       break;

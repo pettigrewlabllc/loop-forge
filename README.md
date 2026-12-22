@@ -130,9 +130,14 @@ A loop with `rubric:` in its contract gets a grader: a model reads each pair or 
 Model judges have known biases, so one read is never the whole grade:
 
 - **Both orders.** `grade-prompt --swap` asks again with the sides exchanged. A judge that flips when the sides flip was judging position, and that pair counts as unsure.
-- **A second family.** `grade-local --model qwen3:8b` (pages: `--pages --model qwen2.5vl:7b`) adds a vote from a local Ollama model, because judges favour writing from their own family. It runs offline.
+- **A second family.** `grade-local --model qwen3:8b` adds a vote from a local Ollama model, because judges favour writing from their own family. It runs offline.
 - **The script check.** Where the loop has one, a model verdict that contradicts it is flagged.
 - **Length.** `grade-report` counts how often the grader picked the longer side when it had the choice.
+
+Page loops need two more things:
+
+- **The version of the page.** Pages change after they're graded, so every vote and every answer of yours records the screenshot it was about. Once the page changes, old votes stop counting and `grade-pages-prompt --stale` writes a brief for just the pages that need a new read. Small movement, like an animated first screen, doesn't count as a change. Neither does a very small edit such as one word, so re-grade by hand after one of those. Set `looks_at: first-screen` in the contract if the question is only about the first screen.
+- **One plain question for a local model.** We gave two local vision models six screenshots, the whole rubric and "pass or fail?", and both passed all 50 checks. So a loop now writes its own `local_vote`, with what to `describe` first and one yes-or-no question to `ask`. Then run `grade-local <loops-root> <loop,loop> --pages --model qwen2.5vl:32b`. A loop without a `local_vote` gets no local vote. If you change the question, answers to the old one stop counting.
 
 `review-queue` decides what you see next: split votes, then grader against script check, then the rest. Until the grader agrees with you on 10 or more answers at 80% or better, you see everything, because that's how its agreement gets measured. After that, items where every vote agrees are left to it, except a fixed 1 in 10 spot check.
 

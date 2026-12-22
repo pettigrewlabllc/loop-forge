@@ -7,6 +7,7 @@ import { join, resolve, basename, extname, dirname } from 'node:path';
 import { createHash, randomInt } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import * as YAML from '../vendor/yaml.mjs';
+import { LOOKS, stamp } from './pages.mjs';
 import { SpecError } from './spec.mjs';
 
 export const KINDS = ['script', 'checked', 'judgment', 'outcome'];
@@ -43,6 +44,8 @@ export function loadLoop(dir) {
   if (c.rubric !== undefined && !(typeof c.rubric === 'string' && c.rubric.trim())) errors.push('rubric: path to the grading rubric, relative to the loop folder');
   if (c.examines !== undefined && !(typeof c.examines === 'string' && c.examines.trim())) errors.push('examines: the catalog name of an existing skill, agent or tool this loop puts through an exam, like skill:joel-voice or joel-voice');
   if (c.question !== undefined && !(typeof c.question === 'string' && c.question.trim())) errors.push('question: the yes-or-no question the owner answers when labelling a case, where yes means pass');
+  if (c.looks_at !== undefined && !LOOKS.includes(c.looks_at)) errors.push(`looks_at: what the question is about, one of ${LOOKS.join(', ')}`);
+  if (c.local_vote !== undefined && !(c.local_vote && ['describe', 'ask'].every((k) => typeof c.local_vote[k] === 'string' && c.local_vote[k].trim()))) errors.push('local_vote: { describe: what to write down first, ask: one yes-or-no question where yes means pass }');
   if (c.calls_per_case !== undefined && !(Number.isInteger(c.calls_per_case) && c.calls_per_case >= 0)) errors.push('calls_per_case: a whole number');
   if (c.verify !== undefined && typeof c.verify !== 'string') errors.push('verify: a shell command string');
   for (const k of ['consumes', 'produces']) if (c[k] !== undefined && !(Array.isArray(c[k]) && c[k].every((x) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(x)))) errors.push(`${k}: a list of named things, like [page-url, cta-box]`);
@@ -121,11 +124,12 @@ export function labelCase(loop, id, expect, split) {
   const sp = split ?? ((loop.holdout_cases ?? []).includes(id) ? 'holdout' : 'train');
   if (!SPLITS.includes(sp)) throw new SpecError(`split: one of ${SPLITS.join(', ')}`);
   const other = SPLITS.find((x) => x !== sp);
+  const seen = stamp(loop, id);   // which version of the page this answer is about
   for (const s of [sp, other]) {
     const p = join(loop.root, 'exam', `${s}.yaml`);
     const doc = existsSync(p) ? readYaml(p) : {};
     doc.cases = doc.cases ?? {};
-    if (s === sp) doc.cases[id] = { ...(doc.cases[id] ?? {}), expect };
+    if (s === sp) { const { seen: _old, ...was } = doc.cases[id] ?? {}; doc.cases[id] = { ...was, expect, ...(seen ? { seen } : {}) }; }
     else if (!(id in doc.cases)) continue;
     else delete doc.cases[id];
     writeFileSync(p, YAML.stringify(doc));

@@ -20,6 +20,8 @@ import { join } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
 import { listBatches, loadLabels, examCases, logEvent } from './loops.mjs';
+import { matcher } from './pages.mjs';
+import { askedOf } from './local-voter.mjs';
 
 export const RUBRIC_KINDS = ['error', 'taste'];
 
@@ -92,13 +94,14 @@ function consensusOf(values) {
   return set.length === 0 ? null : set.length === 1 ? set[0] : 'unsure';
 }
 
-// The loop's own script verdict on a page, from its newest run that has one.
-export function scriptVerdict(loop, id) {
+// The loop's own script verdict on a page, from its newest run that has one. A
+// run that measured a different version of the page says nothing about this one.
+export function scriptVerdict(loop, id, m = matcher(loop, id)) {
   const runs = join(loop.root, 'runs');
   if (!existsSync(runs)) return null;
   for (const r of readdirSync(runs).filter((d) => !d.startsWith('.')).sort().reverse()) {
     const f = join(runs, r, 'out', `${id}.json`);
-    if (existsSync(f)) { try { const v = JSON.parse(readFileSync(f, 'utf8')).verdict; if (v === 'pass' || v === 'fail') return v; } catch { /* not JSON */ } }
+    if (existsSync(f)) { try { const v = JSON.parse(readFileSync(f, 'utf8')).verdict; if (v === 'pass' || v === 'fail') return m.run(join(runs, r)) ? v : null; } catch { /* not JSON */ } }
   }
   return null;
 }
@@ -136,8 +139,16 @@ function pairStamped(loop) {
   for (const b of listBatches(loop)) for (const p of b.pairs) lists.push(votesOf(rows(join(b.dir, 'judge.jsonl')).filter((r) => r.pair === p.pair && !r.candidate)).map((r) => ({ voter: voterOf(r), value: r.pick })));
   return stampedOf(lists);
 }
+// A local model's page vote counts only while the loop still asks it that
+// question (local_vote in the contract): change the question and old votes go.
+function pageRows(loop) {
+  const asked = askedOf(loop);
+  return rows(join(gdir(loop), 'judge.jsonl')).filter((r) => !r.candidate && (!voterOf(r).startsWith('ollama:') || (asked && r.asked === asked)));
+}
+// Does the main grader still owe this page a read, as the page is now?
+export const needsGrade = (loop, id) => !pageState(loop, id).primary;
 function pageStamped(loop) {
-  const all = rows(join(gdir(loop), 'judge.jsonl')).filter((r) => !r.candidate);
+  const all = pageRows(loop);
   return stampedOf(examCases(loop).map((id) => votesOf(all.filter((r) => r.case === id)).map((r) => ({ voter: voterOf(r), value: r.verdict }))));
 }
 
@@ -151,13 +162,18 @@ function pairState(loop, b, p, stamped = pairStamped(loop)) {
   const script = scriptSideOf(loop, p);
   return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script), longer: longerOf(p) };
 }
-function pageState(loop, id, stamped = pageStamped(loop)) {
-  const votes = votesOf(rows(join(gdir(loop), 'judge.jsonl')).filter((r) => r.case === id && !r.candidate));
+// ref: the version of the page to judge by (a label's "seen"); otherwise the
+// page as it is now. Votes about any other version are left out and counted.
+function pageState(loop, id, stamped = pageStamped(loop), ref = null) {
+  const m = matcher(loop, id, ref);
+  const mine = pageRows(loop).filter((r) => r.case === id);
+  const votes = votesOf(mine.filter((r) => m.seen(r.seen)));
+  const stale = votesOf(mine).length - votes.length;
   const primary = votes.find(isPrimary) ?? null;
   const model = votes.map((r) => ({ voter: voterOf(r), verdict: r.verdict, set_aside: stamped.has(voterOf(r)) }));
   const consensus = consensusOf(model.filter((v) => !v.set_aside).map((v) => v.verdict));
-  const script = scriptVerdict(loop, id);
-  return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script) };
+  const script = scriptVerdict(loop, id, m);
+  return { stale, primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script) };
 }
 
 const notesOf = (row, rubric, corrected) => {
@@ -200,7 +216,7 @@ export function recordCorrection(loop, batch, pair, { note = null, right }) {
 // stays hidden until he has labelled that page.
 const gdir = (loop) => join(loop.root, 'grader');
 const labelOf = (loop, id) => {
-  for (const sp of ['train', 'holdout']) { const l = loadLabels(loop, sp)[id]; if (l) return l.expect; }
+  for (const sp of ['train', 'holdout']) { const l = loadLabels(loop, sp)[id]; if (l) return l; }
   return null;
 };
 
@@ -217,9 +233,10 @@ export function validateCaseRow(row, rubric, loop) {
 }
 
 export function judgeForCase(loop, id, rubric = null) {
-  const owner = labelOf(loop, id);
-  if (!owner) throw new SpecError('answer first: the grader stays hidden until you have');
-  const st = pageState(loop, id);
+  const lab = labelOf(loop, id);
+  if (!lab) throw new SpecError('answer first: the grader stays hidden until you have');
+  const owner = lab.expect;
+  const st = pageState(loop, id, undefined, lab.seen);
   if (!st.primary && !st.votes.length) return null;
   const corrected = rows(join(gdir(loop), 'corrections.jsonl')).filter((c) => c.case === id);
   const verdict = st.primary ? st.primary.verdict : st.consensus;
@@ -240,7 +257,8 @@ export function recordCaseCorrection(loop, id, { note = null, right }) {
 }
 
 // One brief for several page loops at once, so the grader looks at each page
-// once and answers every question about it. pages: [{ id, url, shot, full, tiles }].
+// once and answers every question about it. pages: [{ id, url, shot, full, tiles, seen }];
+// seen is the version stamp each answer must carry.
 // candidate: write to grader/candidates/<name>.jsonl instead (for the gate).
 export function gradePagesPrompt(loops, rubric, pages, { candidate = null } = {}) {
   const out = (l) => (candidate ? join(gdir(l), 'candidates', `${candidate}.jsonl`) : join(gdir(l), 'judge.jsonl'));
@@ -256,13 +274,13 @@ export function gradePagesPrompt(loops, rubric, pages, { candidate = null } = {}
     ...loops.map((l) => `- ${l.name}: ${l.question ?? l.purpose}`),
     '',
     '## Pages',
-    ...pages.map((p) => `- ${p.id}${p.url ? ` (${p.url})` : ''}: first phone screen ${p.shot ?? 'missing'}`
+    ...pages.map((p) => `- ${p.id}${p.url ? ` (${p.url})` : ''}${p.seen ? ` [seen ${p.seen}]` : ''}: first phone screen ${p.shot ?? 'missing'}`
       + (p.tiles?.length ? `; whole page top to bottom in ${p.tiles.length} phone-height slices (each overlaps the next by about 80px): ${p.tiles.join(', ')}` : p.full ? `; whole page ${p.full} (one tall image; it will shrink when read, so judge fine spacing with care)` : '')),
     '',
     '## Output',
     'For each question, append one JSON line per page to that question\'s file (create the folder if missing):',
     ...loops.map((l) => `- ${l.name}: ${out(l)}`),
-    `{"case":"<page id>","verdict":"pass|fail","why":"one sentence","notes":[{"criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<where on the page>"}]${candidate ? `,"candidate":"${candidate}"` : ''}}`,
+    `{"case":"<page id>","seen":"<the code after 'seen' for that page, copied exactly>","verdict":"pass|fail","why":"one sentence","notes":[{"criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<where on the page>"}]${candidate ? `,"candidate":"${candidate}"` : ''}}`,
     'Use only rubric ids from the list. Do not edit any other file.',
   ];
   return L.join('\n');
@@ -274,7 +292,7 @@ export function gradePagesPrompt(loops, rubric, pages, { candidate = null } = {}
 // those always go to the owner anyway. longer_pick shows whether the grader
 // leans to the longer side (verbosity bias): near 1.0 on many pairs is a warning.
 export function gradeReport(loop) {
-  let compared = 0, agree = 0, cCompared = 0, cAgree = 0, unsure = 0, longerN = 0, longerPicked = 0, missed = 0;
+  let compared = 0, agree = 0, cCompared = 0, cAgree = 0, unsure = 0, longerN = 0, longerPicked = 0, missed = 0, stale = 0;
   const wrong = {}, byVoter = {};
   const tallyVoters = (votes, ownerVal, key) => { for (const v of votes) { if (v.set_aside) continue; const t = (byVoter[v.voter + (v.swapped ? ' swapped' : '')] ??= { compared: 0, agree: 0 }); t.compared++; if (v[key] === ownerVal) t.agree++; } };
   const ps = pairStamped(loop), gs = pageStamped(loop);
@@ -300,9 +318,10 @@ export function gradeReport(loop) {
   }
   const prim = {};
   for (const id of examCases(loop)) {
-    const st = pageState(loop, id, gs);
+    const lab = labelOf(loop, id), o = lab?.expect;
+    stale += pageState(loop, id, gs).stale;
+    const st = pageState(loop, id, gs, lab?.seen);
     if (st.primary) prim[id] = st.primary;
-    const o = labelOf(loop, id);
     if (!o) continue;
     if (st.primary) { compared++; if (st.primary.verdict === o) agree++; }
     if (st.consensus === 'unsure') unsure++;
@@ -320,6 +339,7 @@ export function gradeReport(loop) {
     trusted: cCompared >= 10 && cAgree / cCompared >= 0.8,
     voters: byVoter,
     set_aside: [...new Set([...ps, ...gs])],
+    stale,   // votes on a page that has changed since
     longer_pick: longerN ? { picked_longer: longerPicked, of: longerN } : null,
     wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]).map(([criterion, n]) => ({ criterion, n })), missed,
   };
@@ -370,8 +390,13 @@ export function gate(loop, name, { apply = false, note = null } = {}) {
   const pcand = Object.fromEntries(rows(join(gdir(loop), 'candidates', `${name}.jsonl`)).map((r) => [r.case, r]));
   const pcorr = new Set(rows(join(gdir(loop), 'corrections.jsonl')).map((c) => c.case));
   for (const id of examCases(loop)) {
-    const o = labelOf(loop, id);
+    const lab = labelOf(loop, id), o = lab?.expect;
     if (!o) continue;
+    // An answer about an older version of the page can't test a grader that
+    // only gets to see the page as it is now.
+    const m = matcher(loop, id);
+    if (lab.seen && !m.seen(lab.seen)) continue;
+    if (pcand[id] && !m.seen(pcand[id].seen)) delete pcand[id];
     const cur = pageState(loop, id).primary;
     items.push({ id, owner: o, cur: cur?.verdict ?? null, cand: pcand[id]?.verdict ?? null, corrected: pcorr.has(id), row: pcand[id], file: join(gdir(loop), 'judge.jsonl') });
   }

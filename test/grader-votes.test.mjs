@@ -23,6 +23,9 @@ function pairsLoop(n = 6) {
   const rp = join(root, 'r.yaml'); writeFileSync(rp, RUBRIC);
   return { dir, loop: L.loadLoop(dir), rubric: G.loadRubric(rp), judge: join(dir, 'pairs', 'b1', 'judge.jsonl') };
 }
+// A loop that asks a local model one page question, and that question's stamp.
+const ASKS = "local_vote: { describe: 'List the buttons.', ask: 'Is it whole?' }\n";
+const asks = (dir) => { appendFileSync(join(dir, 'contract.yaml'), '\n' + ASKS); return V.askedOf(L.loadLoop(dir)); };
 const put = (f, r) => appendFileSync(f, JSON.stringify(r) + '\n');
 
 test('votes: a swapped vote is flipped back; disagreement makes it unsure; longer side is flagged', () => {
@@ -100,7 +103,7 @@ test('page votes: a script check that disagrees with all model votes puts the pa
   mkdirSync(join(dir, 'runs', 'r1', 'out'), { recursive: true }); writeFileSync(join(dir, 'runs', 'r1', 'out', 'a.json'), JSON.stringify({ verdict: 'fail' }));
   mkdirSync(join(dir, 'grader'), { recursive: true });
   put(join(dir, 'grader', 'judge.jsonl'), { case: 'a', verdict: 'pass', notes: [] });
-  put(join(dir, 'grader', 'judge.jsonl'), { case: 'a', verdict: 'pass', voter: 'ollama:qwen2.5vl:7b' });
+  put(join(dir, 'grader', 'judge.jsonl'), { case: 'a', verdict: 'pass', voter: 'ollama:qwen2.5vl:7b', asked: asks(dir) });
   const loop = L.loadLoop(dir);
   const q = G.reviewQueue(loop);
   assert.equal(q.items[0].reason, 'grader vs check');
@@ -146,11 +149,12 @@ test('a voter that says the same thing every time is set aside, out of the conse
   const dir = L.scaffold(join(root, 'pages'), { kind: 'script', purpose: 'Good page?' });
   const j = join(dir, 'grader', 'judge.jsonl');
   mkdirSync(join(dir, 'grader'), { recursive: true });
+  const asked = asks(dir);
   for (let i = 0; i < 10; i++) {
     mkdirSync(join(dir, 'exam', 'cases', `p${i}`), { recursive: true });
     writeFileSync(join(dir, 'exam', 'cases', `p${i}`, 'page.yaml'), 'url: https://x\n');
     put(j, { case: `p${i}`, verdict: i < 5 ? 'pass' : 'fail', notes: [] });
-    put(j, { case: `p${i}`, verdict: 'pass', voter: 'ollama:yes-man' });
+    put(j, { case: `p${i}`, verdict: 'pass', voter: 'ollama:yes-man', asked });
   }
   const loop = L.loadLoop(dir);
   const q = G.reviewQueue(loop);

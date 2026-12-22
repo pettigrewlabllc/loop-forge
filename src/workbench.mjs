@@ -7,6 +7,7 @@ import { extname, join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { networkInterfaces, homedir } from 'node:os';
 import * as L from './loops.mjs';
+import { currentCapture, matcher } from './pages.mjs';
 import * as G from './grader.mjs';
 import { runsFor } from './spans.mjs';
 
@@ -72,18 +73,15 @@ const CASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export function latestFinding(loop, id) {
   const out = { found: null, shot: null, full: null, tiles: [] };
   if (!CASE_ID.test(id)) return out;
+  const cap = currentCapture(loop, id);
+  if (cap) Object.assign(out, { shot: cap.shot, full: cap.full, tiles: cap.tiles });
   const runs = join(loop.root, 'runs');
   if (!existsSync(runs)) return out;
   for (const r of readdirSync(runs).filter((d) => !d.startsWith('.')).sort().reverse()) {
-    if (!out.found) {
-      const f = join(runs, r, 'out', `${id}.json`);
-      if (existsSync(f)) { try { const j = JSON.parse(readFileSync(f, 'utf8')); out.found = { verdict: j.verdict ?? null, why: j.why ?? null, box: j.box ?? null }; } catch { /* not JSON */ } }
-    }
-    if (!out.shot) { const p = join(runs, r, 'shots', `${id}.png`); if (existsSync(p)) out.shot = p; }
-    if (!out.full) { const p = join(runs, r, 'shots', `${id}-full.png`); if (existsSync(p)) out.full = p; }
-    // Phone-height slices of the whole page, newest run that has them.
-    if (!out.tiles.length) { const d = join(runs, r, 'shots'); if (existsSync(d)) out.tiles = readdirSync(d).filter((f) => f.startsWith(`${id}-full-`) && /-full-\d+\.png$/.test(f)).sort().map((f) => join(d, f)); }
-    if (out.found && out.shot && out.full && out.tiles.length) break;
+    const f = join(runs, r, 'out', `${id}.json`);
+    if (!existsSync(f)) continue;
+    // The box is drawn on the screenshot, so it has to be from the same page.
+    try { const j = JSON.parse(readFileSync(f, 'utf8')); out.found = { verdict: j.verdict ?? null, why: j.why ?? null, box: matcher(loop, id).run(join(runs, r)) ? j.box ?? null : null }; break; } catch { /* not JSON */ }
   }
   return out;
 }
