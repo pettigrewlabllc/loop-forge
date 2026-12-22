@@ -14,11 +14,12 @@
 // A rubric is YAML with a domain and a list of lines, each a yes/no question
 // (yes = good), marked error (a mistake anyone sees once pointed out) or taste
 // (craft a trained eye sees), and citing where it came from.
-import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, appendFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import * as YAML from '../vendor/yaml.mjs';
 import { SpecError } from './spec.mjs';
-import { listBatches, loadLabels, examCases } from './loops.mjs';
+import { listBatches, loadLabels, examCases, logEvent } from './loops.mjs';
 
 export const RUBRIC_KINDS = ['error', 'taste'];
 
@@ -66,18 +67,96 @@ const batchOf = (loop, batch) => {
   return b;
 };
 
+// ---------- votes ----------
+// Every grade is a vote with a voter: 'claude' (the main grader, sides as
+// shown), 'claude-swapped' (same model, sides swapped, so position bias shows
+// as a split), 'ollama:<model>' (a different model family, against
+// self-preference), or the loop's own script check. A swapped row is written in
+// the terms the voter saw and flipped back here. Model votes that disagree make
+// the result unsure, which always goes to the owner. (LLM-as-judge: GPT-4 kept
+// its verdict on a swap 65% of the time, an older Claude 24%.)
+const FLIP = { left: 'right', right: 'left', tie: 'tie' };
+const voterOf = (r) => r.voter ?? 'claude';
+const isPrimary = (r) => voterOf(r) === 'claude' && !r.swapped;
+const normPick = (r) => (r.swapped ? FLIP[r.pick] : r.pick);
+
+// Latest vote per voter+order for one item.
+function votesOf(list) {
+  const by = {};
+  for (const r of list) by[`${voterOf(r)}|${r.swapped ? 1 : 0}`] = r;
+  return Object.values(by);
+}
+function consensusOf(values) {
+  const set = [...new Set(values.filter(Boolean))];
+  return set.length === 0 ? null : set.length === 1 ? set[0] : 'unsure';
+}
+
+// The loop's own script verdict on a page, from its newest run that has one.
+export function scriptVerdict(loop, id) {
+  const runs = join(loop.root, 'runs');
+  if (!existsSync(runs)) return null;
+  for (const r of readdirSync(runs).filter((d) => !d.startsWith('.')).sort().reverse()) {
+    const f = join(runs, r, 'out', `${id}.json`);
+    if (existsSync(f)) { try { const v = JSON.parse(readFileSync(f, 'utf8')).verdict; if (v === 'pass' || v === 'fail') return v; } catch { /* not JSON */ } }
+  }
+  return null;
+}
+// For a pair: the side the hard checks prefer, when exactly one side failed them.
+function scriptSideOf(loop, p) {
+  const status = (side) => {
+    const f = join(loop.root, 'runs', side.run, 'score.json');
+    if (!existsSync(f)) return null;
+    try { return JSON.parse(readFileSync(f, 'utf8')).cases?.find((c) => c.case === p.case)?.status ?? null; } catch { return null; }
+  };
+  const l = status(p.left), r = status(p.right);
+  if (!l || !r || l === r) return null;
+  return l === 'pass' ? 'left' : r === 'pass' ? 'right' : null;
+}
+const lengthOf = (side) => { try { return readFileSync(side.file, 'utf8').trim().length; } catch { return null; } };
+function longerOf(p) {
+  const l = lengthOf(p.left), r = lengthOf(p.right);
+  if (!l || !r) return null;
+  return l / r >= 1.3 ? 'left' : r / l >= 1.3 ? 'right' : null;
+}
+
+// Everything known about one pair's grading, before or after the owner picks.
+function pairState(loop, b, p) {
+  const all = rows(join(b.dir, 'judge.jsonl')).filter((r) => r.pair === p.pair);
+  const votes = votesOf(all.filter((r) => !r.candidate));
+  const primary = votes.find(isPrimary) ?? null;
+  const model = votes.map((r) => ({ voter: voterOf(r), swapped: !!r.swapped, pick: normPick(r) }));
+  const consensus = consensusOf(model.map((v) => v.pick));
+  const script = scriptSideOf(loop, p);
+  return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script), longer: longerOf(p) };
+}
+function pageState(loop, id) {
+  const votes = votesOf(rows(join(gdir(loop), 'judge.jsonl')).filter((r) => r.case === id && !r.candidate));
+  const primary = votes.find(isPrimary) ?? null;
+  const model = votes.map((r) => ({ voter: voterOf(r), verdict: r.verdict }));
+  const consensus = consensusOf(model.map((v) => v.verdict));
+  const script = scriptVerdict(loop, id);
+  return { primary, votes: model, consensus, script, vsScript: !!(script && consensus && consensus !== 'unsure' && consensus !== script) };
+}
+
+const notesOf = (row, rubric, corrected) => {
+  const lines = rubric ? Object.fromEntries(rubric.criteria.map((c) => [c.id, c])) : {};
+  return (row?.notes ?? []).map((n, i) => ({ ...n, i, says: lines[n.criterion]?.says ?? n.criterion, kind: lines[n.criterion]?.kind ?? null, corrected: corrected.find((c) => c.note === i)?.right ?? null }));
+};
+
 // The grader's read of one pair, only once the owner has picked it.
 export function judgeFor(loop, batch, pair, rubric = null) {
   const b = batchOf(loop, batch);
   if (!b.picks.some((p) => p.pair === pair)) throw new SpecError('pick first: the grader stays hidden until you have chosen');
-  const row = rows(join(b.dir, 'judge.jsonl')).filter((r) => r.pair === pair).at(-1) ?? null;
-  if (!row) return null;
-  const owner = b.picks.filter((p) => p.pair === pair).at(-1).pick;
-  const lines = rubric ? Object.fromEntries(rubric.criteria.map((c) => [c.id, c])) : {};
+  const p = b.pairs.find((x) => x.pair === pair);
+  const st = pairState(loop, b, p);
+  if (!st.primary && !st.votes.length) return null;
+  const owner = b.picks.filter((x) => x.pair === pair).at(-1).pick;
   const corrected = rows(join(b.dir, 'corrections.jsonl')).filter((c) => c.pair === pair);
+  const pick = st.primary ? st.primary.pick : st.consensus;
   return {
-    pair, pick: row.pick, owner, agrees: row.pick === owner, why: row.why ?? null,
-    notes: (row.notes ?? []).map((n, i) => ({ ...n, i, says: lines[n.criterion]?.says ?? n.criterion, kind: lines[n.criterion]?.kind ?? null, corrected: corrected.find((c) => c.note === i)?.right ?? null })),
+    pair, pick, owner, agrees: pick === owner, why: st.primary?.why ?? null,
+    votes: st.votes, consensus: st.consensus, script: st.script, longer: st.longer,
+    notes: notesOf(st.primary, rubric, corrected),
     missed: corrected.filter((c) => c.note === null).map((c) => c.right),
   };
 }
@@ -118,13 +197,14 @@ export function validateCaseRow(row, rubric, loop) {
 export function judgeForCase(loop, id, rubric = null) {
   const owner = labelOf(loop, id);
   if (!owner) throw new SpecError('answer first: the grader stays hidden until you have');
-  const row = rows(join(gdir(loop), 'judge.jsonl')).filter((r) => r.case === id).at(-1) ?? null;
-  if (!row) return null;
-  const lines = rubric ? Object.fromEntries(rubric.criteria.map((c) => [c.id, c])) : {};
+  const st = pageState(loop, id);
+  if (!st.primary && !st.votes.length) return null;
   const corrected = rows(join(gdir(loop), 'corrections.jsonl')).filter((c) => c.case === id);
+  const verdict = st.primary ? st.primary.verdict : st.consensus;
   return {
-    case: id, verdict: row.verdict, owner, agrees: row.verdict === owner, why: row.why ?? null,
-    notes: (row.notes ?? []).map((n, i) => ({ ...n, i, says: lines[n.criterion]?.says ?? n.criterion, kind: lines[n.criterion]?.kind ?? null, corrected: corrected.find((c) => c.note === i)?.right ?? null })),
+    case: id, verdict, owner, agrees: verdict === owner, why: st.primary?.why ?? null,
+    votes: st.votes, consensus: st.consensus, script: st.script,
+    notes: notesOf(st.primary, rubric, corrected),
     missed: corrected.filter((c) => c.note === null).map((c) => c.right),
   };
 }
@@ -138,8 +218,10 @@ export function recordCaseCorrection(loop, id, { note = null, right }) {
 }
 
 // One brief for several page loops at once, so the grader looks at each page
-// once and answers every question about it. pages: [{ id, url, shot, full }].
-export function gradePagesPrompt(loops, rubric, pages) {
+// once and answers every question about it. pages: [{ id, url, shot, full, tiles }].
+// candidate: write to grader/candidates/<name>.jsonl instead (for the gate).
+export function gradePagesPrompt(loops, rubric, pages, { candidate = null } = {}) {
+  const out = (l) => (candidate ? join(gdir(l), 'candidates', `${candidate}.jsonl`) : join(gdir(l), 'judge.jsonl'));
   const L = [
     'You are grading web pages. For each page, look at its screenshots (Read the image files), then answer each question below with pass (yes) or fail (no).',
     'Judge only what the screenshots show. Do not open the live site or any other file.',
@@ -156,51 +238,157 @@ export function gradePagesPrompt(loops, rubric, pages) {
       + (p.tiles?.length ? `; whole page top to bottom in ${p.tiles.length} phone-height slices (each overlaps the next by about 80px): ${p.tiles.join(', ')}` : p.full ? `; whole page ${p.full} (one tall image; it will shrink when read, so judge fine spacing with care)` : '')),
     '',
     '## Output',
-    'For each question, append one JSON line per page to that question\'s file:',
-    ...loops.map((l) => `- ${l.name}: ${join(gdir(l), 'judge.jsonl')}`),
-    '{"case":"<page id>","verdict":"pass|fail","why":"one sentence","notes":[{"criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<where on the page>"}]}',
-    'Use only rubric ids from the list. Create the folder if missing. Do not edit any other file.',
+    'For each question, append one JSON line per page to that question\'s file (create the folder if missing):',
+    ...loops.map((l) => `- ${l.name}: ${out(l)}`),
+    `{"case":"<page id>","verdict":"pass|fail","why":"one sentence","notes":[{"criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<where on the page>"}]${candidate ? `,"candidate":"${candidate}"` : ''}}`,
+    'Use only rubric ids from the list. Do not edit any other file.',
   ];
   return L.join('\n');
 }
 
-// Agreement on picks, and the rubric lines the owner corrected most.
+// ---------- agreement ----------
+// Agreement is measured on the main grader (primary) and on the consensus of
+// all model votes; trust uses the consensus, leaving out the unsure ones, since
+// those always go to the owner anyway. longer_pick shows whether the grader
+// leans to the longer side (verbosity bias): near 1.0 on many pairs is a warning.
 export function gradeReport(loop) {
-  let compared = 0, agree = 0;
-  const wrong = {};
-  let missed = 0;
+  let compared = 0, agree = 0, cCompared = 0, cAgree = 0, unsure = 0, longerN = 0, longerPicked = 0, missed = 0;
+  const wrong = {}, byVoter = {};
+  const tallyVoters = (votes, ownerVal, key) => { for (const v of votes) { const t = (byVoter[v.voter + (v.swapped ? ' swapped' : '')] ??= { compared: 0, agree: 0 }); t.compared++; if (v[key] === ownerVal) t.agree++; } };
   for (const b of listBatches(loop)) {
     const owner = Object.fromEntries(b.picks.map((p) => [p.pair, p.pick]));
-    const judge = rows(join(b.dir, 'judge.jsonl'));
-    const last = Object.fromEntries(judge.map((r) => [r.pair, r]));
-    for (const [pair, r] of Object.entries(last)) if (owner[pair]) { compared++; if (owner[pair] === r.pick) agree++; }
+    const prim = {};
+    for (const p of b.pairs) {
+      const st = pairState(loop, b, p);
+      if (st.primary) prim[p.pair] = st.primary;
+      if (st.longer && st.primary && st.primary.pick !== 'tie') { longerN++; if (st.primary.pick === st.longer) longerPicked++; }
+      const o = owner[p.pair];
+      if (!o) continue;
+      if (st.primary) { compared++; if (st.primary.pick === o) agree++; }
+      if (st.consensus === 'unsure') unsure++;
+      else if (st.consensus) { cCompared++; if (st.consensus === o) cAgree++; }
+      tallyVoters(st.votes, o, 'pick');
+    }
     for (const c of rows(join(b.dir, 'corrections.jsonl'))) {
       if (c.note === null) { missed++; continue; }
-      const n = last[c.pair]?.notes?.[c.note];
+      const n = prim[c.pair]?.notes?.[c.note];
       if (n) wrong[n.criterion] = (wrong[n.criterion] ?? 0) + 1;
     }
   }
-  // Page mode: the grader's verdict against the owner's label for each page.
-  const pageRows = Object.fromEntries(rows(join(gdir(loop), 'judge.jsonl')).map((r) => [r.case, r]));
-  for (const [id, r] of Object.entries(pageRows)) { const o = labelOf(loop, id); if (o) { compared++; if (o === r.verdict) agree++; } }
+  const prim = {};
+  for (const id of examCases(loop)) {
+    const st = pageState(loop, id);
+    if (st.primary) prim[id] = st.primary;
+    const o = labelOf(loop, id);
+    if (!o) continue;
+    if (st.primary) { compared++; if (st.primary.verdict === o) agree++; }
+    if (st.consensus === 'unsure') unsure++;
+    else if (st.consensus) { cCompared++; if (st.consensus === o) cAgree++; }
+    tallyVoters(st.votes, o, 'verdict');
+  }
   for (const c of rows(join(gdir(loop), 'corrections.jsonl'))) {
     if (c.note === null) { missed++; continue; }
-    const n = pageRows[c.case]?.notes?.[c.note];
+    const n = prim[c.case]?.notes?.[c.note];
     if (n) wrong[n.criterion] = (wrong[n.criterion] ?? 0) + 1;
   }
-  return { compared, agree, agreement: compared ? agree / compared : null, trusted: compared >= 10 && agree / compared >= 0.8, wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]).map(([criterion, n]) => ({ criterion, n })), missed };
+  return {
+    compared, agree, agreement: compared ? agree / compared : null,
+    consensus: { compared: cCompared, agree: cAgree, agreement: cCompared ? cAgree / cCompared : null, unsure },
+    trusted: cCompared >= 10 && cAgree / cCompared >= 0.8,
+    voters: byVoter,
+    longer_pick: longerN ? { picked_longer: longerPicked, of: longerN } : null,
+    wrong: Object.entries(wrong).sort((a, b) => b[1] - a[1]).map(([criterion, n]) => ({ criterion, n })), missed,
+  };
+}
+
+// ---------- the review queue ----------
+// What the owner should look at next, most informative first. Until the grader
+// is trusted on this loop he sees everything (that is how trust gets measured).
+// Once trusted, items where every vote agrees and the script check doesn't
+// object are left to the grader, except a fixed 1 in 10 audit, chosen by hash
+// so it can't be gamed by what the grader said.
+const REASONS = ['votes split', 'grader vs check', 'no grader read', 'spot check'];
+export const isAudit = (loop, id) => parseInt(createHash('sha256').update(`${loop.name}:${id}`).digest('hex').slice(0, 8), 16) % 10 === 0;
+export function reviewQueue(loop) {
+  const trusted = gradeReport(loop).trusted;
+  const items = [];
+  const reasonOf = (st, id) => (st.consensus === 'unsure' ? 'votes split' : st.vsScript ? 'grader vs check' : !st.consensus ? 'no grader read' : isAudit(loop, id) ? 'spot check' : null);
+  for (const b of listBatches(loop)) for (const p of b.pending) { const st = pairState(loop, b, p); const reason = reasonOf(st, `${b.batch}/${p.pair}`); items.push({ kind: 'pair', batch: b.batch, pair: p.pair, case: p.case, reason, consensus: st.consensus }); }
+  const labelled = new Set([...Object.keys(loadLabels(loop, 'train')), ...Object.keys(loadLabels(loop, 'holdout'))]);
+  for (const id of examCases(loop).filter((x) => !labelled.has(x))) { const st = pageState(loop, id); items.push({ kind: 'case', case: id, reason: reasonOf(st, id), consensus: st.consensus }); }
+  for (const it of items) it.show = !trusted || it.reason !== null;
+  items.sort((a, b) => (REASONS.indexOf(a.reason) + 1 || 9) - (REASONS.indexOf(b.reason) + 1 || 9));
+  return { trusted, items, shown: items.filter((i) => i.show).length, left_to_grader: items.filter((i) => !i.show).length };
+}
+
+// ---------- the evidence gate ----------
+// A change to the grader (its prompt, a rubric line, worked examples) is a
+// candidate: it re-grades everything the owner has already answered, into
+// candidates/<name>.jsonl. It is accepted only if, on that evidence, it agrees
+// with the owner at least as often as the current grader, and it gets no item
+// wrong that the owner corrected and the current grader now gets right.
+// Nothing is changed on the model's own say-so: without owner evidence there
+// is nothing to gate on (cannot-self-correct; Skill-V's gate: 95.3 vs 75.0).
+export const GATE_MIN = 5;
+export function gate(loop, name, { apply = false, note = null } = {}) {
+  const items = [];
+  for (const b of listBatches(loop)) {
+    const owner = Object.fromEntries(b.picks.map((p) => [p.pair, p.pick]));
+    const cand = Object.fromEntries(rows(join(b.dir, 'candidates', `${name}.jsonl`)).map((r) => [r.pair, r]));
+    const corrected = new Set(rows(join(b.dir, 'corrections.jsonl')).map((c) => c.pair));
+    for (const p of b.pairs) {
+      if (!owner[p.pair]) continue;
+      const cur = pairState(loop, b, p).primary;
+      items.push({ id: `${b.batch}/${p.pair}`, owner: owner[p.pair], cur: cur ? normPick(cur) : null, cand: cand[p.pair] ? normPick(cand[p.pair]) : null, corrected: corrected.has(p.pair), row: cand[p.pair], file: join(b.dir, 'judge.jsonl') });
+    }
+  }
+  const pcand = Object.fromEntries(rows(join(gdir(loop), 'candidates', `${name}.jsonl`)).map((r) => [r.case, r]));
+  const pcorr = new Set(rows(join(gdir(loop), 'corrections.jsonl')).map((c) => c.case));
+  for (const id of examCases(loop)) {
+    const o = labelOf(loop, id);
+    if (!o) continue;
+    const cur = pageState(loop, id).primary;
+    items.push({ id, owner: o, cur: cur?.verdict ?? null, cand: pcand[id]?.verdict ?? null, corrected: pcorr.has(id), row: pcand[id], file: join(gdir(loop), 'judge.jsonl') });
+  }
+  const missing = items.filter((i) => !i.cand).map((i) => i.id);
+  const curAgree = items.filter((i) => i.cur === i.owner).length;
+  const candAgree = items.filter((i) => i.cand === i.owner).length;
+  const regressed = items.filter((i) => i.cur === i.owner && i.cand !== i.owner).map((i) => i.id);
+  const fixed = items.filter((i) => i.cur !== i.owner && i.cand === i.owner).map((i) => i.id);
+  const regressedCorrected = items.filter((i) => i.corrected && i.cur === i.owner && i.cand !== i.owner).map((i) => i.id);
+  let verdict, why;
+  if (items.length < GATE_MIN) { verdict = 'not enough evidence'; why = `${items.length} answered by the owner; the gate needs ${GATE_MIN}`; }
+  else if (missing.length) { verdict = 'rejected'; why = `the candidate skipped ${missing.length} answered item(s): it must re-grade all of them`; }
+  else if (candAgree < curAgree) { verdict = 'rejected'; why = `agrees with the owner on ${candAgree} of ${items.length}, the current grader on ${curAgree}`; }
+  else if (regressedCorrected.length) { verdict = 'rejected'; why = `gets wrong ${regressedCorrected.length} item(s) the owner corrected that the current grader gets right`; }
+  else { verdict = 'accepted'; why = `agrees on ${candAgree} of ${items.length} (current ${curAgree}); fixes ${fixed.length}, regresses ${regressed.length}`; }
+  const res = { candidate: name, verdict, why, items: items.length, current: curAgree, candidate_agree: candAgree, fixed, regressed, missing };
+  if (verdict !== 'not enough evidence') logEvent(loop, { event: verdict === 'accepted' ? 'grader-revised' : 'gate-rejected', candidate: name, current: curAgree, candidate_agree: candAgree, of: items.length, applied: apply && verdict === 'accepted', note });
+  if (apply && verdict === 'accepted') {
+    // The accepted candidate becomes the main grader's latest read on every item it covered.
+    for (const i of items) { const { candidate: _c, ...r } = i.row; appendFileSync(i.file, JSON.stringify({ ...r, revised: name }) + '\n'); }
+    const others = [];
+    for (const b of listBatches(loop)) for (const r of rows(join(b.dir, 'candidates', `${name}.jsonl`))) if (!items.some((i) => i.id === `${b.batch}/${r.pair}`)) others.push([join(b.dir, 'judge.jsonl'), r]);
+    for (const r of Object.values(pcand)) if (!items.some((i) => i.id === r.case)) others.push([join(gdir(loop), 'judge.jsonl'), r]);
+    for (const [f, r0] of others) { const { candidate: _c, ...r } = r0; appendFileSync(f, JSON.stringify({ ...r, revised: name }) + '\n'); }
+  }
+  return res;
 }
 
 // The brief a grader agent works from: the rubric, then every pair, then the
 // exact output it must append. Texts are read from the batch's own files.
-export function gradePrompt(loop, batch, rubric, { brief = null } = {}) {
+// swap: present every pair with its sides exchanged (the second-order vote).
+// candidate: write to candidates/<name>.jsonl instead (for the gate).
+export function gradePrompt(loop, batch, rubric, { brief = null, swap = false, candidate = null, extra = null } = {}) {
+  if (swap && candidate) throw new SpecError('a gate candidate is graded with sides as shown; run the swapped vote separately');
   const b = batchOf(loop, batch);
   const text = (side) => readFileSync(side.file, 'utf8');
   const L = [
     `You are grading blind pairs for "${loop.name}". For each pair, read both sides, check each against the rubric, and pick the better one: left, right, or tie.`,
-    'Neither side is labelled; do not guess which made which. Judge only what is on the page.',
+    'Neither side is labelled; do not guess which made which. Judge only what is on the page. Do not prefer a side for being longer.',
     'For every rubric line that applies to a pair, note yes (good), no (a problem) or n/a for each side, with the exact words or spot as evidence. Skip lines that clearly do not apply.',
     'Errors outweigh taste: a side with a real error loses to one without, unless both have one.',
+    ...(extra ? ['', extra.trim()] : []),
     '',
     `## Rubric (${rubric.domain})`,
     ...rubric.criteria.map((c) => `- ${c.id} [${c.kind}]: ${c.says}`),
@@ -209,11 +397,13 @@ export function gradePrompt(loop, batch, rubric, { brief = null } = {}) {
   ];
   for (const p of b.pairs) {
     const caseBrief = brief ? brief(p.case) : null;
-    L.push('', `### ${p.pair} (case ${p.case})`, ...(caseBrief ? ['Brief:', caseBrief.trim()] : []), 'LEFT:', text(p.left).trim(), 'RIGHT:', text(p.right).trim());
+    const [a, z] = swap ? [p.right, p.left] : [p.left, p.right];
+    L.push('', `### ${p.pair} (case ${p.case})`, ...(caseBrief ? ['Brief:', caseBrief.trim()] : []), 'LEFT:', text(a).trim(), 'RIGHT:', text(z).trim());
   }
+  const fixed = [swap ? '"voter":"claude","swapped":true' : null, candidate ? `"candidate":"${candidate}"` : null].filter(Boolean).join(',');
   L.push('', '## Output',
-    `Append one JSON line per pair to ${join(b.dir, 'judge.jsonl')}, exactly:`,
-    '{"pair":"<id>","pick":"left|right|tie","why":"one sentence","notes":[{"side":"left|right","criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<quote or spot>"}]}',
-    'Use only rubric ids from the list. Do not edit any other file.');
+    `Append one JSON line per pair to ${candidate ? join(b.dir, 'candidates', `${candidate}.jsonl`) + ' (create the folder if missing)' : join(b.dir, 'judge.jsonl')}, exactly:`,
+    `{"pair":"<id>","pick":"left|right|tie","why":"one sentence","notes":[{"side":"left|right","criterion":"<rubric id>","verdict":"yes|no|n/a","evidence":"<quote or spot>"}]${fixed ? ',' + fixed : ''}}`,
+    'left and right mean the sides as shown above. Use only rubric ids from the list. Do not edit any other file.');
   return L.join('\n');
 }

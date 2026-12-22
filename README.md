@@ -123,6 +123,21 @@ node bin/loopforge.mjs workbench path/to/loops --lan
 
 It shows blind pairs (two outputs, sides shuffled, pick the one you'd ship), the open decisions, each loop's steer file and the morning brief. With `--lan` it prints a link with a token for your phone on the same network. Your pair picks are the ground truth: when a model judge does the same pairs, the tally tells you how often it agreed with you.
 
+### The grader
+
+A loop with `rubric:` in its contract gets a grader: a model reads each pair or page against cited yes/no lines and says which side wins, line by line. You only see its read after you've answered, so it can't steer you. When it's wrong, you tap Wrong and say what's right.
+
+Model judges have known biases, so one read is never the whole grade:
+
+- **Both orders.** `grade-prompt --swap` asks again with the sides exchanged. A judge that flips when the sides flip was judging position, and that pair counts as unsure.
+- **A second family.** `grade-local --model qwen3:8b` (pages: `--pages --model qwen2.5vl:7b`) adds a vote from a local Ollama model, because judges favour writing from their own family. It runs offline.
+- **The script check.** Where the loop has one, a model verdict that contradicts it is flagged.
+- **Length.** `grade-report` counts how often the grader picked the longer side when it had the choice.
+
+`review-queue` decides what you see next: split votes, then grader against script check, then the rest. Until the grader agrees with you on 10 or more answers at 80% or better, you see everything, because that's how its agreement gets measured. After that, items where every vote agrees are left to it, except a fixed 1 in 10 spot check.
+
+Nothing changes the grader on its own say-so. A new grader prompt or rubric line is a candidate (`grade-prompt --candidate name`), it re-grades everything you've already answered, and `grade-gate` accepts it only if it agrees with you at least as often as the current one and gets nothing wrong that you corrected and the current one now gets right. Both outcomes go in the ledger.
+
 ## Tests
 
 ```bash

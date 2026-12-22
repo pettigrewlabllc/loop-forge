@@ -44,6 +44,12 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
   grade-prompt <loop-dir> <batch> [--rubric f] the brief for a grader agent: rubric, every pair, the output shape
   grade-pages-prompt <loops-root> <loop,loop,..> --rubric f
                                                the brief for a page grader: every page's screenshots, each loop's question
+  grade-prompt ... [--swap] [--candidate name] [--extra file]
+                                               --swap: sides exchanged (the second-order vote); --candidate: a change for the gate
+  grade-local <loop-dir> <batch> --model m | <loops-root> <loop,..> --pages --rubric f --model m [--images 6]
+                                               a vote from a local Ollama model (a different family); pairs in both orders
+  review-queue <loop-dir> [--json]             what you should look at next: split votes, grader vs check, then a 1 in 10 spot check
+  grade-gate <loop-dir> <candidate> [--apply]  accept a grader change only if it does at least as well on everything you answered
   grade-report <loop-dir> [--json]             how often the grader agrees with you, and the lines you corrected most
   brief <loops-root> [--since 24] [--out f.md] the morning brief across every loop
   event <loops-root> --kind <k> --subject <id> [--detail ..] [--source ..] [--id ..] [--session ..] [--task ..]
@@ -60,6 +66,25 @@ Loops (a loop is a folder with contract.yaml, exam/, champion/, steer.md, decisi
 Inventory:
   inventory <inventory.yaml> [--md out.md]     catalog every skill, agent, loop and tool, with usage mined from transcripts
 `;
+
+// The case brief a grader reads beside each pair.
+function briefOf(loop) {
+  return (id) => { for (const n of ['brief.yaml', 'case.yaml', 'page.yaml']) { const p = join(loop.root, 'exam', 'cases', id, n); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
+}
+// Every page the named page loops examine, with its newest screenshots.
+async function pagesFor(root, names) {
+  const { latestFinding } = await import('../src/workbench.mjs');
+  const all = L.listLoops(resolve(root));
+  const loops = names.split(',').map((n) => all.find((l) => l.name === n) ?? (() => { throw new SpecError(`no loop ${n}`); })());
+  const ids = [...new Set(loops.flatMap((l) => L.examCases(l)))].sort();
+  const pages = ids.map((id) => {
+    let shot = null, full = null, url = null, tiles = [];
+    for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; if (!tiles.length) tiles = fd.tiles; }
+    for (const l of loops) { const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
+    return { id, url, shot, full, tiles };
+  });
+  return { loops, pages };
+}
 
 function flags(argv) {
   const pos = [];
@@ -290,25 +315,57 @@ try {
       const loop = L.loadLoop(pos[0]);
       const rp = typeof f.rubric === 'string' ? resolve(f.rubric) : loop.rubric ? join(loop.root, loop.rubric) : null;
       if (!rp) throw new SpecError('no rubric: pass --rubric or set rubric: in contract.yaml');
-      const brief = (id) => { for (const n of ['brief.yaml', 'case.yaml', 'page.yaml']) { const p = join(loop.root, 'exam', 'cases', id, n); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
-      console.log(G.gradePrompt(loop, pos[1], G.loadRubric(rp), { brief }));
+      console.log(G.gradePrompt(loop, pos[1], G.loadRubric(rp), { brief: briefOf(loop), swap: !!f.swap, candidate: typeof f.candidate === 'string' ? f.candidate : null, extra: typeof f.extra === 'string' ? readFileSync(resolve(f.extra), 'utf8') : null }));
       break;
     }
     case 'grade-pages-prompt': {
       need(pos, 2, 'loops-root loop,loop');
       if (typeof f.rubric !== 'string') throw new SpecError('--rubric: the page rubric');
       const G = await import('../src/grader.mjs');
-      const { latestFinding } = await import('../src/workbench.mjs');
-      const all = L.listLoops(resolve(pos[0]));
-      const loops = pos[1].split(',').map((n) => all.find((l) => l.name === n) ?? (() => { throw new SpecError(`no loop ${n}`); })());
-      const ids = [...new Set(loops.flatMap((l) => L.examCases(l)))].sort();
-      const pages = ids.map((id) => {
-        let shot = null, full = null, url = null, tiles = [];
-        for (const l of all) { const fd = latestFinding(l, id); shot ??= fd.shot; full ??= fd.full; if (!tiles.length) tiles = fd.tiles; }
-        for (const l of loops) { const p = join(l.root, 'exam', 'cases', id, 'page.yaml'); if (!url && existsSync(p)) url = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m)?.[1] ?? null; }
-        return { id, url, shot, full, tiles };
-      });
-      console.log(G.gradePagesPrompt(loops, G.loadRubric(resolve(f.rubric)), pages));
+      const { loops, pages } = await pagesFor(pos[0], pos[1]);
+      console.log(G.gradePagesPrompt(loops, G.loadRubric(resolve(f.rubric)), pages, { candidate: typeof f.candidate === 'string' ? f.candidate : null }));
+      break;
+    }
+    case 'grade-local': {
+      // grade-local <loop-dir> <batch> --model qwen3:8b            (pairs, both orders)
+      // grade-local <loops-root> <loop,loop> --pages --rubric f --model qwen2.5vl:7b
+      need(pos, 2, 'loop-dir batch | loops-root loop,loop --pages');
+      if (typeof f.model !== 'string') throw new SpecError('--model: an Ollama model, e.g. qwen3:8b (pairs) or qwen2.5vl:7b (pages)');
+      const G = await import('../src/grader.mjs');
+      const V = await import('../src/local-voter.mjs');
+      const log = (m) => console.error(m);
+      if (f.pages) {
+        if (typeof f.rubric !== 'string') throw new SpecError('--rubric: the page rubric');
+        const { loops, pages } = await pagesFor(pos[0], pos[1]);
+        const r = await V.votePages(loops, G.loadRubric(resolve(f.rubric)), pages, { model: f.model, images: Number(f.images ?? 6), log });
+        console.log(`${r.length} votes from ${f.model}`);
+      } else {
+        const loop = L.loadLoop(pos[0]);
+        const rp = typeof f.rubric === 'string' ? resolve(f.rubric) : loop.rubric ? join(loop.root, loop.rubric) : null;
+        if (!rp) throw new SpecError('no rubric: pass --rubric or set rubric: in contract.yaml');
+        const r = await V.votePairs(loop, pos[1], G.loadRubric(rp), { model: f.model, brief: briefOf(loop), log });
+        console.log(`${r.length} votes from ${f.model}`);
+      }
+      break;
+    }
+    case 'review-queue': {
+      need(pos, 1, 'loop-dir');
+      const { reviewQueue } = await import('../src/grader.mjs');
+      const q = reviewQueue(L.loadLoop(pos[0]));
+      if (f.json) { console.log(JSON.stringify(q, null, 2)); break; }
+      console.log(`${q.shown} for you${q.trusted ? `, ${q.left_to_grader} left to the grader (all votes agree)` : ' (grader not trusted yet, so you see everything)'}`);
+      for (const i of q.items.filter((x) => x.show)) console.log(`  ${i.kind === 'pair' ? `${i.batch} ${i.pair}` : i.case}  ${i.reason ?? ''}`);
+      break;
+    }
+    case 'grade-gate': {
+      need(pos, 2, 'loop-dir candidate-name');
+      const { gate } = await import('../src/grader.mjs');
+      const r = gate(L.loadLoop(pos[0]), pos[1], { apply: !!f.apply, note: typeof f.note === 'string' ? f.note : null });
+      if (f.json) { console.log(JSON.stringify(r, null, 2)); break; }
+      console.log(`${r.verdict}: ${r.why}${f.apply && r.verdict === 'accepted' ? ' (applied)' : ''}`);
+      if (r.regressed.length) console.log(`  now wrong: ${r.regressed.join(', ')}`);
+      if (r.fixed.length) console.log(`  now right: ${r.fixed.join(', ')}`);
+      if (r.verdict !== 'accepted') process.exitCode = 1;
       break;
     }
     case 'grade-report': {
@@ -316,7 +373,11 @@ try {
       const { gradeReport } = await import('../src/grader.mjs');
       const r = gradeReport(L.loadLoop(pos[0]));
       if (f.json) { console.log(JSON.stringify(r, null, 2)); break; }
-      console.log(r.compared ? `grader agreed with you on ${r.agree} of ${r.compared} picks (${Math.round(r.agreement * 100)}%)${r.trusted ? ', trusted' : ', not trusted yet (needs 10 picks at 80%)'}` : 'no graded picks yet');
+      console.log(r.compared ? `main grader agreed with you on ${r.agree} of ${r.compared} (${Math.round(r.agreement * 100)}%)` : 'no graded answers from you yet');
+      const c = r.consensus;
+      console.log(c.compared ? `all votes together: ${c.agree} of ${c.compared} (${Math.round(c.agreement * 100)}%), ${c.unsure} unsure${r.trusted ? ', trusted' : ', not trusted yet (needs 10 at 80%)'}` : `all votes together: nothing to compare yet${c.unsure ? `, ${c.unsure} unsure` : ''}`);
+      for (const [v, t] of Object.entries(r.voters)) console.log(`  ${v}: ${t.agree} of ${t.compared}`);
+      if (r.longer_pick) console.log(`  picked the longer side ${r.longer_pick.picked_longer} of ${r.longer_pick.of} times it had the choice`);
       for (const w of r.wrong) console.log(`  you corrected ${w.criterion} ${w.n}x`);
       if (r.missed) console.log(`  you added ${r.missed} thing(s) it missed`);
       break;

@@ -14,8 +14,15 @@ const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'
 export const kindOf = (file) => { const e = extname(file).toLowerCase(); return /^\.(png|jpe?g|webp|gif|svg)$/.test(e) ? 'image' : /^\.html?$/.test(e) ? 'html' : 'text'; };
 
 export function state(root) {
-  const loops = L.listLoops(root).map((l) => ({
+  const loops = L.listLoops(root).map((l) => {
+    // The review queue decides order and what the owner still has to see.
+    let rq = null;
+    try { rq = G.reviewQueue(l); } catch { /* a loop the grader can't read yet */ }
+    const qi = new Map((rq?.items ?? []).map((it, i) => [it.kind === 'pair' ? it.batch + '/' + it.pair : it.case, { ...it, i }]));
+    const qOf = (k) => qi.get(k) ?? { show: true, reason: null, i: 1e9 };
+    return {
     name: l.name,
+    left_to_grader: rq?.left_to_grader ?? 0,
     purpose: l.purpose,
     question: l.question ?? null,
     steer: L.readSteer(l),
@@ -24,8 +31,8 @@ export function state(root) {
       let url = null;
       for (const f of ['case.yaml', 'page.yaml']) { const p = join(l.root, 'exam', 'cases', id, f); if (existsSync(p)) { const m = readFileSync(p, 'utf8').match(/^url:\s*(\S+)/m); if (m) url = /^https?:/.test(m[1]) ? m[1] : 'https://' + m[1]; } }
       const f = latestFinding(l, id);
-      return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', found: f.found, shot: !!f.shot, full: !!f.full };
-    }),
+      return { id, url, split: (l.holdout_cases ?? []).includes(id) ? 'holdout' : 'train', found: f.found, shot: !!f.shot, full: !!f.full, reason: qOf(id).reason, show: qOf(id).show, qi: qOf(id).i };
+    }).filter((u) => u.show).sort((a, b) => a.qi - b.qi),
     // An exam the system wrote waits for the owner's yes before anything is scored.
     // The card shows every case as written, so the owner reads what he approves.
     exam: l.exam_author !== 'system' || L.examApproved(l) || l.status === 'retired' ? null : L.examCases(l).map((id) => {
@@ -36,9 +43,11 @@ export function state(root) {
     examines: l.examines ?? null,
     batches: L.listBatches(l).filter((b) => b.pending.length).map((b) => ({
       batch: b.batch,
-      pending: b.pending.map((p) => ({ pair: p.pair, case: p.case, left: kindOf(p.left.file), right: kindOf(p.right.file) })),
-    })),
-  }));
+      pending: b.pending.map((p) => ({ pair: p.pair, case: p.case, left: kindOf(p.left.file), right: kindOf(p.right.file), reason: qOf(b.batch + '/' + p.pair).reason, show: qOf(b.batch + '/' + p.pair).show, qi: qOf(b.batch + '/' + p.pair).i }))
+        .filter((p) => p.show).sort((x, y) => x.qi - y.qi),
+    })).filter((b) => b.pending.length),
+  };
+  });
   let tree = null;
   try { tree = L.tree(root); } catch (e) { tree = { error: e.message }; }
   const strip = (n) => ({ name: n.name, kind: n.kind, purpose: n.purpose, state: n.state, pass: n.pass, total: n.total, trust: n.trust ?? null, status: n.status ?? null, disagree: n.disagree ?? [], used_by: n.used_by ?? [], applies_to: n.applies_to, needs: n.after ?? n.needs, waits_on: n.waits_on, cases: n.cases, children: n.children.map(strip) });
@@ -239,6 +248,27 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let S = null, tab = 'tree';
 async function load() { S = await fetch(q('/api/state')).then((r) => r.json()); render(); }
 function nextPair() { for (const l of S.loops) for (const b of l.batches) for (const p of b.pending) return { l, b, p }; return null; }
+// Why the review queue put this in front of you, in plain words.
+function whyShown(reason) {
+  const w = { 'votes split': 'The votes split on this one.', 'grader vs check': 'The grader and the script check disagree here.', 'spot check': 'Spot check: the votes agree on this one, and we still show you 1 in 10 of those.' }[reason];
+  return w ? '<p class="muted why">' + esc(w) + '</p>' : '';
+}
+function leftToGrader(l) { return l.left_to_grader ? '<p class=muted>' + l.left_to_grader + ' more had every vote agree, so those are left to the grader.</p>' : ''; }
+// Who voted what. Shown only after you answer.
+function voterName(v) {
+  if (v.voter === 'claude') return v.swapped ? 'Claude, sides swapped' : 'Claude';
+  if (v.voter.startsWith('ollama:')) return 'Local model (' + v.voter.slice(7) + ')' + (v.swapped ? ', sides swapped' : '');
+  return v.voter;
+}
+function votesLine(J, word) {
+  const vs = J.votes || [];
+  let h = '';
+  if (vs.length > 1) h += '<p class=muted>How the votes went: ' + vs.map((v) => esc(voterName(v)) + ' ' + esc(word[v.pick ?? v.verdict])).join(' · ') + '</p>';
+  if (J.consensus === 'unsure') h += '<p class=muted>The votes split, so this one always comes to you.</p>';
+  if (J.script) h += '<p class=muted>' + (word.left ? 'Only the ' + esc(word[J.script]) + ' side passed the script check.' : 'The script check said ' + esc(word[J.script]) + '.') + '</p>';
+  if (J.longer && J.pick === J.longer) h += '<p class=muted>Heads up: the grader picked the longer one. Graders lean that way, so look twice.</p>';
+  return h;
+}
 function pendingCount() { return S.loops.reduce((n, l) => n + l.batches.reduce((m, b) => m + b.pending.length, 0), 0); }
 async function side(l, b, p, s, kind) {
   const src = q('/api/file?loop=' + encodeURIComponent(l.name) + '&batch=' + encodeURIComponent(b.batch) + '&pair=' + p.pair + '&side=' + s);
@@ -255,6 +285,7 @@ async function render() {
     if (!n) { m.innerHTML = '<div class=card><p>No pairs waiting right now.</p></div>'; return; }
     const { l, b, p } = n;
     m.innerHTML = '<div class=card><p><strong>Which one is better?</strong> <span class=muted>' + esc(l.name) + ', case ' + esc(p.case) + ', ' + pendingCount() + ' left</span></p>'
+      + whyShown(p.reason) + leftToGrader(l)
       + '<p class=muted>You won\\'t see which version made which. Pick the one you\\'d ship. Keys: 1 left, 2 right, 0 about the same.</p>'
       + '<div class=pair><div class=side><h3>Left</h3>' + await side(l, b, p, 'left', p.left) + '</div><div class=side><h3>Right</h3>' + await side(l, b, p, 'right', p.right) + '</div></div>'
       + '<div class=picks><button data-pick=left>Left</button><button data-pick=right>Right</button><button class=tie data-pick=tie>About the same</button></div></div>';
@@ -295,9 +326,10 @@ async function render() {
         : '<p class=muted>No screenshot on this laptop yet.</p>';
       const whole = withFull ? '<details class=whole><summary>See the whole page</summary><img loading=lazy alt="The whole page of ' + esc(pc) + '" src="' + q('/api/shot?full=1&loop=' + encodeURIComponent(withFull.l.name) + '&case=' + encodeURIComponent(pc)) + '"></details>' : '';
       return '<div class=card><p><strong>' + esc(pc) + '</strong> <span class=muted>' + ids.length + (ids.length === 1 ? ' page' : ' pages') + ' left</span>'
+        + (items.some((x) => x.l.left_to_grader) ? ' <span class=muted>(' + Math.max(...items.map((x) => x.l.left_to_grader)) + ' more left to the grader)</span>' : '')
         + (url ? ' <a class=muted href="' + esc(url) + '" target=_blank rel=noopener>live page</a>' : '') + '</p>'
         + '<div class=lpage><div>' + img + whole + '</div><div class=qs>' + items.map(({ l, u }) => '<div class=q><p><strong>' + esc(l.name) + '</strong> <span class=muted>' + esc(u.split) + '</span></p><p class=ask>' + esc(l.question || l.purpose) + '</p>' + (l.question ? '' : '<p class=muted>Pass means yes.</p>')
-          + (u.found ? '<p class=muted>The check says ' + esc(u.found.verdict || '?') + (u.found.why ? ': ' + esc(u.found.why) : '') + '</p>' : '')
+          + whyShown(u.reason)
           + '<div class=row><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=pass>' + (l.question ? 'Yes' : 'Pass') + '</button><button data-lb="' + esc(l.name) + '" data-c="' + esc(pc) + '" data-e=fail>' + (l.question ? 'No' : 'Fail') + '</button></div></div>').join('') + '</div></div></div>';
     })();
     const exams = S.loops.filter((l) => l.exam && l.exam.length);
@@ -478,6 +510,7 @@ function pageReveal(qbox, loopName, id, J, said) {
   qbox.classList.add('reveal');
   qbox.innerHTML = head + '<p><strong>You said ' + yn[J.owner] + '. The grader said ' + yn[J.verdict] + '.</strong> ' + (J.agrees ? '<span class="tag ok">agrees</span>' : '<span class="tag missing">disagrees</span>') + '</p>'
     + (J.why ? '<p>' + esc(J.why) + '</p>' : '')
+    + votesLine(J, yn)
     + (J.notes.length ? '<ul class=gnotes>' + J.notes.map(note).join('') + '</ul>' : '')
     + (J.missed.length ? '<p class=muted>You added: ' + J.missed.map(esc).join(' / ') + '</p>' : '')
     + '<div class=row><input type=text class=gmiss aria-label="Something it missed" placeholder="Something it missed?"><button class="save gadd">Add</button></div>';
@@ -513,6 +546,7 @@ function showJudge(l, b, p, J) {
   const sideNotes = (s) => J.notes.filter((n) => n.side === s);
   m.innerHTML = '<div class=card><p><strong>You picked ' + esc(word[J.owner]) + '. The grader picked ' + esc(word[J.pick]) + '.</strong> ' + (J.agrees ? '<span class="tag ok">agrees</span>' : '<span class="tag missing">disagrees</span>') + '</p>'
     + (J.why ? '<p>' + esc(J.why) + '</p>' : '')
+    + votesLine(J, word)
     + '<p class=muted>Tap Wrong on anything it got wrong and say what is right. That is how it learns your eye.</p>'
     + ['left', 'right'].map((s) => sideNotes(s).length ? '<h3>' + word[s] + '</h3><ul class=gnotes>' + sideNotes(s).map(note).join('') + '</ul>' : '').join('')
     + (J.missed.length ? '<p class=muted>You added: ' + J.missed.map(esc).join(' / ') + '</p>' : '')
