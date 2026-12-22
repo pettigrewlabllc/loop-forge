@@ -84,7 +84,8 @@ const normPick = (r) => (r.swapped ? FLIP[r.pick] : r.pick);
 function votesOf(list) {
   const by = {};
   for (const r of list) by[`${voterOf(r)}|${r.swapped ? 1 : 0}`] = r;
-  return Object.values(by);
+  const rank = (r) => (voterOf(r) === 'claude' ? 0 : 1);
+  return Object.values(by).sort((a, b) => rank(a) - rank(b) || voterOf(a).localeCompare(voterOf(b)) || (a.swapped ? 1 : 0) - (b.swapped ? 1 : 0));
 }
 function consensusOf(values) {
   const set = [...new Set(values.filter(Boolean))];
