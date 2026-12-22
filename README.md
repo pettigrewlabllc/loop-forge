@@ -97,6 +97,52 @@ criteria:
 | `assemble <task.yaml> <run-dir>` | Joins the page steps' final output, in order, for the whole-page review. Warns if the task's facts changed since the run started |
 | `questions <task.yaml> <run-dir>` | Every step's gaps as one ranked list of questions for the owner. `--top N` shows the rival's best few in full |
 
+## Loops and the workbench
+
+A run writes something once. A loop makes one thing better over a week: a check, a prompt, a rubric, a script. Each loop is a folder with a promise (`contract.yaml`), an exam you label, the current best version, and the challengers trying to beat it.
+
+```
+my-loop/
+  contract.yaml     what goes in, what comes out, how a case is checked
+  exam/cases/       one folder per case, with its input
+  exam/train.yaml   labels anyone improving the loop can read
+  exam/holdout.yaml labels only the scorer reads
+  champion/         the current best version
+  challengers/      versions trying to beat it
+  steer.md          your standing instructions, read every round
+  decisions.md      questions only you can answer, each with a default
+```
+
+We kept three rules from a training loop that taught us the hard way. A challenger is scored on cases it never saw, and the scorer refuses one whose files name a held-out case. A win has to be bigger than chance (a sign test across the cases where the two versions disagree). And after three challengers have looked at one holdout, it has to be refreshed, because a test you keep retaking stops telling you anything.
+
+The workbench is where you weigh in without reading every run:
+
+```bash
+node bin/loopforge.mjs workbench path/to/loops --lan
+```
+
+It shows blind pairs (two outputs, sides shuffled, pick the one you'd ship), the open decisions, each loop's steer file and the morning brief. With `--lan` it prints a link with a token for your phone on the same network. Your pair picks are the ground truth: when a model judge does the same pairs, the tally tells you how often it agreed with you.
+
+### The grader
+
+A loop with `rubric:` in its contract gets a grader: a model reads each pair or page against cited yes/no lines and says which side wins, line by line. You only see its read after you've answered, so it can't steer you. When it's wrong, you tap Wrong and say what's right.
+
+Model judges have known biases, so one read is never the whole grade:
+
+- **Both orders.** `grade-prompt --swap` asks again with the sides exchanged. A judge that flips when the sides flip was judging position, and that pair counts as unsure.
+- **A second family.** `grade-local --model qwen3:8b` adds a vote from a local Ollama model, because judges favour writing from their own family. It runs offline.
+- **The script check.** Where the loop has one, a model verdict that contradicts it is flagged.
+- **Length.** `grade-report` counts how often the grader picked the longer side when it had the choice.
+
+Page loops need two more things:
+
+- **The version of the page.** Pages change after they're graded, so every vote and every answer of yours records the screenshot it was about. Once the page changes, old votes stop counting and `grade-pages-prompt --stale` writes a brief for just the pages that need a new read. Small movement, like an animated first screen, doesn't count as a change. Neither does a very small edit such as one word, so re-grade by hand after one of those. Set `looks_at: first-screen` in the contract if the question is only about the first screen.
+- **One plain question for a local model.** We gave two local vision models six screenshots, the whole rubric and "pass or fail?", and both passed all 50 checks. So a loop now writes its own `local_vote`, with what to `describe` first and one yes-or-no question to `ask`. Then run `grade-local <loops-root> <loop,loop> --pages --model qwen2.5vl:32b`. A loop without a `local_vote` gets no local vote. If you change the question, answers to the old one stop counting.
+
+`review-queue` decides what you see next: split votes, then grader against script check, then the rest. Until the grader agrees with you on 10 or more answers at 80% or better, you see everything, because that's how its agreement gets measured. After that, items where every vote agrees are left to it, except a fixed 1 in 10 spot check.
+
+Nothing changes the grader on its own say-so. A new grader prompt or rubric line is a candidate (`grade-prompt --candidate name`), it re-grades everything you've already answered, and `grade-gate` accepts it only if it agrees with you at least as often as the current one and gets nothing wrong that you corrected and the current one now gets right. Both outcomes go in the ledger.
+
 ## Tests
 
 ```bash
